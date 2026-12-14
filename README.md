@@ -180,10 +180,10 @@ every deliberately broken variant.
 | Path | What it is |
 |---|---|
 | [`contracts/`](contracts/) | Solidity (Hardhat, `@fhevm/solidity` 0.11, OpenZeppelin confidential contracts 0.5): `Night`, `NightRules`, `Duel`, `DuelRules`, `ChipLedger`, `Faucet`, `Smoke`, tests, deploy and play scripts |
-| [`app/`](app/) | Next.js site: the Night, the Duel (one seat, the house seat, split screen, practice against the bot), verify pages, stats, break-it, lab, guest keys and the gas sponsor |
+| [`app/`](app/) | Next.js site: the scroll-driven landing page, the Night, the Duel (one seat, the house seat, split screen, practice against the bot), verify pages, stats, break-it, lab, the brand board, guest keys and the gas sponsor |
 | [`packages/rules/`](packages/rules/) | The rules engines, dependency-free TypeScript shared by the contract tests, the app and the solver: `src/index.ts` (the Night) and `src/duel.ts` (the Duel) |
 | [`packages/solver/`](packages/solver/) | The exact solver that froze the Night's constants, the Duel's equilibrium solver (`src/duel/`, `DUEL-RESULTS.md`), and an independent checker |
-| [`docs/`](docs/) | Rules, the Duel's spec, architecture, confidentiality design, threat model, costs, the rubric map, SDK notes |
+| [`docs/`](docs/) | Rules, the Duel's spec, architecture, confidentiality design, threat model, costs, the rubric map, SDK notes, and the brand guide ([BRAND.md](docs/BRAND.md); files to download at `/brand`) |
 
 Each game's rules exist three times on purpose (encrypted in `Night` and `Duel`, plain Solidity in `NightRules` and
 `DuelRules`, TypeScript in `packages/rules`) and the tests hold all three to each other.

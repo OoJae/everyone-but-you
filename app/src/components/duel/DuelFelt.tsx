@@ -5,7 +5,7 @@
  * seat's own note with its back turned, plus the button that asks the key network for it and shows the
  * refusal. In the chain's lens every number becomes its ciphertext handle.
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { inMask } from "../../lib/duel/facts.ts";
 import type { LapView } from "../../lib/duel/lap.ts";
 import type { DuelSnapshot, OwnAnswer } from "../../lib/duel/types.ts";
@@ -27,14 +27,17 @@ interface DuelFeltProps {
   readonly lastLap: LapView | null;
   readonly lens: Lens;
   readonly own: OwnAsk | null;
+  /** The lap whose choices were just read, to reveal on the felt in one stagger; null for none. */
+  readonly reveal?: number | null;
   readonly onAsk: () => void;
   readonly onCloseAsk: () => void;
 }
 
-const OWN_RULE =
-  "Refused. Your number is on every other seat's access list and not on yours. Read it in what they do.";
+/** The rule, first word apart so it can take the wax: "Refused. Your number is on every other seat's…" */
+const OWN_RULE_HEAD = "Refused.";
+const OWN_RULE = "Your number is on every other seat's access list and not on yours. Read it in what they do.";
 
-export function DuelFelt({ snapshot, openLap, lastLap, lens, own, onAsk, onCloseAsk }: DuelFeltProps) {
+export function DuelFelt({ snapshot, openLap, lastLap, lens, own, reveal = null, onAsk, onCloseAsk }: DuelFeltProps) {
   const facts = snapshot.facts;
   const me = snapshot.me;
   const seats = facts?.seats ?? 2;
@@ -43,6 +46,7 @@ export function DuelFelt({ snapshot, openLap, lastLap, lens, own, onAsk, onClose
   const flipNumber = me === null ? null : (snapshot.flip?.table.numbers[me] ?? null);
   const revealed = flipNumber ?? snapshot.shownToMe;
   const simulated = snapshot.mode === "practice";
+  const revealing = reveal !== null && lastLap?.lap === reveal;
 
   return (
     <div className={styles.felt} data-lens={lens}>
@@ -54,9 +58,17 @@ export function DuelFelt({ snapshot, openLap, lastLap, lens, own, onAsk, onClose
         </p>
       )}
 
-      <div className={styles.others}>
-        {others.map((seat) => (
-          <OtherSeat key={seat} snapshot={snapshot} seat={seat} lens={lens} dealt={dealt} lastLap={lastLap} />
+      <div className={styles.others} data-count={others.length}>
+        {others.map((seat, order) => (
+          <OtherSeat
+            key={seat}
+            snapshot={snapshot}
+            seat={seat}
+            lens={lens}
+            dealt={dealt}
+            lastLap={lastLap}
+            reveal={revealing ? order : null}
+          />
         ))}
       </div>
 
@@ -64,22 +76,32 @@ export function DuelFelt({ snapshot, openLap, lastLap, lens, own, onAsk, onClose
 
       {me !== null && (
         <div className={styles.me}>
-          <OwnNote
-            handle={snapshot.numberHandles[me] ?? null}
-            revealed={revealed}
-            access={ownAccessLine({ simulated, seats, shownToMe: facts?.showTarget.some((target) => target === me) === true })}
-            refused={own?.shaking ?? false}
-            pendingLabel={dealt ? "handle on chain" : "not drawn yet"}
-          />
-          <Tags snapshot={snapshot} seat={me} lastLap={lastLap} />
-          {dealt && snapshot.flip === null && (
-            <button type="button" className={`btn ${styles.ownButton}`} onClick={onAsk} disabled={own?.asking === true}>
-              {revealed !== null ? "Shown to you: ask again" : "Ask for it"}
-            </button>
-          )}
+          <div className={styles.ownNote}>
+            <OwnNote
+              handle={snapshot.numberHandles[me] ?? null}
+              revealed={revealed}
+              access={ownAccessLine({ simulated, seats, shownToMe: facts?.showTarget.some((target) => target === me) === true })}
+              refused={own?.shaking ?? false}
+              pendingLabel={dealt ? "handle on chain" : "not drawn yet"}
+            />
+          </div>
+          <div className={styles.meSide}>
+            <Tags snapshot={snapshot} seat={me} lastLap={lastLap} reveal={revealing ? others.length : null} />
+            {dealt && snapshot.flip === null && (
+              <button type="button" className={`btn ${styles.ownButton}`} onClick={onAsk} disabled={own?.asking === true}>
+                {revealed !== null ? "Shown to you: ask again" : "Ask for it"}
+              </button>
+            )}
+          </div>
           {own !== null && snapshot.flip === null && (
             <div className={styles.refusal} role="alert">
-              {own.answer?.refused === false ? <p>{own.answer.detail}</p> : <p>{OWN_RULE}</p>}
+              {own.answer?.refused === false ? (
+                <p>{own.answer.detail}</p>
+              ) : (
+                <p>
+                  <strong className={styles.refusedWord}>{OWN_RULE_HEAD}</strong> {OWN_RULE}
+                </p>
+              )}
               {own.asking && snapshot.mode === "chain" && <p className={styles.refusalDetail}>Asking the key network for it, for real…</p>}
               {own.answer?.refused === true && (
                 <p className={styles.refusalDetail}>
@@ -106,12 +128,14 @@ function OtherSeat({
   lens,
   dealt,
   lastLap,
+  reveal,
 }: {
   snapshot: DuelSnapshot;
   seat: number;
   lens: Lens;
   dealt: boolean;
   lastLap: LapView | null;
+  reveal: number | null;
 }) {
   const facts = snapshot.facts;
   const taken = facts?.players[seat] != null;
@@ -149,14 +173,17 @@ function OtherSeat({
       <div className={styles.plate}>
         <p className={styles.plateName}>{taken ? name : `${name} · free`}</p>
         {account !== null && <p className={styles.plateAccount}>{account}</p>}
-        <Tags snapshot={snapshot} seat={seat} lastLap={lastLap} />
+        <Tags snapshot={snapshot} seat={seat} lastLap={lastLap} reveal={reveal} />
       </div>
     </div>
   );
 }
 
-/** Small public facts under a seat: sealed this lap, its last choice, its glance and its Show. */
-function Tags({ snapshot, seat, lastLap }: { snapshot: DuelSnapshot; seat: number; lastLap: LapView | null }) {
+/**
+ * Small public facts under a seat: sealed this lap, its last choice, its glance and its Show. `reveal` is
+ * this seat's place in the stagger when the last choice has just been read, null otherwise.
+ */
+function Tags({ snapshot, seat, lastLap, reveal = null }: { snapshot: DuelSnapshot; seat: number; lastLap: LapView | null; reveal?: number | null }) {
   const facts = snapshot.facts;
   if (facts === null) return null;
   const tags: { text: string; tone: string }[] = [];
@@ -174,11 +201,19 @@ function Tags({ snapshot, seat, lastLap }: { snapshot: DuelSnapshot; seat: numbe
   if (tags.length === 0) return null;
   return (
     <ul className={styles.tags}>
-      {tags.map((tag) => (
-        <li key={tag.text} className={styles.tag} data-tone={tag.tone}>
-          {tag.text}
-        </li>
-      ))}
+      {tags.map((tag) => {
+        const revealed = reveal !== null && (tag.tone === "stay" || tag.tone === "pass");
+        return (
+          <li
+            key={tag.text}
+            className={revealed ? `${styles.tag} ${styles.reveal}` : styles.tag}
+            data-tone={tag.tone}
+            style={revealed ? ({ "--i": reveal } as CSSProperties) : undefined}
+          >
+            {tag.text}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -219,7 +254,7 @@ function Pot({ openLap, snapshot }: { openLap: LapView | null; snapshot: DuelSna
         <span className={styles.potLabel}>
           in the pot before stays · each STAY adds {openLap.stayCost} {unit(facts, openLap.stayCost)}
         </span>
-        <span className={styles.potLabel}>
+        <span className={`${styles.potLabel} ${styles.potSealed}`}>
           {sealed} of {facts.seats} sealed
         </span>
       </p>

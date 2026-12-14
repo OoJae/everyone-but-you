@@ -212,71 +212,80 @@ export function NightTable({ driver, onAgain }: NightTableProps) {
       ? { result: current.result, delta: night.tally.deltas[roomIndex] ?? 0, handle: roomHandles?.result ?? null }
       : null;
 
+  // The stage is the whole viewport under the nav: the room full-bleed, the heads-up line over its top
+  // edge, and the ledger (the side panel) docked over its right side, or below it as a sheet on a phone.
   return (
-    <div className="night" data-phase={phase} data-coach={coach === null ? undefined : COACH_STEPS[coach]?.target} data-lens={lens}>
-      <header className="night__bar">
-        <div className="night__where">
-          <p className="eyebrow">
-            {night.mode === "chain" ? <span className="badge badge--chain">Sepolia</span> : <span className="badge">Practice</span>}{" "}
-            Room {roomIndex + 1} of {ROOM_COUNT} · ante {profile.ante} · stay {profile.stay}
-          </p>
-          <h1 className="night__room">{profile.name}</h1>
-          <ol className="night__rooms" aria-label="Rooms">
-            {ROOMS.map((room) => (
-              <li
-                key={room.room}
-                data-state={
-                  phase === "done" || room.room < roomIndex || (room.room === roomIndex && outcome !== null)
-                    ? "done"
-                    : room.room === roomIndex && phase !== "idle"
-                      ? "current"
-                      : "ahead"
-                }
-              >
-                <span className="sr-only">{room.name}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <dl className="night__chips">
-          <div>
-            <dt>Escrow</dt>
-            <dd>{ESCROW}</dd>
+    <div
+      className="night night--solo"
+      data-phase={phase}
+      data-coach={coach === null ? undefined : COACH_STEPS[coach]?.target}
+      data-lens={lens}
+    >
+      <div className="night__stage">
+        <header className="night__bar">
+          <div className="night__where">
+            <p className="eyebrow">
+              {night.mode === "chain" ? <span className="badge badge--chain">Sepolia</span> : <span className="badge">Practice</span>}{" "}
+              <span className="night__count">
+                Room {roomIndex + 1} of {ROOM_COUNT} · ante {profile.ante} · stay {profile.stay}
+              </span>
+            </p>
+            <h1 className="night__room">{profile.name}</h1>
+            <ol className="night__rooms" aria-label="Rooms">
+              {ROOMS.map((room) => (
+                <li
+                  key={room.room}
+                  data-state={
+                    phase === "done" || room.room < roomIndex || (room.room === roomIndex && outcome !== null)
+                      ? "done"
+                      : room.room === roomIndex && phase !== "idle"
+                        ? "current"
+                        : "ahead"
+                  }
+                >
+                  <span className="sr-only">{room.name}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div>
-            <dt>{settledNet === null ? "So far" : "Night"}</dt>
-            <dd data-sign={Math.sign(settledNet ?? night.tally.net)}>{signed(settledNet ?? night.tally.net)}</dd>
-          </div>
-          {night.tally.carry > 0 && (
+          <dl className="night__chips">
             <div>
-              <dt>Carry</dt>
-              <dd>{night.tally.carry}</dd>
+              <dt>Escrow</dt>
+              <dd>{ESCROW}</dd>
             </div>
-          )}
-        </dl>
-        <div className="night__tools">
-          <div className="lens" role="group" aria-label="Whose view">
-            <button type="button" aria-pressed={lens === "player"} onClick={() => setLens("player")}>
-              You see
-            </button>
-            <button type="button" aria-pressed={lens === "chain"} onClick={() => setLens("chain")}>
-              Chain sees <kbd>C</kbd>
+            <div>
+              <dt>{settledNet === null ? "So far" : "Night"}</dt>
+              <dd data-sign={Math.sign(settledNet ?? night.tally.net)}>{signed(settledNet ?? night.tally.net)}</dd>
+            </div>
+            {night.tally.carry > 0 && (
+              <div>
+                <dt>Carry</dt>
+                <dd>{night.tally.carry}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="night__tools">
+            <div className="lens" role="group" aria-label="Whose view">
+              <button type="button" aria-pressed={lens === "player"} onClick={() => setLens("player")}>
+                You see
+              </button>
+              <button type="button" aria-pressed={lens === "chain"} onClick={() => setLens("chain")}>
+                Chain sees <kbd>C</kbd>
+              </button>
+            </div>
+            <button
+              type="button"
+              className="btn btn--icon"
+              aria-label="Open the guide"
+              title="Guide (?)"
+              disabled={!(phase === "room" || phase === "acting")}
+              onClick={() => setCoach(0)}
+            >
+              ?
             </button>
           </div>
-          <button
-            type="button"
-            className="btn btn--icon"
-            aria-label="Open the guide"
-            title="Guide (?)"
-            disabled={!(phase === "room" || phase === "acting")}
-            onClick={() => setCoach(0)}
-          >
-            ?
-          </button>
-        </div>
-      </header>
+        </header>
 
-      <div className="night__main">
         <Scene
           room={roomIndex}
           view={current?.view ?? null}
@@ -384,9 +393,11 @@ function Side({ night, read, reacted, lens, call, chosen, setCall, choose, onAga
           {ESCROW} chips go on the table when you sit down; that is the most a night can cost.{" "}
           {driverMode === "practice" ? "Practice chips are free." : "On Sepolia they are test cUSDT."}
         </p>
-        <button type="button" className="btn btn--gold btn--wide" onClick={night.start} ref={focusQuietly}>
-          Take your seat <kbd>Enter</kbd>
-        </button>
+        <div className="panel__dock">
+          <button type="button" className="btn btn--gold btn--wide" onClick={night.start} ref={focusQuietly}>
+            Take your seat <kbd>Enter</kbd>
+          </button>
+        </div>
       </div>
     );
   }
@@ -426,7 +437,7 @@ function Side({ night, read, reacted, lens, call, chosen, setCall, choose, onAga
         <p className="eyebrow">The candle went out</p>
         <h2 className="panel__title">Something went wrong</h2>
         <p className="panel__error">{night.error}</p>
-        <div className="panel__row">
+        <div className="panel__row panel__dock">
           <button type="button" className="btn btn--gold" onClick={night.retry}>
             Try again
           </button>
@@ -464,7 +475,7 @@ function Side({ night, read, reacted, lens, call, chosen, setCall, choose, onAga
             {record.exact} exact call{record.exact === 1 ? "" : "s"}.
           </p>
         )}
-        <div className="panel__row">
+        <div className="panel__row panel__dock">
           <button type="button" className="btn btn--gold" onClick={onAgain} ref={focusQuietly}>
             Another night
           </button>
@@ -507,9 +518,11 @@ function Side({ night, read, reacted, lens, call, chosen, setCall, choose, onAga
         </h2>
         <p className="outcome__read">{readResult(view, current.result)}</p>
         <Gauge probabilities={night.belief.probabilities} summary={night.belief.summary} compact />
-        <button type="button" className="btn btn--gold btn--wide" onClick={night.advance} ref={focusQuietly}>
-          {next === null ? "Flip your note" : `On to ${next.name}`} <kbd>Enter</kbd>
-        </button>
+        <div className="panel__dock">
+          <button type="button" className="btn btn--gold btn--wide" onClick={night.advance} ref={focusQuietly}>
+            {next === null ? "Flip your note" : `On to ${next.name}`} <kbd>Enter</kbd>
+          </button>
+        </div>
       </div>
     );
   }
@@ -604,7 +617,7 @@ function Side({ night, read, reacted, lens, call, chosen, setCall, choose, onAga
         )}
       </div>
 
-      <div className="act" data-coach-target="choice">
+      <div className="act panel__dock" data-coach-target="choice">
         {odds !== null && (
           <p className="act__odds">
             If you stay: <strong>win {percent(odds.won)}</strong> · tie {percent(odds.tied)} · lose {percent(odds.lost)}

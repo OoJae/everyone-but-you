@@ -32,7 +32,7 @@ export function Receipt({ flip, replay, matches, rooms, belief }: ReceiptProps) 
   const cheer = replay === null ? null : nightCheer(replay.call, number);
 
   return (
-    <section className="receipt" aria-labelledby="receipt-title">
+    <section className="receipt receipt--slip" aria-labelledby="receipt-title">
       <header className="receipt__head">
         <p className="eyebrow">The night, opened</p>
         <h2 id="receipt-title" className="receipt__title">

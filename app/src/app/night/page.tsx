@@ -15,7 +15,7 @@ export default async function NightPage({ searchParams }: NightPageProps) {
   const { mode } = await searchParams;
   const chosen: NightMode = mode === "chain" ? "chain" : "practice";
   return (
-    <div className="page page--night">
+    <div className="page page--night page--bleed">
       <NightScreen mode={chosen} />
     </div>
   );

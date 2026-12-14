@@ -83,13 +83,18 @@ function ChainSeat({
   }
 
   return (
-    <>
-      {address !== null && (
-        <p className="guest-line">
-          Playing as guest <code>{shortHandle(address, 6, 4)}</code>, a key kept in this browser. No wallet needed.
-        </p>
-      )}
-      <DuelSeat duel={duel} keyboard elsewhere={elsewhere} stakedProblem={stakedProblem} />
-    </>
+    <DuelSeat
+      duel={duel}
+      keyboard
+      elsewhere={elsewhere}
+      stakedProblem={stakedProblem}
+      caption={
+        address === null ? undefined : (
+          <>
+            Playing as guest <code>{shortHandle(address, 6, 4)}</code>, a key kept in this browser. No wallet needed.
+          </>
+        )
+      }
+    />
   );
 }

@@ -5,6 +5,7 @@
 
 import type { CSSProperties } from "react";
 import { WaxSeal } from "../art/Props.tsx";
+import { PaperNote } from "../brand/Note.tsx";
 import { shortHandle, shown } from "./cast.ts";
 
 export type Lens = "player" | "chain";
@@ -52,14 +53,18 @@ interface PlayerNoteProps {
 
 /**
  * The hero object: the player's own note, seen from behind. Blank paper, a wax seal and the handle printed
- * small like a serial number. At the flip it turns over and shows the number.
+ * small like a serial number. At the flip it turns over and shows the number. It is the shared Note, and
+ * it is the note the landing page's finale morphs into ("your-note").
  */
 export function PlayerNote({ handle, revealed, simulated, refused = false, pendingLabel = "sealing…" }: PlayerNoteProps) {
   const open = revealed !== null;
   return (
-    <div className="player-note" data-open={open} data-refused={refused}>
-      <div className="player-note__card">
-        <div className="player-note__face player-note__back" aria-hidden={open}>
+    <PaperNote
+      open={open}
+      refused={refused}
+      morph
+      back={
+        <>
           <WaxSeal className="player-note__seal" />
           <p className="player-note__blank">
             <span className="sr-only">Your note faces away from you. </span>
@@ -70,12 +75,14 @@ export function PlayerNote({ handle, revealed, simulated, refused = false, pendi
             <span className="player-note__handle">{handle === null ? pendingLabel : shortHandle(handle, 10, 6)}</span>
             <span>{simulated ? "practice stand-in" : "access list: nobody"}</span>
           </p>
-        </div>
-        <div className="player-note__face player-note__front" aria-hidden={!open}>
+        </>
+      }
+      front={
+        <>
           <span className="player-note__numeral">{open ? shown(revealed) : ""}</span>
           <span className="player-note__caption">your number</span>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

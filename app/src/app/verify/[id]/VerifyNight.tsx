@@ -147,13 +147,17 @@ export function VerifyNight({ rawId }: { rawId: string }) {
 
   return (
     <Shell title={`Night #${id}`}>
-      {load.kind === "loading" && <p className={styles.status} role="status">{load.step}…</p>}
+      {load.kind === "loading" && (
+        <p className={`${styles.status} ${styles.loading}`} role="status">
+          {load.step}…
+        </p>
+      )}
       {load.kind === "failed" && (
         <div className={`${styles.verdict} ${styles.verdictBad}`} role="alert">
           <p className={styles.verdictLine}>Could not verify this night</p>
           <p className={styles.note}>{load.message}</p>
           <div className={styles.row}>
-            <button type="button" className={styles.button} onClick={reload}>
+            <button type="button" className="btn btn--ghost" onClick={reload}>
               Try again
             </button>
           </div>
@@ -215,11 +219,11 @@ async function loadAcl(id: bigint, facts: NightFacts, txsPromise: Promise<NightT
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Verify{isLocal ? " · local node" : " · Sepolia"}</p>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.lede}>
+    <div className={`page page--read ${styles.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">Verify{isLocal ? " · local node" : " · Sepolia"} · no wallet</p>
+        <h1 className="page-head__title">{title}</h1>
+        <p className="page-head__lede">
           Every hidden value of a finished night is opened by the key network with a signature anyone can check. This
           page fetches them, replays the night through the same rules engine the game uses, and compares the result
           with what the contract paid. No wallet, nothing to trust but the signatures.
@@ -284,7 +288,11 @@ function Verdict(props: {
   const chainAgrees = !facts.proven || (facts.owed === opened.owed && facts.funded === opened.funded);
   const good = story.matches && chainAgrees;
   return (
-    <section className={good ? styles.verdict : `${styles.verdict} ${styles.verdictBad}`} aria-labelledby="verdict-title">
+    <section className={`${styles.verdict} ${styles.reveal}${good ? "" : ` ${styles.verdictBad}`}`} aria-labelledby="verdict-title">
+      <span className={styles.stamp} aria-hidden="true">
+        <span className={styles.stampSmall}>Replayed</span>
+        <span className={styles.stampWord}>{good ? "Match" : "Mismatch"}</span>
+      </span>
       <p className={styles.eyebrow}>Verdict</p>
       <p className={styles.verdictLine} id="verdict-title">
         {good ? "The replay matches what the contract paid." : "Mismatch: the replay does not give what the contract opened."}
@@ -293,10 +301,12 @@ function Verdict(props: {
         <dl className={styles.dl}>
           <dt>Replayed by the rules engine</dt>
           <dd>
-            Pays back {story.replayedOwed} ({escrowNote(story.replayedOwed, story.escrow)})
+            Pays back <span className={styles.fig}>{story.replayedOwed}</span> ({escrowNote(story.replayedOwed, story.escrow)})
           </dd>
           <dt>Opened by the contract</dt>
-          <dd>Pays back {story.openedOwed}</dd>
+          <dd>
+            Pays back <span className={styles.fig}>{story.openedOwed}</span>
+          </dd>
           <dt>Escrow moved</dt>
           <dd>
             <Fact ok={story.funded}>{story.funded ? "yes" : "no"}</Fact>
@@ -304,7 +314,8 @@ function Verdict(props: {
           </dd>
           <dt>Paid back to the player</dt>
           <dd>
-            {story.funded ? `${story.paid} chips (${escrowNote(story.paid, story.escrow)})` : `${story.paid} chips`}
+            <span className={styles.fig}>{story.paid}</span>
+            {story.funded ? ` chips (${escrowNote(story.paid, story.escrow)})` : " chips"}
           </dd>
           {story.expired && (
             <>
@@ -376,7 +387,7 @@ function ProofStatus({ facts, opened, txs, onProven }: { facts: NightFacts; open
         do it. It costs a little test ETH, which this site&rsquo;s sponsor covers.
       </p>
       <div className={styles.row}>
-        <button type="button" className={styles.button} onClick={run} disabled={guest === null || prove.kind === "working"}>
+        <button type="button" className="btn btn--gold" onClick={run} disabled={guest === null || prove.kind === "working"}>
           Prove this night on chain
         </button>
         {prove.kind === "working" && <span role="status">{prove.step}…</span>}
@@ -407,7 +418,7 @@ function Replay({ story }: { story: NightExplanation }) {
         The night, replayed
       </h2>
       <p className={styles.note}>
-        The player wore <strong>{shown(story.number)}</strong>. Numbers are shown 1 to 64; a ghost bolts when the
+        The player wore <strong className={styles.fig}>{shown(story.number)}</strong>. Numbers are shown 1 to 64; a ghost bolts when the
         highest number it can see (never its own) is above its nerve and its coin is not 0.
       </p>
 
@@ -460,7 +471,7 @@ function Replay({ story }: { story: NightExplanation }) {
           )}
           <p className={styles.note}>{choiceSentence(line)}</p>
           <p className={styles.note}>
-            Chips: <strong>{signedChips(line.delta)}</strong>
+            Chips: <strong className={styles.fig}>{signedChips(line.delta)}</strong>
             {line.carryIn > 0 ? `, with ${line.carryIn} carried in` : ""}
             {line.carryOut > 0 ? `; ${line.carryOut} carried out` : ""}.
           </p>
@@ -542,8 +553,16 @@ function AclSection({ acl, facts }: { acl: Acl; facts: NightFacts }) {
         Read from the protocol&rsquo;s access-control contract, the same list the key network checks before it
         decrypts anything for anyone.
       </p>
-      {acl.kind === "loading" && <p role="status">Reading the access list…</p>}
-      {acl.kind === "failed" && <p role="alert">Could not read the access list: {acl.message}</p>}
+      {acl.kind === "loading" && (
+        <p className={`${styles.status} ${styles.loading}`} role="status">
+          Reading the access list…
+        </p>
+      )}
+      {acl.kind === "failed" && (
+        <p className={styles.note} role="alert">
+          Could not read the access list: {acl.message}
+        </p>
+      )}
       {acl.kind === "ready" && <AclFactsView acl={acl} facts={facts} />}
     </section>
   );
@@ -582,7 +601,9 @@ function AclFactsView({ acl, facts }: { acl: Extract<Acl, { kind: "ready" }>; fa
         <p className={styles.note}>
           {acl.history.grantsToAccount.length === 0 ? (
             <>
-              <Fact ok>Never on the list.</Fact> The access-control log from the night&rsquo;s first block (
+              <Fact ok>
+                <span className={styles.never}>Never on the list.</span>
+              </Fact> The access-control log from the night&rsquo;s first block (
               {acl.history.fromBlock.toString()}) to block {acl.history.toBlock.toString()} records no grant of this
               handle to the player.
             </>
@@ -625,10 +646,12 @@ function Transactions({ txs, facts }: { txs: NightTxs | null; facts: NightFacts 
         </dd>
       </dl>
       {txs === null ? (
-        <p role="status">Searching the night&rsquo;s events…</p>
+        <p className={`${styles.status} ${styles.loading}`} role="status">
+          Searching the night&rsquo;s events…
+        </p>
       ) : (
         <>
-          <ul className={styles.list}>
+          <ul className={styles.txList}>
             {txs.entered && (
               <li>
                 Entered: <TxLink hash={txs.entered.hash} />

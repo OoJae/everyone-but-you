@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DuelSplit } from "../../../components/duel/DuelSplit.tsx";
+import styles from "../../../components/duel/duel.module.css";
 
 export const metadata: Metadata = {
   title: "Duel split screen",
@@ -14,7 +15,7 @@ interface SplitProps {
 export default async function DuelSplitRoute({ searchParams }: SplitProps) {
   const { table } = await searchParams;
   return (
-    <div className="page page--night">
+    <div className={`page page--night ${styles.splitPage}`}>
       <DuelSplit rawTable={typeof table === "string" ? table : null} />
     </div>
   );

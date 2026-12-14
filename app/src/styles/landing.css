@@ -1,0 +1,830 @@
+/*
+ * The landing page (components/landing/Landing.tsx): one lit object in a dark room.
+ *
+ * Without script every scene shows its words over a still note. With motion, landing/motion.ts scrubs the
+ * note through its life and adds .is-live (layout that depends on the note moving). When the visitor asks
+ * for less motion it adds .is-still instead, and the stage's data-scene swaps the note's states here,
+ * without movement.
+ */
+
+/* Lenis's own rules: its stylesheet is not exported by the package. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.landing {
+  --pad-x: clamp(1.25rem, 5vw, 5rem);
+  --note-w: clamp(230px, 28vw, 440px);
+  position: relative;
+  /* The room runs under the translucent nav. */
+  margin-top: calc(var(--nav-h) * -1);
+  /* The glow and the landing stamp may reach past the edge; clip, unlike hidden, keeps the stage sticky. */
+  overflow-x: clip;
+}
+
+/* ------------------------------------------------------------------ */
+/* The theatre: a pinned stage with the scenes' words scrolling over it */
+/* ------------------------------------------------------------------ */
+
+.l-theatre {
+  position: relative;
+}
+
+.l-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.l-scenes {
+  position: relative;
+  margin-top: -100vh;
+  margin-top: -100lvh;
+}
+
+/* The candle's light, the only warmth in the room. */
+.l-glow {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(34% 40% at 68% 50%, rgb(227 180 86 / 0.17), rgb(227 180 86 / 0.05) 48%, transparent 74%),
+    radial-gradient(60% 50% at 68% 92%, rgb(31 74 58 / 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.l-anchor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-left: 38%;
+  perspective: 1400px;
+}
+
+.l-tilt {
+  position: relative;
+  width: var(--note-w);
+  transform-style: preserve-3d;
+}
+
+.l-note {
+  --note-shadow: 0.85;
+}
+
+/* At rest the hero's note hangs at an angle, so it reads as an object in the room, not a card on a page. */
+.l-tilt > .l-note {
+  transform: rotateZ(-4deg) rotateY(-16deg) rotateX(6deg);
+}
+
+/* The landing turns the note itself: no CSS transition fighting the scrub, no delayed numeral, and the
+   turned-away face switches the instant motion.ts says so. */
+.l-note .player-note__face {
+  transition: none;
+}
+
+.l-note .player-note__card {
+  transition: none;
+}
+
+.l-note .player-note__numeral {
+  animation: none;
+}
+
+.l-numeral {
+  font-size: 52cqi;
+}
+
+/* At this size the back's print can be quieter than at the table. */
+.l-note .player-note__blank {
+  font-size: 6.2cqi;
+}
+
+.l-note .player-note__serial {
+  font-size: 3.5cqi;
+}
+
+/* The handle the chain holds, printed over the front; shown when the number decodes. */
+.l-cipher {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.5em;
+  padding: 9% 10%;
+  text-align: center;
+  font-family: var(--font-mono), monospace;
+  opacity: 0;
+}
+
+.l-cipher__type {
+  font-size: 5.6cqi;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6a5c44;
+}
+
+.l-cipher__handle {
+  font-size: 6.6cqi;
+  line-height: 1.32;
+  color: #2a2418;
+  word-break: break-all;
+}
+
+/* The access list, drawn around the note: who may decrypt it. */
+.l-seats {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  /* In front of the turning note: they share its 3D space, so stacking order alone won't do. */
+  transform: translateZ(80px);
+}
+
+.l-seat {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0.85em;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: rgb(7 9 15 / 0.86);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0;
+}
+
+.l-seat b {
+  font-weight: 600;
+  color: var(--moss);
+}
+
+.l-seat--a {
+  left: -6%;
+  top: -22%;
+}
+
+.l-seat--b {
+  right: -34%;
+  top: 6%;
+}
+
+.l-seat--c {
+  right: -40%;
+  bottom: 14%;
+}
+
+.l-seat--you {
+  left: 50%;
+  bottom: -30%;
+  translate: -50% 0;
+  border-color: rgb(232 131 111 / 0.55);
+}
+
+.l-seat--you b {
+  color: var(--wax-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scenes                                                               */
+/* ------------------------------------------------------------------ */
+
+.l-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 2rem);
+  align-items: center;
+  min-height: 130vh;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 6vh) var(--pad-x) 8vh;
+}
+
+.l-scene--hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 12vh;
+}
+
+.l-copy {
+  grid-column: 1 / span 5;
+}
+
+.l-scene--hero .l-copy {
+  grid-column: 1 / span 7;
+}
+
+/* With motion the note crosses to the left for the third scene, so its words cross to the right. */
+.landing.is-live .l-scene--played .l-copy {
+  grid-column: 8 / span 5;
+}
+
+.l-title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(3rem, 6.3vw, 7.25rem);
+  font-weight: 300;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+/* Each line is its own mask, so the headline can rise into place line by line. */
+.l-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.l-line > * {
+  display: inline-block;
+}
+
+.l-title em {
+  font-weight: 300;
+}
+
+.l-lede {
+  max-width: 34rem;
+  margin: 0 0 1.75rem;
+  font-size: var(--step-3);
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.l-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.l-actions .btn {
+  min-height: 52px;
+  padding: 0.85rem 1.55rem;
+  font-size: 1.02rem;
+}
+
+.l-fine {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-faint);
+}
+
+.l-chainline {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: 4vh;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.l-chainline span:last-child {
+  color: var(--gold);
+}
+
+.l-h2 {
+  margin: 0 0 1.25rem;
+  font-size: var(--step-1);
+  font-weight: 320;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+.l-h2 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--gold-hi);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.l-body {
+  max-width: 36rem;
+  margin: 0 0 1rem;
+  font-size: var(--step-body);
+  line-height: 1.62;
+  color: var(--text);
+}
+
+.l-dim {
+  color: var(--text-dim);
+}
+
+/* What is encrypted, as a ledger: rows ruled in ink, figures in the chain's voice. */
+.l-ledger {
+  width: 100%;
+  max-width: 36rem;
+  margin-top: 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.l-ledger th,
+.l-ledger td {
+  padding: 0.7rem 0.5rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.l-ledger thead th {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.l-ledger tbody th {
+  font-weight: 500;
+  color: var(--cream);
+}
+
+.l-ledger td:nth-child(2) {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.82rem;
+  color: var(--gold);
+}
+
+.l-ledger td:last-child {
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------------------ */
+/* Opened: the receipts                                                 */
+/* ------------------------------------------------------------------ */
+
+.l-opened {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(6rem, 16vh, 12rem) var(--pad-x) clamp(5rem, 12vh, 9rem);
+}
+
+.l-opened__head {
+  max-width: 46rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.l-receipts {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  max-width: 980px;
+}
+
+.l-receipt {
+  padding: 2.1rem 1.8rem 1.7rem;
+  background: linear-gradient(175deg, #f4ead0, #e5d5ae);
+  color: var(--paper-ink);
+  box-shadow: 0 34px 60px -32px rgb(0 0 0 / 0.85);
+  /* Torn along a perforation at the top and the bottom. */
+  -webkit-mask:
+    radial-gradient(6px at 50% 0, #0000 97%, #000) 50% 0 / 15px 51% repeat-x,
+    radial-gradient(6px at 50% 100%, #0000 97%, #000) 50% 100% / 15px 51% repeat-x;
+  mask:
+    radial-gradient(6px at 50% 0, #0000 97%, #000) 50% 0 / 15px 51% repeat-x,
+    radial-gradient(6px at 50% 100%, #0000 97%, #000) 50% 100% / 15px 51% repeat-x;
+  transform: rotate(-1.2deg);
+}
+
+.l-receipt:nth-child(2) {
+  transform: translateY(2.5rem) rotate(1.4deg);
+}
+
+.l-receipt__head {
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px dashed rgb(29 26 34 / 0.3);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5a4c36;
+}
+
+.l-receipt__rows {
+  margin: 0;
+}
+
+.l-receipt__rows div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dotted rgb(29 26 34 / 0.22);
+}
+
+.l-receipt__rows dt {
+  font-size: 0.92rem;
+  color: #4c4130;
+}
+
+.l-receipt__rows dd {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.l-receipt__rows dd.l-hand {
+  font-family: var(--font-marker), "Comic Sans MS", sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.l-receipt__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+  text-underline-offset: 4px;
+}
+
+.l-receipt__link:focus-visible {
+  outline-color: var(--paper-ink);
+}
+
+.l-stamp {
+  position: absolute;
+  right: -1%;
+  top: -10%;
+  margin: 0;
+  padding: 0.55rem 1.1rem;
+  border: 3px double var(--moss);
+  border-radius: 8px;
+  background: rgb(7 9 15 / 0.6);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--moss);
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* The finale: the note comes to you                                    */
+/* ------------------------------------------------------------------ */
+
+.l-finale {
+  position: relative;
+  min-height: 230vh;
+}
+
+.l-finale__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 3vh) var(--pad-x) 4vh;
+}
+
+.l-finale__note {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: clamp(220px, 25vw, 380px);
+  perspective: 1400px;
+}
+
+/* At rest it sits the way a note lands on a table: a little askew, like the one at the top. */
+.l-finale__note > .player-note {
+  rotate: -3deg;
+}
+
+.l-finale__copy {
+  position: relative;
+  z-index: 1;
+}
+
+.l-h2--finale {
+  font-size: clamp(2.5rem, 5.4vw, 5.75rem);
+}
+
+.l-tables {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+  max-width: 40rem;
+}
+
+.l-table {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.05rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgb(239 227 196 / 0.045), rgb(239 227 196 / 0.015));
+  transition:
+    transform 0.45s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.l-table:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+}
+
+.l-table__art {
+  width: 72px;
+  height: 88px;
+}
+
+.l-table__notes {
+  position: relative;
+}
+
+.l-table__notes span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 5 / 4;
+  border-radius: 2px;
+  background: linear-gradient(170deg, var(--paper), var(--paper-2));
+  color: var(--paper-ink);
+  font-family: var(--font-marker), "Comic Sans MS", sans-serif;
+  font-size: 1.1rem;
+  box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.8);
+}
+
+.l-table__notes span:first-child {
+  transform: translate(-78%, -82%) rotate(-8deg);
+}
+
+.l-table__notes span:last-child {
+  transform: translate(-22%, -18%) rotate(6deg);
+}
+
+.l-table__name {
+  margin: 0 0 0.2rem;
+  font-size: 1.35rem;
+  font-weight: 460;
+}
+
+.l-table__what {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+
+.l-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.l-table__actions .btn--quiet {
+  text-decoration: underline;
+  text-decoration-color: rgb(236 228 208 / 0.28);
+  text-underline-offset: 5px;
+}
+
+.l-table__actions .btn--quiet:hover {
+  text-decoration-color: var(--candle);
+}
+
+/* ------------------------------------------------------------------ */
+/* Less motion: the stage swaps states as each scene arrives            */
+/* ------------------------------------------------------------------ */
+
+.landing.is-still .l-stage[data-scene="2"] .player-note__card {
+  transform: rotateY(0deg);
+}
+
+/* With the back turned to the viewer, the back shows and the front hides (see styles/brand.css). */
+.landing.is-still .l-stage[data-scene="2"] .player-note__back {
+  visibility: visible;
+}
+
+.landing.is-still .l-stage[data-scene="2"] .player-note__front {
+  visibility: hidden;
+}
+
+.landing.is-still .l-stage[data-scene="2"] .l-seat {
+  opacity: 1;
+}
+
+.landing.is-still .l-stage[data-scene="3"] .l-numeral {
+  opacity: 0;
+}
+
+.landing.is-still .l-stage[data-scene="3"] .l-cipher {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones: the note hangs at the top, the words come up beneath it      */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 720px) {
+  .landing {
+    --note-w: min(58vw, 280px);
+  }
+
+  .l-glow {
+    background: radial-gradient(70% 34% at 50% 26%, rgb(227 180 86 / 0.2), rgb(227 180 86 / 0.05) 50%, transparent 76%);
+  }
+
+  .l-anchor {
+    place-items: start center;
+    padding: calc(var(--nav-h) + 6vh) 0 0;
+  }
+
+  .l-seat {
+    font-size: 0.62rem;
+  }
+
+  .l-seat--a {
+    left: -8%;
+    top: -16%;
+  }
+
+  .l-seat--b {
+    right: -10%;
+    top: -16%;
+    bottom: auto;
+  }
+
+  .l-seat--c {
+    display: none;
+  }
+
+  /* Below the note the copy card will cover it, so "you" is stamped on the note's own corner. */
+  .l-seat--you {
+    left: auto;
+    right: -5%;
+    bottom: 5%;
+    translate: none;
+    rotate: -5deg;
+  }
+
+  .l-scene,
+  .landing.is-live .l-scene--played .l-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .l-scene {
+    align-items: end;
+    min-height: 125svh;
+    padding: 0 var(--pad-x) 6svh;
+  }
+
+  /* The words start under the hanging note (its 4:3 height plus the tilt), so the two never meet on any height. */
+  .l-scene--hero {
+    align-items: start;
+    min-height: 100svh;
+    padding-top: calc(var(--nav-h) + 6vh + var(--note-w) * 0.8 + 1.25rem);
+    padding-bottom: 4svh;
+  }
+
+  .l-copy,
+  .l-scene--hero .l-copy,
+  .landing.is-live .l-scene--played .l-copy {
+    grid-column: 1;
+  }
+
+  /* The words travel up over the hanging note on their own dark card. */
+  .l-scene:not(.l-scene--hero) .l-copy {
+    padding: 1.5rem 0 0.5rem;
+    background: linear-gradient(180deg, transparent, var(--lampblack) 2.2rem);
+  }
+
+  .l-title {
+    font-size: clamp(2.3rem, 10.6vw, 3.2rem);
+    margin-bottom: 1rem;
+  }
+
+  .l-lede {
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .l-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .l-chainline {
+    display: none;
+  }
+
+  .l-receipts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .l-receipt:nth-child(2) {
+    transform: rotate(1.2deg);
+  }
+
+  .l-stamp {
+    top: -2.25rem;
+    right: 0;
+  }
+
+  .l-finale {
+    min-height: auto;
+  }
+
+  .l-finale__stage {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    padding-top: 4rem;
+    padding-bottom: 2rem;
+  }
+
+  .l-finale__note {
+    width: min(56vw, 260px);
+  }
+
+  .l-table {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 1rem;
+  }
+
+  .l-table__art {
+    width: 56px;
+    height: 70px;
+  }
+}
+
+/* Short phones: a smaller note, so the opening words fit beneath it. */
+@media (max-width: 720px) and (max-height: 700px) {
+  .landing {
+    --note-w: min(44vw, 200px);
+  }
+
+  .l-anchor {
+    padding-top: calc(var(--nav-h) + 3vh);
+  }
+
+  .l-scene--hero {
+    padding-top: calc(var(--nav-h) + 3vh + var(--note-w) * 0.8 + 1rem);
+  }
+
+  .l-title {
+    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+  }
+
+  .l-scene--hero .l-lede {
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+}

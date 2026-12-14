@@ -173,7 +173,7 @@ export function VerifyDuel({ rawId }: { rawId: string }) {
   return (
     <Shell title={`Duel table #${id}`}>
       {load.kind === "loading" && (
-        <p className={styles.status} role="status">
+        <p className={`${styles.status} ${styles.loading}`} role="status">
           {load.step}…
         </p>
       )}
@@ -182,7 +182,7 @@ export function VerifyDuel({ rawId }: { rawId: string }) {
           <p className={styles.verdictLine}>Could not verify this table</p>
           <p className={styles.note}>{load.message}</p>
           <div className={styles.row}>
-            <button type="button" className={styles.button} onClick={reload}>
+            <button type="button" className="btn btn--ghost" onClick={reload}>
               Try again
             </button>
           </div>
@@ -262,11 +262,11 @@ async function loadAcl(id: bigint, facts: TableFacts, eventsPromise: Promise<Due
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Verify a Duel table{isLocal ? " · local node" : " · Sepolia"}</p>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.lede}>
+    <div className={`page page--read ${styles.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">Verify a Duel table{isLocal ? " · local node" : " · Sepolia"} · no wallet</p>
+        <h1 className="page-head__title">{title}</h1>
+        <p className="page-head__lede">
           When a table settles, every hidden value is opened by the key network with a signature anyone can check. This
           page fetches them, replays the table lap by lap through the same rules engine the game uses, and compares the
           result with what the contract opened. It also reads the access list of every seat&rsquo;s number. No wallet.
@@ -339,7 +339,11 @@ function Verdict(props: { facts: TableFacts; opened: OpenedTable; check: ReplayC
   const { facts, opened, check, events, onProven } = props;
   const good = check.ok;
   return (
-    <section className={good ? styles.verdict : `${styles.verdict} ${styles.verdictBad}`} aria-labelledby="verdict-title">
+    <section className={`${styles.verdict} ${styles.reveal}${good ? "" : ` ${styles.verdictBad}`}`} aria-labelledby="verdict-title">
+      <span className={styles.stamp} aria-hidden="true">
+        <span className={styles.stampSmall}>{good && facts.proven ? "Replayed · proven" : "Replayed"}</span>
+        <span className={styles.stampWord}>{good ? "Match" : "Mismatch"}</span>
+      </span>
       <p className={styles.eyebrow}>Verdict</p>
       <p className={styles.verdictLine} id="verdict-title">
         {good
@@ -498,7 +502,7 @@ function ProofStatus({ facts, opened, events, onProven }: { facts: TableFacts; o
         it. It costs a little test ETH, which this site&rsquo;s sponsor covers.
       </p>
       <div className={styles.row}>
-        <button type="button" className={styles.button} onClick={run} disabled={guest === null || prove.kind === "working"}>
+        <button type="button" className="btn btn--gold" onClick={run} disabled={guest === null || prove.kind === "working"}>
           Prove this table on chain
         </button>
         {prove.kind === "working" && <span role="status">{prove.step}…</span>}
@@ -617,7 +621,7 @@ function Replay({ opened, settlement }: { opened: OpenedTable; settlement: DuelS
                       {settlement.call.shares[seat]}
                     </td>
                     <td className={styles.num} data-label="Owed">
-                      <strong>{settlement.owed[seat]}</strong>
+                      <strong className={styles.fig}>{settlement.owed[seat]}</strong>
                     </td>
                   </tr>
                 );
@@ -754,9 +758,17 @@ function AclSection({ acl, facts }: { acl: Acl; facts: TableFacts }) {
         anything for anyone. The rule: each number is on every other seat&rsquo;s list, and on its own seat&rsquo;s list
         only through a Show.
       </p>
-      {acl.kind === "loading" && <p role="status">Reading the access lists…</p>}
+      {acl.kind === "loading" && (
+        <p className={`${styles.status} ${styles.loading}`} role="status">
+          Reading the access lists…
+        </p>
+      )}
       {acl.kind === "none" && <p className={styles.note}>{acl.reason}</p>}
-      {acl.kind === "failed" && <p role="alert">Could not read the access lists: {acl.message}</p>}
+      {acl.kind === "failed" && (
+        <p className={styles.note} role="alert">
+          Could not read the access lists: {acl.message}
+        </p>
+      )}
       {acl.kind === "ready" && (
         <>
           <div className={styles.scroll}>
@@ -789,7 +801,9 @@ function AclSection({ acl, facts }: { acl: Acl; facts: TableFacts }) {
                         {row.verdict.ok === null ? (
                           <span>cannot tell</span>
                         ) : (
-                          <Fact ok={row.verdict.ok}>{row.verdict.status === "never" ? "never" : row.verdict.ok ? "via a Show" : "broken"}</Fact>
+                          <Fact ok={row.verdict.ok}>
+                            {row.verdict.status === "never" ? <span className={styles.never}>never</span> : row.verdict.ok ? "via a Show" : "broken"}
+                          </Fact>
                         )}
                       </td>
                       <td data-label="Public">
@@ -837,13 +851,15 @@ function Transactions({ events }: { events: DuelEvents | null }) {
         Events and transactions
       </h2>
       {events === null ? (
-        <p role="status">Searching the table&rsquo;s events…</p>
+        <p className={`${styles.status} ${styles.loading}`} role="status">
+          Searching the table&rsquo;s events…
+        </p>
       ) : (
         <>
           {events.events.length === 0 ? (
             <p className={styles.note}>No events found.</p>
           ) : (
-            <ul className={styles.list}>
+            <ul className={styles.txList}>
               {events.events.map((event) => (
                 <li key={`${event.txHash}:${event.logIndex}`}>
                   {duelEventLine(event)}: <TxLink hash={event.txHash} />

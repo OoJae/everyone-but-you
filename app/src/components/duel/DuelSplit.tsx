@@ -16,6 +16,7 @@ import { readTableOf } from "../../lib/duel/onchain.ts";
 import type { OwnAnswer } from "../../lib/duel/types.ts";
 import { useDuel, messageOf, type DuelController } from "../../lib/duel/useDuel.ts";
 import { useDuelDriver } from "../../lib/duel/useDuelDriver.ts";
+import { WaxSeal } from "../art/Props.tsx";
 import { shortHandle, shown } from "./cast.ts";
 import styles from "./duel.module.css";
 import { DuelClosed, DuelLoading } from "./DuelGate.tsx";
@@ -184,36 +185,64 @@ function SplitIntro({
   onDismiss: () => void;
 }) {
   return (
-    <section className="panel panel--intro">
-      <p className="eyebrow">Split screen · {NETWORK}</p>
-      <h1 className="panel__title">Two guests, one duel, one window</h1>
-      <p>
-        Guest a (<code>{shortHandle(a.guest.address, 6, 4)}</code>) opens a two-seat table and guest b (
-        <code>{shortHandle(b.guest.address, 6, 4)}</code>) takes the other seat. Both keys live in this browser. Each pane
-        asks the key network only for what its own key is allowed to read.
-      </p>
-      <p className="panel__fine">
-        Dealing takes two transactions, about half a minute, and may ask the sponsor for test ETH and the faucet for test
-        chips for each guest.
-      </p>
-      {dealing && duelA.busy === "open" && <DuelStageLine stage={duelA.stage} action="open" mode="chain" />}
-      {error !== null && (
-        <div className="panel panel--error" role="alert">
-          <p className="panel__error">{error}</p>
-          <div className="panel__row">
-            <button type="button" className="btn btn--ghost" onClick={onDismiss}>
-              Dismiss
-            </button>
+    <section className={styles.splitIntro} aria-labelledby="split-title">
+      <div className={styles.splitCopy}>
+        <p className="eyebrow">Split screen · {NETWORK}</p>
+        <h1 id="split-title">Two guests, one duel, one window</h1>
+        <p>
+          Guest a (<code>{shortHandle(a.guest.address, 6, 4)}</code>) opens a two-seat table and guest b (
+          <code>{shortHandle(b.guest.address, 6, 4)}</code>) takes the other seat. Both keys live in this browser. Each pane
+          asks the key network only for what its own key is allowed to read.
+        </p>
+        <p className="panel__fine">
+          Dealing takes two transactions, about half a minute, and may ask the sponsor for test ETH and the faucet for test
+          chips for each guest.
+        </p>
+        {dealing && duelA.busy === "open" && <DuelStageLine stage={duelA.stage} action="open" mode="chain" />}
+        {error !== null && (
+          <div className="panel panel--error" role="alert">
+            <p className="panel__error">{error}</p>
+            <div className="panel__row">
+              <button type="button" className="btn btn--ghost" onClick={onDismiss}>
+                Dismiss
+              </button>
+            </div>
           </div>
+        )}
+        <div className="panel__row">
+          <button type="button" className="btn btn--gold" disabled={resuming || dealing} onClick={onDeal}>
+            {resuming ? "Looking for your table…" : dealing ? "Dealing…" : "Deal a duel"}
+          </button>
+          <Link className="btn btn--ghost" href="/duel">
+            The Duel
+          </Link>
         </div>
-      )}
-      <div className="panel__row">
-        <button type="button" className="btn btn--gold" disabled={resuming || dealing} onClick={onDeal}>
-          {resuming ? "Looking for your table…" : dealing ? "Dealing…" : "Deal a duel"}
-        </button>
-        <Link className="btn btn--ghost" href="/duel">
-          The Duel
-        </Link>
+      </div>
+      {/* What the screen will hold once dealt: seat 1's one ciphertext, refused to its owner, read by the other. */}
+      <div className={styles.splitPanes} aria-hidden="true">
+        <div className={styles.splitGuest}>
+          <strong>Guest a</strong>
+          <span className={styles.stripSeal}>
+            <WaxSeal />
+          </span>
+          <span className={styles.splitSays} data-can="false">
+            refused its own
+          </span>
+        </div>
+        <div className={styles.splitMid}>
+          <span className={styles.stripType}>euint8</span>
+          <span className={styles.splitThread} />
+          <span className={styles.stripType}>one handle</span>
+        </div>
+        <div className={styles.splitGuest}>
+          <strong>Guest b</strong>
+          <span className={styles.stripNote}>
+            <span className={styles.stripNumber}>?</span>
+          </span>
+          <span className={styles.splitSays} data-can="true">
+            reads it
+          </span>
+        </div>
       </div>
     </section>
   );
@@ -250,52 +279,102 @@ function SplitStrip({ duelA, duelB }: { duelA: DuelController; duelB: DuelContro
 
   const mine = answer !== null && answer.handle === handle ? answer : null;
   return (
+    <StripView
+      seat={seat}
+      handle={handle}
+      readByB={readByB}
+      shownToA={shownToA}
+      mine={mine}
+      onAsk={handle === null ? null : () => ask(handle)}
+    />
+  );
+}
+
+interface StripViewProps {
+  readonly seat: number | null;
+  readonly handle: string | null;
+  /** Seat a's number as guest b decrypted it, raw. */
+  readonly readByB: number | null;
+  /** Seat a's number, shown to guest a by a Show. */
+  readonly shownToA: number | null;
+  /** The key network's answer to guest a, for this handle. */
+  readonly mine: { readonly answer: OwnAnswer | null; readonly error: string | null } | null;
+  readonly onAsk: (() => void) | null;
+}
+
+/**
+ * The strip itself: the handle once, then its two answers side by side, each under the pane it belongs
+ * to. Refused on the left (a wax seal where the number would be), decrypted on the right (the number in
+ * marker on paper).
+ */
+function StripView({ seat, handle, readByB, shownToA, mine, onAsk }: StripViewProps) {
+  return (
     <aside className={styles.strip} aria-label="One ciphertext, two browsers">
-      <p>
-        <strong>Seat {seat === null ? "1" : seat + 1}&apos;s number</strong>
-        <br />
-        one ciphertext on chain
+      <p className={styles.stripTitle}>
+        <strong>Seat {seat === null ? "1" : seat + 1}&apos;s number</strong> <span>one ciphertext on chain</span>
       </p>
-      <p className={styles.stripHandle}>{handle === null ? "not dealt yet" : shortHandle(handle, 10, 8)}</p>
+      <p className={styles.stripCipher}>
+        <span className={styles.stripType}>euint8</span>{" "}
+        <span className={styles.stripHandle}>{handle === null ? "not dealt yet" : shortHandle(handle, 10, 8)}</span>
+      </p>
 
-      <div className={styles.stripSide} data-can="false">
-        <span>← guest a, its owner</span>
-        {handle === null ? (
-          <span>waiting for the deal</span>
-        ) : shownToA !== null ? (
-          <span>shown to it by a Show: {shown(shownToA)}</span>
-        ) : mine === null ? (
-          <span>asking the key network…</span>
-        ) : mine.error !== null ? (
-          <span>could not ask: {mine.error}</span>
-        ) : mine.answer?.refused ? (
-          <>
-            <span className={styles.stripValue}>refused</span>
-            <span>refused here</span>
-          </>
-        ) : (
-          <span>{mine.answer?.detail}</span>
-        )}
-        {handle !== null && mine !== null && (
-          <button type="button" className="btn btn--quiet" onClick={() => ask(handle)}>
-            Ask again
-          </button>
-        )}
+      <div className={styles.stripSides}>
+        <div className={styles.stripSide} data-can="false">
+          <span className={styles.stripWho}>
+            <span className={styles.arrow} aria-hidden="true">
+              ←{" "}
+            </span>
+            guest a, its owner
+          </span>
+          {handle === null ? (
+            <span className={styles.stripPending}>waiting for the deal</span>
+          ) : shownToA !== null ? (
+            <span className={styles.stripPending}>shown to it by a Show: {shown(shownToA)}</span>
+          ) : mine === null ? (
+            <span className={styles.stripPending}>asking the key network…</span>
+          ) : mine.error !== null ? (
+            <span className={styles.stripPending}>could not ask: {mine.error}</span>
+          ) : mine.answer?.refused ? (
+            <>
+              <span className={styles.stripSeal}>
+                <WaxSeal />
+              </span>
+              <span className={styles.stripValue}>refused</span>
+              <span>refused here</span>
+            </>
+          ) : (
+            <span className={styles.stripPending}>{mine.answer?.detail}</span>
+          )}
+        </div>
+
+        <div className={styles.stripSide} data-can="true">
+          <span className={styles.stripWho}>
+            guest b, the other seat
+            <span className={styles.arrow} aria-hidden="true">
+              {" "}
+              →
+            </span>
+          </span>
+          {handle === null ? (
+            <span className={styles.stripPending}>waiting for the deal</span>
+          ) : readByB === null ? (
+            <span className={styles.stripPending}>decrypting…</span>
+          ) : (
+            <>
+              <span className={styles.stripNote}>
+                <span className={styles.stripNumber}>{shown(readByB)}</span>
+              </span>
+              <span>decrypts here</span>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className={styles.stripSide} data-can="true">
-        <span>guest b, the other seat →</span>
-        {handle === null ? (
-          <span>waiting for the deal</span>
-        ) : readByB === null ? (
-          <span>decrypting…</span>
-        ) : (
-          <>
-            <span className={styles.stripValue}>{shown(readByB)}</span>
-            <span>decrypts here</span>
-          </>
-        )}
-      </div>
+      {onAsk !== null && mine !== null && (
+        <button type="button" className="btn btn--quiet" onClick={onAsk}>
+          Ask again
+        </button>
+      )}
     </aside>
   );
 }

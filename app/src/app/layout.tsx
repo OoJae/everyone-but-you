@@ -1,17 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, JetBrains_Mono, Shantell_Sans } from "next/font/google";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
+import { Press } from "../components/brand/Press.tsx";
 import { SiteFooter } from "../components/site/SiteFooter.tsx";
 import { SiteNav } from "../components/site/SiteNav.tsx";
 import { env } from "../lib/env.ts";
 import "./globals.css";
+import "../styles/brand.css";
 import "../styles/night.css";
 import "../styles/pages.css";
 
-/** Headings: a soft old-style serif for the parlour. */
+/**
+ * The parlour's voice, for headings: a soft old-style serif, variable in weight, optical size, softness
+ * and wonk. Display sizes set it light and soft; "but you" takes the wonky italic.
+ */
 const display = Fraunces({
   subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
+  style: ["normal", "italic"],
+  axes: ["SOFT", "opsz", "WONK"],
   variable: "--font-display",
   display: "swap",
 });
@@ -33,8 +39,7 @@ export const metadata: Metadata = {
   description:
     "A late-night game on encrypted state: you wear a number every ghost at the table can read, except you. Read it in their nerve, stake on it, name it. On Sepolia.",
   applicationName: "Everyone But You",
-  icons: { icon: "/favicon.svg" },
-  /** Makes the preview images' URLs absolute, as Open Graph requires. */
+    /** Makes the preview images' URLs absolute, as Open Graph requires. */
   metadataBase: new URL(env.siteUrl),
   /*
    * og:title and og:description are left to each page: Next.js fills them from the page's own title
@@ -51,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0e1a",
+  themeColor: "#07090f",
   colorScheme: "dark",
 };
 
@@ -61,9 +66,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SiteNav />
         <main id="main" className="site-main">
-          {children}
+          {/* Every page change runs one transition: the old page lifts away, the new one rises (globals.css). */}
+          <ViewTransition default="page">
+            <div className="page-swap">{children}</div>
+          </ViewTransition>
         </main>
         <SiteFooter />
+        <Press />
       </body>
     </html>
   );

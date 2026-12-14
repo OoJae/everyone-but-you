@@ -39,51 +39,60 @@ export function Scene({ room, view, reacted, lens, handles, carry, stamp, sealed
     return (seat === "A" ? view.boltA : view.boltB) ? "bolted" : "holding";
   };
 
+  // Two layers share one frame (.scene__set): the room, which changes with every deal, and the front,
+  // which holds the player's note. A new room dollies in behind the note (data-room restarts the move in
+  // night.css); the note stays where it is, the one steady object of the night.
   return (
     <div className="scene" data-mood={profile.mood}>
-      <Backdrop mood={profile.mood} className="scene__backdrop" />
-      <div className="scene__vignette" aria-hidden="true" />
+      <div className="scene__room" data-room={room}>
+        <Backdrop mood={profile.mood} className="scene__backdrop" />
+        <div className="scene__vignette" aria-hidden="true" />
 
-      <SeatView seat="A" room={room} state={seatState("A")} view={view} lens={lens} handles={handles} />
-      <SeatView seat="B" room={room} state={seatState("B")} view={view} lens={lens} handles={handles} />
+        <div className="scene__set">
+          <SeatView seat="A" room={room} state={seatState("A")} view={view} lens={lens} handles={handles} />
+          <SeatView seat="B" room={room} state={seatState("B")} view={view} lens={lens} handles={handles} />
 
-      <div className="scene__table" aria-hidden="true">
-        <div className="scene__felt" />
-      </div>
-      <Candle className="scene__candle" />
-      {carry > 0 && (
-        <div className="scene__pot">
-          <Coin className="scene__pot-coin" />
-          <Coin className="scene__pot-coin" />
-          <Coin className="scene__pot-coin" />
-          <span className="scene__pot-label">carry {carry}</span>
-        </div>
-      )}
+          <div className="scene__table" aria-hidden="true">
+            <div className="scene__felt" />
+          </div>
+          <Candle className="scene__candle" />
+          {carry > 0 && (
+            <div className="scene__pot">
+              <Coin className="scene__pot-coin" />
+              <Coin className="scene__pot-coin" />
+              <Coin className="scene__pot-coin" />
+              <span className="scene__pot-label">carry {carry}</span>
+            </div>
+          )}
 
-      {sealed && (
-        <div className="scene__sealed" data-lens={lens}>
-          <Envelope className="scene__envelope" />
-          <span className="scene__sealed-label">{lens === "player" ? "your choice, sealed" : "ebool + euint8, with a proof"}</span>
-        </div>
-      )}
+          {sealed && (
+            <div className="scene__sealed" data-lens={lens}>
+              <Envelope className="scene__envelope" />
+              <span className="scene__sealed-label">{lens === "player" ? "your choice, sealed" : "ebool + euint8, with a proof"}</span>
+            </div>
+          )}
 
-      {stamp !== null && (
-        <div className="stamp" data-result={stamp.result} data-lens={lens} role="status">
-          {lens === "player" ? (
-            <>
-              <span className="stamp__word">{stamp.result}</span>
-              <span className="stamp__delta">{signed(stamp.delta)} chips</span>
-            </>
-          ) : (
-            <>
-              <span className="stamp__type">euint8 result</span>
-              <span className="stamp__handle">{shortHandle(stamp.handle, 8, 6)}</span>
-            </>
+          {stamp !== null && (
+            <div className="stamp" data-result={stamp.result} data-lens={lens} role="status">
+              {lens === "player" ? (
+                <>
+                  <span className="stamp__word">{stamp.result}</span>
+                  <span className="stamp__delta">{signed(stamp.delta)} chips</span>
+                </>
+              ) : (
+                <>
+                  <span className="stamp__type">euint8 result</span>
+                  <span className="stamp__handle">{shortHandle(stamp.handle, 8, 6)}</span>
+                </>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
 
-      <div className="scene__you">{children}</div>
+      <div className="scene__set scene__set--front">
+        <div className="scene__you">{children}</div>
+      </div>
       {overlay}
     </div>
   );

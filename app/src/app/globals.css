@@ -1,10 +1,40 @@
 /*
- * Everyone But You: the parlour at night.
- * Ink-blue and charcoal, candle-gold accents, cream paper. Every colour pair used for text clears WCAG AA.
- * Tokens and base elements live here; the table is in styles/night.css, the other pages in styles/pages.css.
+ * Everyone But You: one lit object in a dark room.
+ *
+ * The room is lampblack; the only bright object is the paper note; the candle is the one accent and is
+ * used as light (the primary action, focus, glows), never as decoration. Wax means sealed or refused, and
+ * nothing else. Baize and moss belong to the game tables. Every colour pair used for text clears WCAG AA.
+ *
+ * Three voices: Fraunces for the parlour (headings), Shantell Sans for the hand (numbers written on notes,
+ * nothing else), JetBrains Mono for the chain (labels, handles, addresses: every mono label states a fact).
+ * Inter narrates. The brand guide is docs/BRAND.md and the board is /brand.
+ *
+ * Tokens and base elements live here; the shared note is in styles/brand.css, the table in
+ * styles/night.css, the other pages in styles/pages.css.
  */
 
 :root {
+  /* The brand palette. */
+  --lampblack: #07090f;
+  --candle: #e3b456;
+  --wax-text: #e8836f;
+  --baize: #1f4a3a;
+
+  /* The fluid type scale. */
+  --step-hero: clamp(3.25rem, 9vw, 10rem);
+  --step-1: clamp(2.25rem, 5vw, 5.25rem);
+  --step-2: clamp(1.5rem, 2.6vw, 2.5rem);
+  --step-3: clamp(1.125rem, 1.4vw, 1.375rem);
+  --step-body: clamp(1rem, 1.05vw, 1.125rem);
+  --step-label: 0.75rem;
+  --step-numeral: clamp(7rem, 24vw, 22rem);
+
+  /* Motion: expressive out for reveals, gentle in-out for toggles. */
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 0.3s;
+  --dur-reveal: 0.8s;
+  --dur-hero: 1.2s;
+
   --ink-0: #06080f;
   --ink-1: #0a0e1a;
   --ink-2: #10162a;
@@ -34,10 +64,12 @@
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 18px 50px -20px rgb(0 0 0 / 0.75);
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --page-width: 1180px;
+  /* The sticky nav's height: the landing page runs its room underneath it. */
+  --nav-h: 58px;
   color-scheme: dark;
 }
 
@@ -69,9 +101,9 @@ body {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(1200px 600px at 50% -200px, rgb(227 180 86 / 0.08), transparent 70%),
-    radial-gradient(900px 700px at 100% 120%, rgb(80 100 170 / 0.08), transparent 70%),
-    var(--ink-1);
+    radial-gradient(1100px 620px at 50% -240px, rgb(227 180 86 / 0.07), transparent 70%),
+    radial-gradient(900px 700px at 100% 120%, rgb(60 80 150 / 0.07), transparent 70%),
+    var(--lampblack);
   color: var(--text);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 16px;
@@ -79,16 +111,43 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The film: a static grain over everything, 5% strong, never animated and never in the way of a click. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 h1,
 h2,
 h3 {
   font-family: var(--font-display), Georgia, serif;
-  font-weight: 600;
+  font-weight: 560;
   line-height: 1.12;
   letter-spacing: -0.01em;
   color: var(--cream);
   margin: 0 0 0.5em;
   font-variation-settings: "SOFT" 60;
+}
+
+/* Page titles take the display cut: light, soft, high optical size. */
+h1 {
+  font-weight: 380;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+h1 em,
+.display-em {
+  font-style: italic;
+  font-weight: 340;
+  color: var(--gold-hi);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
 p {
@@ -126,8 +185,12 @@ kbd {
 
 :focus-visible {
   outline: 2px solid var(--gold-hi);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: 6px;
+}
+
+.btn:focus-visible {
+  border-radius: 999px;
 }
 
 .sr-only {
@@ -170,22 +233,27 @@ kbd {
   text-decoration-color: currentColor;
 }
 
+/* The chain's voice: every eyebrow states a fact, in mono. */
 .eyebrow {
-  margin: 0 0 0.4rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--step-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
 }
 
 .badge {
   display: inline-block;
-  padding: 0.1rem 0.5rem;
+  padding: 0.12rem 0.55rem;
   border: 1px solid var(--line-strong);
   border-radius: 99px;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--cream);
   vertical-align: 0.1em;
 }
@@ -207,19 +275,20 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.45rem clamp(1rem, 4vw, 2.5rem);
-  background: rgb(10 14 26 / 0.82);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  height: var(--nav-h);
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  background: rgb(7 9 15 / 0.78);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border-bottom: 1px solid rgb(227 180 86 / 0.1);
+  /* Held still while pages change underneath it (see the view transitions below). */
+  view-transition-name: site-nav;
 }
 
 .site-nav__brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.12rem;
-  font-weight: 600;
+  gap: 0.6rem;
   color: var(--cream);
   text-decoration: none;
   white-space: nowrap;
@@ -228,14 +297,41 @@ kbd {
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex: none;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.site-nav__brand:hover .brand-mark {
+  transform: rotate(-8deg) translateY(-1px);
+}
+
+/* The wordmark: "Everyone" upright, "but you" in the wonky italic, lit by the candle. */
+.wordmark {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.16rem;
+  font-weight: 480;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  color: var(--cream);
+}
+
+.wordmark em {
+  font-style: italic;
+  font-weight: 420;
+  color: var(--gold-hi);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.site-nav__track {
+  position: relative;
 }
 
 .site-nav__links {
   display: flex;
-  gap: clamp(0.4rem, 2vw, 1.4rem);
+  gap: clamp(0.25rem, 1.6vw, 1.1rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -247,26 +343,45 @@ kbd {
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.2rem;
+  padding: 0 0.35rem;
   color: var(--text-dim);
-  font-size: 0.94rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color var(--dur-micro) var(--ease-out);
 }
 
 .site-nav__short {
   display: none;
 }
 
-.site-nav__links a:hover {
+.site-nav__links a:hover,
+.site-nav__links a[aria-current="page"] {
   color: var(--cream);
 }
 
-.site-nav__links a[aria-current="page"] {
-  color: var(--cream);
-  border-bottom-color: var(--gold);
+/*
+ * One candle line that slides to the link under the pointer, and rests under the current page. It is
+ * 1 px wide and scaled to the link's width, so it only ever animates its transform.
+ */
+.site-nav__bar {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgb(227 180 86 / 0.7);
+  transform-origin: left center;
+  pointer-events: none;
+  transition:
+    transform 0.5s var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
 }
 
 /*
@@ -284,7 +399,7 @@ kbd {
     justify-content: center;
   }
 
-  .site-nav__brand span {
+  .site-nav__brand .wordmark {
     display: none;
   }
 
@@ -299,8 +414,9 @@ kbd {
   }
 
   .site-nav__links a {
-    padding: 0 0.4rem;
-    font-size: 0.9rem;
+    padding: 0 0.3rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
   }
 
   .site-nav__long {
@@ -318,22 +434,70 @@ kbd {
 }
 
 .site-footer {
-  margin-top: 4rem;
-  padding: 1.6rem clamp(1rem, 4vw, 2.5rem) 2.2rem;
-  border-top: 1px solid var(--line);
+  margin-top: clamp(3rem, 8vw, 6rem);
+  padding: clamp(2rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem) 2.4rem;
+  border-top: 1px solid rgb(227 180 86 / 0.1);
   color: var(--text-faint);
   font-size: 0.86rem;
-  text-align: center;
+}
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 3rem;
+  align-items: start;
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
 }
 
 .site-footer__disclaimer {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.4rem;
   color: var(--text-dim);
   font-weight: 500;
 }
 
 .site-footer__meta {
   margin: 0;
+  max-width: 52ch;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-dim);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.site-footer__links a:hover {
+  color: var(--gold-hi);
+}
+
+@media (max-width: 720px) {
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+  }
 }
 
 .page {
@@ -347,13 +511,20 @@ kbd {
 /* Buttons                                                              */
 /* ------------------------------------------------------------------ */
 
+/*
+ * The press: one language for every button. Down 1 px and a touch smaller while held, the shadow
+ * collapses, and on release a single ring leaves the edge (components/brand/Press.tsx runs the ring with
+ * the Web Animations API on ::after, so it plays on every click and never loops).
+ */
 .btn {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.6rem 1.15rem;
+  padding: 0.6rem 1.2rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: transparent;
@@ -365,19 +536,33 @@ kbd {
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 0.15s var(--ease-out),
+    transform var(--dur-micro) var(--ease-out),
     background-color 0.2s,
     border-color 0.2s,
-    box-shadow 0.2s,
+    box-shadow 0.25s var(--ease-out),
     opacity 0.2s;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1.5px solid var(--gold-hi);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .btn:hover:not(:disabled) {
   border-color: var(--gold);
+  transform: translateY(-1px);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(1px) scale(0.97);
+  transition-duration: 0.08s;
+  box-shadow: none;
 }
 
 .btn:disabled {
@@ -442,6 +627,54 @@ kbd {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Page transitions                                                     */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The layout wraps every page in one <ViewTransition default="page">: when a link changes the page, the
+ * old one lifts away fast and the new one rises in on the expressive curve. The nav holds still above
+ * both. A named note ("your-note") morphs between pages on its own and is styled in styles/brand.css.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-nav) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-nav) {
+  display: none;
+}
+
+::view-transition-new(site-nav) {
+  animation: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out 0.26s var(--ease-io) both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in 0.72s var(--ease-out) 0.12s both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -452,5 +685,12 @@ kbd {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

@@ -1,0 +1,253 @@
+/*
+ * The Note (components/brand/Note.tsx): the shared paper object. Two faces a few pixels apart, an edge
+ * that shows when the sheet turns side-on, a corner that lifts, a sheen and a contact shadow that the
+ * landing page drives through custom properties. Only transform and opacity ever animate.
+ */
+
+.player-note {
+  /* Its faces are absolutely positioned, so it takes its width from its container, never its content. */
+  --note-depth: 3px;
+  position: relative;
+  width: 100%;
+  perspective: 1100px;
+  container-type: inline-size;
+}
+
+.player-note__card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  transform-style: preserve-3d;
+  transition: transform 1.2s var(--ease-spring);
+}
+
+.player-note[data-open="true"] .player-note__card {
+  transform: rotateY(180deg);
+}
+
+.player-note[data-open="false"][data-refused="true"] .player-note__card {
+  animation: note-refuse 0.55s ease-in-out;
+}
+
+.player-note__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(calc(var(--note-depth) / 2));
+  box-shadow:
+    0 14px 30px -10px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+/*
+ * Belt and braces for backface-visibility: the face turned away is also hidden outright. WebKit without
+ * accelerated compositing (headless WebKit, some Linux builds) draws a turned-away face anyway, which would
+ * show a player their own number, mirrored. The switch waits until the turn is edge-on: the spring passes
+ * 90 degrees about 0.15 s into its 1.2 s. The landing page drives its turns itself and sets data-open to
+ * match (components/landing/motion.ts).
+ */
+.player-note__face {
+  transition: visibility 0s linear var(--note-edge-on, 0.15s);
+}
+
+.player-note[data-open="false"] .player-note__front,
+.player-note[data-open="true"] .player-note__back {
+  visibility: hidden;
+}
+
+/* The bottom corner lifts off the skin: a soft shadow where the paper curls away. */
+.player-note__face::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22%;
+  height: 26%;
+  background: radial-gradient(120% 120% at 100% 100%, rgb(60 40 10 / 0.2), transparent 62%);
+  pointer-events: none;
+}
+
+.player-note__back {
+  padding: 7% 8% 6%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 11px, rgb(120 96 60 / 0.07) 11px 12px),
+    radial-gradient(90% 70% at 70% 110%, rgb(140 110 60 / 0.22), transparent 70%),
+    linear-gradient(160deg, #e9dcbb, #d6c49b);
+  color: #4c4130;
+}
+
+.player-note__front {
+  transform: rotateY(180deg) translateZ(calc(var(--note-depth) / 2));
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.55), transparent 60%),
+    linear-gradient(170deg, var(--paper), var(--paper-2));
+  color: var(--paper-ink);
+}
+
+/* The tape that holds it on: on the side everyone reads, as on the ghosts' notes. */
+.player-note__front::before {
+  content: "";
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  width: 34%;
+  height: 13%;
+  transform: translateX(-50%) rotate(-3deg);
+  background: linear-gradient(180deg, rgb(246 239 216 / 0.86), rgb(226 214 180 / 0.78));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+  /* Torn ends, as tape comes off a roll. */
+  clip-path: polygon(2% 0, 98% 0, 100% 16%, 97% 32%, 100% 50%, 97.5% 66%, 100% 82%, 98% 100%, 2% 100%, 0 84%, 3% 68%, 0 50%, 2.5% 34%, 0 18%);
+  pointer-events: none;
+}
+
+/* The sheet's thickness: its two side edges, which face the viewer as the note turns side-on. */
+.player-note__edge {
+  position: absolute;
+  inset: 1% 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.player-note__edge::before,
+.player-note__edge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--note-depth);
+  background: linear-gradient(180deg, #e6d7b2, #b9a67c);
+  transform: rotateY(90deg);
+}
+
+.player-note__edge::before {
+  left: calc(var(--note-depth) / -2);
+}
+
+.player-note__edge::after {
+  right: calc(var(--note-depth) / -2);
+}
+
+/* Light moving across the paper as it turns; 0 unless something drives it. */
+.player-note__sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 28%, rgb(255 250 235 / 0.55) 46%, transparent 64%);
+  mix-blend-mode: soft-light;
+  opacity: var(--sheen, 0);
+  pointer-events: none;
+}
+
+/* A shadow on the surface below, for a note that floats; 0 unless something drives it. */
+.player-note__shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -14%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent);
+  filter: blur(8px);
+  opacity: var(--note-shadow, 0);
+  pointer-events: none;
+}
+
+.player-note__seal {
+  width: 30%;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35));
+}
+
+.player-note__blank {
+  margin: 5% 0 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: max(10px, 7.2cqi);
+  line-height: 1.25;
+  text-align: center;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.player-note__serial {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5em;
+  margin: auto 0 0;
+  font-family: var(--font-mono), monospace;
+  font-size: max(8px, 4.6cqi);
+  line-height: 1.3;
+  color: #6a5c44;
+  text-align: center;
+}
+
+.player-note__handle {
+  color: #3d3426;
+  font-weight: 600;
+}
+
+.player-note__numeral {
+  font-family: var(--font-marker), "Comic Sans MS", sans-serif;
+  font-size: 42cqi;
+  line-height: 1;
+  transform: rotate(-3deg);
+}
+
+.player-note[data-open="true"] .player-note__numeral {
+  animation: note-numeral-land 0.6s 1s var(--ease-spring) both;
+}
+
+.player-note__caption {
+  margin-top: 4%;
+  font-family: var(--font-mono), monospace;
+  font-size: max(9px, 4.6cqi);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6a5c44;
+}
+
+/* The note travelling between pages: a little slower than the page, softened mid-flight. */
+::view-transition-group(.note-morph) {
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease-out);
+  z-index: 50;
+}
+
+::view-transition-image-pair(.note-morph) {
+  animation: note-via-blur 0.8s var(--ease-out);
+}
+
+@keyframes note-via-blur {
+  35% {
+    filter: blur(2px);
+  }
+}
+
+@keyframes note-refuse {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px) rotate(-2deg);
+  }
+  40% {
+    transform: translateX(6px) rotate(1.5deg);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes note-numeral-land {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.8);
+  }
+}

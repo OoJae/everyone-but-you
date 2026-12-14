@@ -1,229 +1,10 @@
-/* Home, rules and judges. */
+/*
+ * Every reading page: rules, judges, verify, stats, break-it, lab, 404 (and the /brand board). The landing
+ * page has its own sheet (styles/landing.css); the game tables theirs (styles/night.css and the modules).
+ */
 
 /* ------------------------------------------------------------------ */
-/* Home                                                                 */
-/* ------------------------------------------------------------------ */
-
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  padding: clamp(1rem, 4vw, 3rem) 0 2rem;
-}
-
-.hero__title {
-  margin: 0 0 1rem;
-  font-size: clamp(2.3rem, 5.4vw, 4.1rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-}
-
-.hero__title em {
-  display: block;
-  font-style: italic;
-  color: var(--gold-hi);
-  font-variation-settings: "SOFT" 100;
-}
-
-.hero__lede {
-  max-width: 34rem;
-  font-size: 1.12rem;
-  color: var(--text);
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1.6rem 0 1rem;
-}
-
-.btn--big {
-  min-height: 54px;
-  padding: 0.8rem 1.7rem;
-  font-size: 1.06rem;
-}
-
-.hero__fine {
-  max-width: 32rem;
-  font-size: 0.88rem;
-  color: var(--text-dim);
-}
-
-.rule {
-  position: relative;
-  margin: 0;
-  padding: clamp(1rem, 3vw, 1.8rem) clamp(0.8rem, 2.5vw, 1.6rem) 1.3rem;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background:
-    radial-gradient(70% 60% at 50% 30%, rgb(255 170 80 / 0.16), transparent 70%),
-    linear-gradient(180deg, #1d1518, #0b0a12);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-
-.rule__candle {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  width: 46px;
-  transform: translateX(-50%);
-  opacity: 0.9;
-}
-
-.rule__views {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  align-items: end;
-  gap: clamp(0.4rem, 1.5vw, 1rem);
-  padding-top: 4.5rem;
-}
-
-.rule__view {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.rule__figure {
-  width: 100%;
-  max-width: 150px;
-  aspect-ratio: 160 / 214;
-  filter: drop-shadow(0 0 16px rgb(255 190 120 / 0.25));
-  animation: float 4s ease-in-out infinite alternate;
-}
-
-.rule__view:last-child .rule__figure {
-  animation-delay: -2s;
-}
-
-.rule__ghost {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.rule__note {
-  position: absolute;
-  top: 11%;
-  width: min(44%, 66px);
-  container-type: inline-size;
-}
-
-.rule__you {
-  width: 100%;
-  max-width: 190px;
-  margin-bottom: 0.4rem;
-}
-
-.rule__who {
-  margin: 0.6rem 0 0.1rem;
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 600;
-  color: var(--cream);
-}
-
-.rule__acl {
-  margin: 0;
-  padding: 0.1rem 0.6rem;
-  border-radius: 99px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.rule__acl[data-can="true"] {
-  background: rgb(143 207 159 / 0.12);
-  color: var(--moss);
-}
-
-.rule__acl[data-can="false"] {
-  background: rgb(224 113 74 / 0.14);
-  color: var(--ember);
-}
-
-.rule__caption {
-  margin-top: 1.2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.86rem;
-  color: var(--text-dim);
-  text-align: center;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0 2.5rem;
-}
-
-.fact {
-  padding: 1.3rem 1.3rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ink-2);
-}
-
-.fact h2 {
-  font-size: 1.2rem;
-  color: var(--gold-hi);
-}
-
-.fact p {
-  color: var(--text);
-  font-size: 0.96rem;
-}
-
-.beats__title {
-  font-size: 1.6rem;
-}
-
-.beats__list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.beats__list li {
-  padding: 1rem 1.1rem;
-  border-left: 2px solid var(--gold-lo);
-  color: var(--text-dim);
-  font-size: 0.94rem;
-}
-
-.beats__list strong {
-  display: block;
-  margin-bottom: 0.2rem;
-  color: var(--cream);
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.08rem;
-}
-
-.beats__n {
-  display: block;
-  font-family: var(--font-marker), sans-serif;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: var(--gold);
-}
-
-.beats__more {
-  margin-top: 1.5rem;
-  color: var(--text-dim);
-}
-
-/* ------------------------------------------------------------------ */
-/* Prose pages: rules and judges                                        */
+/* Shared bits other pages use (the Duel lobby, the end panels)         */
 /* ------------------------------------------------------------------ */
 
 .page--prose {
@@ -243,68 +24,6 @@
   color: var(--text);
 }
 
-.prose h2,
-.page--judges h2 {
-  margin-top: 2.2rem;
-  font-size: 1.55rem;
-}
-
-.prose p,
-.prose li {
-  color: var(--text);
-}
-
-.prose-cta {
-  margin-top: 2.5rem;
-}
-
-/* /rules holds two games: each opens with a part heading, the second one ruled off from the first. */
-.prose .rules-part {
-  margin-top: 0;
-  font-size: clamp(1.8rem, 4.2vw, 2.4rem);
-}
-
-.prose + .prose .rules-part {
-  margin-top: 3.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
-}
-
-.rules-jump {
-  color: var(--text-faint);
-}
-
-/* The 404 page: a ghost that has left its seat, and the way back. */
-.lost {
-  padding-top: clamp(1rem, 6vw, 3.5rem);
-  text-align: center;
-}
-
-.lost .prose-head {
-  max-width: 36rem;
-  margin: 0 auto;
-}
-
-.lost__ghost {
-  display: block;
-  width: clamp(88px, 18vw, 130px);
-  margin: 0 auto;
-  opacity: 0.9;
-}
-
-.lost__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.2rem;
-}
-
-.lost__fine {
-  margin-top: 1.4rem;
-  color: var(--text-dim);
-}
-
 .dim {
   color: var(--text-faint);
 }
@@ -313,12 +32,272 @@
   font-size: 0.72rem;
 }
 
+/* ------------------------------------------------------------------ */
+/* Reading pages: rules, judges, verify, stats, break-it, lab, 404     */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Every page that is not the landing page or a game table opens the same way: a mono eyebrow that states a
+ * fact, a light Fraunces title (an <em> in it takes the candle italic), a lede in the dim voice at a
+ * comfortable measure, and a hairline under them. The pages under it are quiet: hairlines, ink, mono figures.
+ */
+.page--read {
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.page-head {
+  padding: clamp(2.25rem, 7vw, 6rem) 0 clamp(1.75rem, 3.5vw, 2.75rem);
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.page-head > .eyebrow {
+  margin-bottom: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+.page-head__title {
+  max-width: 16ch;
+  margin: 0 0 clamp(0.9rem, 2vw, 1.4rem);
+  font-size: var(--step-1);
+  text-wrap: balance;
+}
+
+.page-head__lede {
+  max-width: 60ch;
+  margin: 0;
+  font-size: var(--step-3);
+  line-height: 1.55;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.page-head__lede + .page-head__lede {
+  margin-top: 0.8em;
+}
+
+.page-head__lede a:not(.btn) {
+  color: var(--gold-hi);
+  text-decoration-color: rgb(246 213 138 / 0.4);
+  text-underline-offset: 3px;
+}
+
+.page-head__lede code {
+  color: var(--cream);
+}
+
+.page-head--center {
+  text-align: center;
+}
+
+.page-head--center .page-head__title,
+.page-head--center .page-head__lede {
+  margin-inline: auto;
+}
+
+.page-head--center .page-head__lede {
+  max-width: 52ch;
+}
+
+/* A section title on a reading page: the parlour's voice, one step down from the page title. */
+.section-title {
+  margin: 0 0 1rem;
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variation-settings: "SOFT" 100;
+}
+
+/* ------------------------------------------------------------------ */
+/* /rules: a long read with a contents rail                             */
+/* ------------------------------------------------------------------ */
+
+.longread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.longread__body {
+  min-width: 0;
+}
+
+/* The contents: both games and their sections. On a phone only the two games, in one row. */
+.toc {
+  font-size: 0.86rem;
+}
+
+.toc__title {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--step-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc__parts > li + li {
+  margin-top: 1.4rem;
+}
+
+.toc__parts > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.2rem;
+  font-variation-settings: "SOFT" 100;
+  color: var(--cream);
+  text-decoration: none;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.toc__sections {
+  border-left: 1px solid var(--line);
+}
+
+.toc__sections a {
+  display: block;
+  margin-left: -1px;
+  padding: 0.32rem 0 0.32rem 0.95rem;
+  border-left: 1px solid transparent;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.toc a:hover {
+  color: var(--gold-hi);
+}
+
+.toc__sections a:hover {
+  border-left-color: var(--gold);
+}
+
+@media (min-width: 1000px) {
+  .longread {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .toc {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+}
+
+@media (max-width: 999px) {
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toc__title {
+    margin: 0;
+  }
+
+  .toc__parts {
+    display: flex;
+    gap: 0 1.25rem;
+  }
+
+  .toc__parts > li + li {
+    margin-top: 0;
+  }
+
+  .toc__sections {
+    display: none;
+  }
+}
+
+/* The prose: a 66-character measure for paragraphs; tables and calls to action may take the full column. */
+.prose {
+  min-width: 0;
+}
+
+.prose + .prose {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+
+.prose p:not([class]) {
+  max-width: 66ch;
+  font-size: var(--step-body);
+  line-height: 1.7;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.prose code {
+  color: var(--cream);
+}
+
+.prose h2 {
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0.8rem;
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-weight: 420;
+  font-variation-settings: "SOFT" 100;
+}
+
+.prose [id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Each game opens with a part head: a mono line of its true shape, then its name large, then a stand-first. */
+.part-head .eyebrow {
+  margin-bottom: 0.9rem;
+}
+
+.prose .rules-part {
+  margin: 0;
+  font-size: clamp(2.1rem, 4vw, 3.6rem);
+  font-weight: 360;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.prose .part-head + p {
+  margin-top: 1.1rem;
+  font-size: clamp(1.1rem, 1.3vw, 1.28rem);
+  line-height: 1.6;
+}
+
+.prose-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.75rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables on ink                                                        */
+/* ------------------------------------------------------------------ */
+
 .table-wrap {
   overflow-x: auto;
-  margin: 1rem 0 1.2rem;
+  margin: 1.75rem 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ink-2);
+  border-radius: var(--radius-sm);
+  background: var(--ink-1);
 }
 
 .data {
@@ -328,10 +307,11 @@
 }
 
 .data caption {
-  padding: 0.8rem 1rem 0.2rem;
+  padding: 1rem 1.1rem 0.4rem;
   text-align: left;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
@@ -339,22 +319,25 @@
 
 .data th,
 .data td {
-  padding: 0.65rem 1rem;
+  padding: 0.75rem 1.1rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 
-.data tr:last-child th,
-.data tr:last-child td {
+.data tbody tr:last-child > * {
   border-bottom: 0;
 }
 
 .data thead th {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  padding-block: 0.65rem;
+  border-bottom-color: var(--line-strong);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-faint);
 }
 
@@ -366,10 +349,13 @@
 
 .data .num {
   text-align: right;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .data td strong {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 600;
   color: var(--gold-hi);
 }
 
@@ -379,23 +365,316 @@
   word-break: break-all;
 }
 
+/*
+ * Who can read what: the words say it, a mark repeats it. A filled moss dot is read by everyone, a half dot
+ * by some, a wax ring by nobody (sealed). The first row, your own number, is the rule the game is named for.
+ */
+.who td[data-read] {
+  position: relative;
+  padding-left: 2.15rem;
+}
+
+.who td[data-read]::before {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  top: calc(0.75rem + 0.42em);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.who td[data-read="all"]::before {
+  background: var(--moss);
+}
+
+.who td[data-read="some"]::before {
+  background: linear-gradient(90deg, var(--moss) 50%, transparent 50%);
+  box-shadow: inset 0 0 0 1px var(--moss);
+}
+
+.who td[data-read="none"] {
+  color: var(--wax-text);
+}
+
+.who td[data-read="none"]::before {
+  box-shadow: inset 0 0 0 1.5px var(--wax-text);
+}
+
+.who .who__key > th {
+  color: var(--gold-hi);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+/*
+ * On a phone a table marked .data--stack becomes one card per row: the row's header on top, every cell under
+ * its column's name (from data-label), two to a line (three with .data--stack3), and a .wide cell across.
+ */
+@media (max-width: 560px) {
+  .data--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .data--stack,
+  .data--stack tbody,
+  .data--stack caption {
+    display: block;
+  }
+
+  .data--stack caption {
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .data--stack tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 0.95rem 1rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .data--stack3 tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .data--stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data--stack th,
+  .data--stack td {
+    padding: 0;
+    border: 0;
+  }
+
+  .data--stack tbody th[scope="row"] {
+    grid-column: 1 / -1;
+    white-space: normal;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 1.08rem;
+    font-weight: 460;
+    font-variation-settings: "SOFT" 100;
+  }
+
+  .data--stack td {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .data--stack td[data-label]::after {
+    content: attr(data-label);
+    order: -1;
+    margin-bottom: 0.2rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.6rem;
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .data--stack .num {
+    text-align: left;
+  }
+
+  .data--stack .wide {
+    grid-column: 1 / -1;
+  }
+
+  /* The mark moves into the gutter of the value's line, under the column's name. */
+  .who .data--stack td[data-read] {
+    padding-left: 1rem;
+  }
+
+  .who .data--stack td[data-read]::before {
+    left: 0;
+    top: 1.6rem;
+  }
+
+  .who .data--stack .who__key > th {
+    box-shadow: none;
+  }
+
+  .who .data--stack .who__key {
+    box-shadow: inset 2px 0 0 var(--gold);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* /judges                                                              */
+/* ------------------------------------------------------------------ */
+
+/* The head and the "Start here" ledger side by side on a wide screen, so both are met first. */
+.judges-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.judges-top .page-head {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+@media (min-width: 1040px) {
+  .judges-top {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .judges-top .judges-start {
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+}
+
+/* "Start here": a ledger card on ink under a candle hairline, one row per way in, each labelled by its address. */
+.judges-start {
+  margin: 0 0 clamp(2rem, 5vw, 3rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-1);
+  box-shadow:
+    inset 0 1px 0 rgb(227 180 86 / 0.55),
+    var(--shadow);
+}
+
+.judges-start__title {
+  margin: 0;
+  padding: 1rem 1.25rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--step-label);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.judges-start__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.judges-start__links li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.75rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label link arrow"
+    "label note arrow";
+  column-gap: 1rem;
+  row-gap: 0.15rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--line);
+  transition: background-color 0.2s;
+}
+
+.judges-start__links li:first-child {
+  border-top: 0;
+}
+
+.judges-start__links li:hover {
+  background: var(--ink-2);
+}
+
+.judges-start__links li:has(.judges-start__link:focus-visible) {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: -2px;
+}
+
+.judges-start__label {
+  grid-area: label;
+  padding-top: 0.3rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+}
+
+.judges-start__link {
+  grid-area: link;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.14rem;
+  font-weight: 440;
+  line-height: 1.3;
+  font-variation-settings: "SOFT" 100;
+  color: var(--cream);
+  text-decoration: none;
+}
+
+/* The whole row is the link's target; the note under it stays plain text. */
+.judges-start__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.judges-start__link:focus-visible {
+  outline: none;
+}
+
+.judges-start__link--video {
+  color: var(--gold-hi);
+}
+
+.judges-start__note {
+  grid-area: note;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+
+.judges-start__arrow {
+  grid-area: arrow;
+  align-self: center;
+  color: var(--gold);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.judges-start__links li:hover .judges-start__arrow {
+  transform: translateX(4px);
+}
+
+.judges-section {
+  margin-top: clamp(3rem, 7vw, 5.5rem);
+}
+
+.judges-section:first-of-type {
+  margin-top: 0;
+}
+
+.judges-section > p {
+  max-width: 68ch;
+  line-height: 1.7;
+}
+
+/* Play and verify alone: a real sequence, so it is numbered; three columns on a wide screen. */
 .steps__list {
   display: grid;
-  gap: 0.9rem;
-  margin: 1rem 0;
+  margin: 1.5rem 0 1.25rem;
   padding: 0;
   list-style: none;
 }
 
 .steps__list li {
   display: grid;
-  grid-template-columns: 2.6rem 1fr;
-  gap: 0.8rem;
-  align-items: start;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ink-2);
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  line-height: 1.65;
 }
 
 .steps__list strong {
@@ -405,145 +684,155 @@
 .steps__n {
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-  color: #241703;
-  font-family: var(--font-marker), sans-serif;
-  font-size: 1.2rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--gold-hi);
+}
+
+@media (min-width: 900px) {
+  .steps__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .steps__list li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.9rem;
+    padding: 1.5rem 0 0;
+    border-top-color: var(--line-strong);
+  }
 }
 
 .steps__alt {
   color: var(--text-dim);
 }
 
-/* The judges page opens with the finished games and the split screen, one click each. */
-.judges-start {
-  margin: clamp(0.5rem, 3vw, 1.5rem) 0 0;
-  padding: 1rem 1.2rem 1.1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--ink-2);
-}
-
-.judges-start__title {
-  margin: 0 0 0.7rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.judges-start__links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.8rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.judges-start__links li {
-  display: grid;
-  gap: 0.35rem;
-  align-content: start;
-}
-
-.judges-start__links .dim {
-  font-size: 0.85rem;
-}
-
+/* The six criteria: one row each, the claim on the left and where to look on the right. */
 .criteria {
   display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
 }
 
 .criterion {
-  padding: 1.2rem 1.3rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ink-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem) 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .criterion h3 {
-  font-size: 1.25rem;
-  color: var(--gold-hi);
+  margin-bottom: 0.55rem;
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  font-weight: 420;
+  font-variation-settings: "SOFT" 100;
+}
+
+.criterion__claim p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-dim);
+  line-height: 1.65;
 }
 
 .criterion__cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
 }
 
 .criterion__label {
-  margin: 0 0 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 600;
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
 
 .criterion ul {
-  margin: 0 0 0.8rem;
-  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.92rem;
+  line-height: 1.5;
 }
 
-.criterion li {
-  margin-bottom: 0.3rem;
+.criterion code {
+  font-size: 0.82rem;
 }
 
-/* ------------------------------------------------------------------ */
-/* Responsive                                                           */
-/* ------------------------------------------------------------------ */
-
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .beats__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 900px) {
+  .criterion {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
   }
 }
 
 @media (max-width: 560px) {
-  .beats__list,
   .criterion__cols {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The two ghosts side by side, your note across the row below them, wide enough for its print to be read. */
-  .rule__views {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 1.2rem;
-    padding-top: 3.6rem;
+  .judges-start__links li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label arrow"
+      "link arrow"
+      "note arrow";
+    padding: 0.85rem 1rem;
   }
 
-  .rule__view--you {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  .judges-start__label {
+    padding-top: 0;
   }
 
-  .rule__you {
-    max-width: 260px;
+  .judges-start__title {
+    padding-inline: 1rem;
   }
+}
 
-  .rule__who {
-    font-size: 0.86rem;
-  }
+/* ------------------------------------------------------------------ */
+/* The 404 page: a ghost that has left its seat, and the way back       */
+/* ------------------------------------------------------------------ */
 
-  .rule__acl {
-    font-size: 0.62rem;
-    padding: 0.1rem 0.4rem;
-  }
+.lost {
+  text-align: center;
+}
+
+.lost .page-head {
+  padding-top: clamp(1rem, 4vw, 2.5rem);
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.lost__ghost {
+  display: block;
+  width: clamp(88px, 16vw, 128px);
+  margin: clamp(1.5rem, 6vw, 4rem) auto 0;
+  opacity: 0.9;
+}
+
+.lost__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.lost__fine {
+  margin-top: 1.6rem;
+  color: var(--text-dim);
 }

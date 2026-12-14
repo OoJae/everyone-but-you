@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DuelTablePage } from "../../../components/duel/DuelTablePage.tsx";
+import styles from "../../../components/duel/duel.module.css";
 
 type Params = { readonly params: Promise<{ readonly id: string }> };
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function DuelTableRoute({ params }: Params) {
   const { id } = await params;
   return (
-    <div className="page page--night">
+    <div className={`page page--night ${styles.tablePage}`}>
       <DuelTablePage rawId={id} />
     </div>
   );

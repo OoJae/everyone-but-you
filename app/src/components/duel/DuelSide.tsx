@@ -142,7 +142,7 @@ function PracticeIntro({ duel, practiceSeats = 2 }: DuelSideProps) {
         {DUEL.escrow} {party ? "points" : "chips"} each go on the table; that is the most a table can cost. Practice is free and
         nothing is encrypted.
       </p>
-      <button type="button" className="btn btn--gold btn--wide" onClick={() => void duel.open(practiceSeats)}>
+      <button type="button" className={`btn btn--gold btn--wide ${styles.dockButton}`} onClick={() => void duel.open(practiceSeats)}>
         Sit down
       </button>
     </div>
@@ -173,7 +173,7 @@ function Visitor({ duel, elsewhere, stakedProblem }: DuelSideProps) {
         ) : facts.staked && stakedProblem != null ? (
           <p className={styles.notice}>{stakedProblem}</p>
         ) : (
-          <button type="button" className="btn btn--gold btn--wide" onClick={duel.sit}>
+          <button type="button" className={`btn btn--gold btn--wide ${styles.dockButton}`} onClick={duel.sit}>
             Take seat {free + 1}
           </button>
         )}
@@ -315,7 +315,7 @@ function Playing({ duel, call, setCall, callChosen = false }: DuelSideProps) {
   const u = (amount: number) => unit(facts, amount);
 
   return (
-    <div className="panel panel--choose">
+    <div className={`panel panel--choose ${styles.choose}`}>
       <dl className={styles.facts}>
         <div>
           <dt>Ante</dt>
@@ -396,7 +396,7 @@ function Playing({ duel, call, setCall, callChosen = false }: DuelSideProps) {
       {played ? (
         <Waiting duel={duel} />
       ) : (
-        <div className="act">
+        <>
           {duel.mode === "chain" && duel.snapshot.facts !== null && lapExpired(duel.snapshot.facts, duel.now) && (
             <p className={styles.clock} data-late>
               This lap&apos;s clock has run out. Anyone may close it now, and a play mined after that counts in the next lap.
@@ -405,7 +405,8 @@ function Playing({ duel, call, setCall, callChosen = false }: DuelSideProps) {
           {(duel.mode === "practice" || againstHouse(facts, duel.snapshot.me)) && houseRule(lap, facts.seats) !== null && (
             <p className={styles.houseRule}>{houseRule(lap, facts.seats)}</p>
           )}
-          <div className="act__buttons">
+          {/* The primary action: docked to the bottom of the panel (and of the screen on a phone) while it scrolls. */}
+          <div className={`act__buttons ${styles.dock}`}>
             <button type="button" className="btn btn--stay" onClick={() => duel.play(true, call)}>
               <span className="btn__big">Stay</span>
               <span className="btn__small">
@@ -424,7 +425,7 @@ function Playing({ duel, call, setCall, callChosen = false }: DuelSideProps) {
               ? "Your choice is sealed in this browser: until the lap closes only the contract can read it. Then every seat sees it."
               : "Your choice is sealed: until the lap closes only the practice table knows it, not the house seats. Then every seat sees it."}
           </p>
-        </div>
+        </>
       )}
 
       <Moves duel={duel} u={u} />
@@ -565,7 +566,7 @@ function Settling({ duel }: { duel: DuelController }) {
           ? "Settling resolves the call pot, pays a Duel through the ledger and makes every hidden value publicly decryptable. Anyone may send it."
           : "Settling resolves the call pot, works out what each seat is paid back and turns every note over."}
       </p>
-      <button type="button" className="btn btn--gold" onClick={duel.settle}>
+      <button type="button" className={`btn btn--gold ${styles.dockButton}`} onClick={duel.settle}>
         Settle now
       </button>
     </div>
@@ -590,7 +591,7 @@ function Done({ duel, onAgain }: DuelSideProps) {
   return (
     <div className="panel panel--done">
       <p className="eyebrow">The flip</p>
-      <h2 className="panel__title">You wore {shown(flip.table.numbers[me] ?? 0)}.</h2>
+      <h2 className={`panel__title ${styles.doneTitle}`}>You wore {shown(flip.table.numbers[me] ?? 0)}.</h2>
       {cheer !== null && <CallStamp cheer={cheer} compact />}
       {!facts.staked ? (
         <p>
@@ -618,7 +619,7 @@ function Done({ duel, onAgain }: DuelSideProps) {
               : "✗ The replay does not match what the practice table settled."}
         </p>
       )}
-      <div className="panel__row">
+      <div className={`panel__row ${styles.dock}`}>
         {onAgain != null ? (
           <button type="button" className="btn btn--gold" onClick={onAgain}>
             Another table

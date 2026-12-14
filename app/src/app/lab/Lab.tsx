@@ -208,11 +208,15 @@ export function Lab() {
   }, [runStep]);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Lab{isLocal ? " · local node" : " · Sepolia"}</p>
-        <h1 className={styles.title}>Everyone but you, in one contract</h1>
-        <p className={styles.lede}>
+    <div className={`page page--read ${styles.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">
+          Lab{isLocal ? " · local node" : " · Sepolia"} · Smoke.sol · {STEPS.length} steps
+        </p>
+        <h1 className="page-head__title">
+          Everyone <em>but you</em>, in one contract
+        </h1>
+        <p className="page-head__lede">
           Two guest keys in this browser take the two seats. The wearer draws a number that the access list grants to the
           reader and not to the wearer. Each step runs for real and shows how long it took.
         </p>
@@ -237,23 +241,26 @@ export function Lab() {
               </dd>
             </dl>
             <div className={styles.row}>
-              <button type="button" className={styles.button} onClick={runAll} disabled={busy !== null || wearer === null}>
+              <button type="button" className="btn btn--gold" onClick={runAll} disabled={busy !== null || wearer === null}>
                 Run every step
               </button>
-              {STEPS.map((step, index) => (
-                <button
-                  key={step.label}
-                  type="button"
-                  className={styles.button}
-                  onClick={() => void runStep(index)}
-                  disabled={busy !== null || wearer === null}
-                >
-                  {index + 1}. {step.label}
-                </button>
-              ))}
             </div>
+            <ol className={styles.steps}>
+              {STEPS.map((step, index) => (
+                <li key={step.label}>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => void runStep(index)}
+                    disabled={busy !== null || wearer === null}
+                  >
+                    {index + 1}. {step.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
             {busy !== null && (
-              <p className={styles.status} role="status">
+              <p className={`${styles.status} ${styles.loading}`} role="status">
                 {busy}…
               </p>
             )}
@@ -266,7 +273,7 @@ export function Lab() {
             {log.length === 0 ? (
               <p className={styles.note}>Nothing run yet.</p>
             ) : (
-              <ol className={styles.list}>
+              <ol className={styles.log}>
                 {log.map((line, index) => (
                   <li key={index}>
                     <Fact ok={line.ok}>{line.ok ? "ok" : "failed"}</Fact> {line.step} ({(line.ms / 1000).toFixed(1)} s): {line.text}

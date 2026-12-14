@@ -14,12 +14,14 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
   return (
-    <div className="page page--prose lost">
+    <div className="page page--read lost">
       <Ghost id="pip" uid="lost" pose="bolted" className="lost__ghost" />
-      <header className="prose-head">
+      <header className="page-head page-head--center">
         <p className="eyebrow">404 · Page not found</p>
-        <h1>Nobody is sitting here</h1>
-        <p className="lede">
+        <h1 className="page-head__title">
+          Nobody is sitting <em>here</em>
+        </h1>
+        <p className="page-head__lede">
           There is no page at this address. The link may be mistyped, or the page may have moved. A night or a Duel
           table that has not been played yet has no page either.
         </p>

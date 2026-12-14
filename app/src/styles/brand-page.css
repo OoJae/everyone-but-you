@@ -1,0 +1,567 @@
+/* /brand: the brand board. Plates of lampblack and paper, hairlines, and the files to take away. */
+
+.page--brand {
+  padding-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.brand-section {
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-section:last-child {
+  border-bottom: 0;
+}
+
+.brand-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.brand-copy {
+  max-width: 60ch;
+  color: var(--text-dim);
+}
+
+.brand-copy--wide {
+  margin: 0 0 1.5rem;
+}
+
+.brand-copy p {
+  margin: 0 0 1em;
+}
+
+/* A plate: a piece of the room, where a drawing is shown on its own ground. */
+.brand-plate {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--lampblack);
+}
+
+.brand-plate img {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+}
+
+.brand-plate--lit {
+  aspect-ratio: 1;
+  background:
+    radial-gradient(60% 60% at 46% 44%, rgb(227 180 86 / 0.2), rgb(227 180 86 / 0.04) 55%, transparent 80%),
+    var(--lampblack);
+}
+
+.brand-plate__mark {
+  width: 62%;
+  height: auto;
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.55));
+  transition: transform 0.9s var(--ease-out);
+}
+
+.brand-plate--lit:hover .brand-plate__mark {
+  transform: rotate(-5deg) scale(1.03);
+}
+
+.brand-plate--paper {
+  background: linear-gradient(168deg, #f6ecd2, var(--paper));
+  border-color: transparent;
+}
+
+.brand-plate--tall img {
+  max-width: 22rem;
+}
+
+.brand-lockups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.brand-lockups .brand-plate--tall {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.brand-sizes {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.brand-sizes__item {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.brand-sizes__box {
+  display: block;
+}
+
+.brand-sizes__mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The files: a ledger of downloads. */
+.brand-files {
+  display: grid;
+  gap: 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.brand-files--row {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  column-gap: 1.5rem;
+}
+
+/* In a row the file's name sits under its label, never squeezed beside it. */
+.brand-files--row .brand-file {
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.brand-files--row .brand-file__name {
+  align-self: start;
+}
+
+.brand-file {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s var(--ease-out);
+}
+
+.brand-file:hover {
+  color: var(--gold-hi);
+}
+
+.brand-file__name {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  align-self: center;
+}
+
+.brand-file:hover .brand-file__name {
+  color: var(--candle);
+}
+
+/* Colour */
+.brand-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand-swatch {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-swatch__chip {
+  display: block;
+  height: 6.5rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid rgb(242 232 208 / 0.12);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.brand-swatch__name {
+  font-family: var(--font-display), serif;
+  font-size: 1.35rem;
+  color: var(--cream);
+}
+
+.brand-swatch__hex {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--candle);
+}
+
+.brand-swatch__role {
+  font-size: 0.92rem;
+  color: var(--text-dim);
+}
+
+.brand-swatch__contrast {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.brand-swatch__pair {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 1.6rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* Type */
+.brand-type {
+  margin: 0;
+}
+
+.brand-type__row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-type__row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.brand-type dt {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.brand-type__who {
+  font-family: var(--font-display), serif;
+  font-size: 1.2rem;
+  color: var(--cream);
+}
+
+.brand-type dt code {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.brand-type dd {
+  margin: 0;
+}
+
+.brand-type__fraunces {
+  font-family: var(--font-display), serif;
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--cream);
+  font-variation-settings: "SOFT" 100;
+}
+
+.brand-type__fraunces em {
+  font-weight: 340;
+  color: var(--gold-hi);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.brand-type__hand {
+  display: flex;
+  gap: 1rem;
+}
+
+.brand-type__hand span {
+  display: grid;
+  place-items: center;
+  width: 6.25rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+  background: linear-gradient(168deg, #f6ecd2, var(--paper-2));
+  color: var(--paper-ink);
+  font-family: var(--font-marker), sans-serif;
+  font-size: 2.6rem;
+  box-shadow: 0 14px 22px -12px rgb(0 0 0 / 0.8);
+}
+
+.brand-type__hand span:nth-child(1) {
+  rotate: -4deg;
+}
+
+.brand-type__hand span:nth-child(2) {
+  rotate: 3deg;
+}
+
+.brand-type__hand span:nth-child(3) {
+  rotate: -1.5deg;
+}
+
+.brand-type__mono {
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--candle);
+}
+
+.brand-type__inter {
+  max-width: 52ch;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* The Note */
+.brand-demo-note {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem) 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(55% 50% at 50% 42%, rgb(227 180 86 / 0.16), transparent 75%),
+    var(--lampblack);
+}
+
+.brand-demo-note__stage {
+  width: min(320px, 76vw);
+  padding: 1rem 0 0.5rem;
+  perspective: 1200px;
+}
+
+.brand-demo-note__note {
+  rotate: -3deg;
+}
+
+/* The words on the back scale with the note, as on the landing page. */
+.brand-demo-note__note .player-note__blank {
+  font-size: 6.2cqi;
+}
+
+.brand-demo-note__note .player-note__serial {
+  font-size: 3.5cqi;
+}
+
+.brand-demo-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.brand-demo-note__status {
+  min-height: 1.5em;
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.brand-rules {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+}
+
+.brand-rules li {
+  position: relative;
+  padding-left: 2.6rem;
+  color: var(--text-dim);
+  counter-increment: rule;
+}
+
+.brand-rules li::before {
+  content: "0" counter(rule);
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--candle);
+}
+
+.brand-rules strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--font-display), serif;
+  font-size: 1.2rem;
+  font-weight: 460;
+  color: var(--cream);
+}
+
+/* Motion */
+.brand-tokens {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.brand-tokens th,
+.brand-tokens td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.brand-tokens th {
+  font-family: var(--font-mono), monospace;
+  font-weight: 500;
+  color: var(--candle);
+  white-space: nowrap;
+}
+
+.brand-tokens td:nth-child(2) {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.brand-ease {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  margin-bottom: 2rem;
+}
+
+.brand-ease__track {
+  position: relative;
+  width: 100%;
+  height: 2.6rem;
+  border-bottom: 1px solid var(--line);
+  container-type: inline-size;
+}
+
+.brand-ease__dot {
+  position: absolute;
+  left: 0;
+  top: 0.35rem;
+  width: 1.4rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 2px;
+  background: linear-gradient(168deg, #f6ecd2, var(--paper-2));
+  transition: translate 1.1s;
+}
+
+.brand-ease__dot--out {
+  transition-timing-function: var(--ease-out);
+}
+
+.brand-ease__dot--io {
+  transition-timing-function: var(--ease-io);
+}
+
+.brand-ease__track[data-run="true"] .brand-ease__dot {
+  translate: calc(100cqi - 1.4rem) 0;
+}
+
+.brand-ease__label {
+  position: absolute;
+  right: 0;
+  bottom: 0.4rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.brand-press {
+  margin: 0;
+}
+
+.brand-press__row {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+/* On the timeline */
+.brand-social {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 1rem;
+  margin: 0;
+}
+
+.brand-social figure {
+  margin: 0;
+}
+
+.brand-social img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.brand-social__avatar img {
+  border-radius: 50%;
+}
+
+.brand-social__card {
+  grid-column: 1 / -1;
+  max-width: 46rem;
+}
+
+.brand-social figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.brand-social figcaption a {
+  color: var(--gold-hi);
+}
+
+@media (max-width: 760px) {
+  .brand-split,
+  .brand-lockups,
+  .brand-social {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand-lockups .brand-plate--tall {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .brand-type__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .brand-social__avatar {
+    max-width: 10rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-ease__dot,
+  .brand-plate__mark {
+    transition: none;
+  }
+}

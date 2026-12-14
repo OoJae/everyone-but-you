@@ -7,7 +7,7 @@
 import { DUEL, DUEL_BOT } from "@rules/duel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import type { ChainDuelDriver } from "../../lib/duel/chain.ts";
 import { DuelChainError, toDuelChainError } from "../../lib/duel/errors.ts";
 import { houseTableState, inviteHouse, loadHouseStatus, type HouseStatus } from "../../lib/duel/house.ts";
@@ -100,9 +100,11 @@ export function DuelLobby() {
 
   return (
     <div className={styles.lobby}>
-      <header className="prose-head">
+      <header className={styles.lobbyHead}>
         <p className="eyebrow">A second table · {DUEL.minSeats} to {DUEL.maxSeats} seats · {NETWORK}</p>
-        <h1>The Duel</h1>
+        <h1>
+          The <em>Duel</em>
+        </h1>
         <ul className={styles.rule}>
           <li>Every seat&apos;s number, 1 to {DUEL.numberCount}, is readable by every other seat and refused to its own.</li>
           <li>
@@ -140,17 +142,20 @@ export function DuelLobby() {
         </p>
       )}
 
-      <div className={styles.choices}>
-        {house?.enabled === true && (
-          <section className={styles.choice}>
-            <h2>Duel the house</h2>
+      {house?.enabled === true && (
+        <section className={styles.hero} aria-labelledby="duel-house-title">
+          <div className={styles.heroCopy}>
+            <p className="eyebrow">
+              Two seats · {NETWORK} · at most {DUEL.escrow} test chips
+            </p>
+            <h2 id="duel-house-title">Duel the house</h2>
             <p>
               A real two-seat table on {NETWORK} against the house, staked in test chips (at most {DUEL.escrow}). The house reads
               your number the way any opponent may; the key network refuses it its own. Its rule is public: it stays when your
               number is {DUEL_BOT.stayAtOrBelow.map((line) => line + 1).join(", then ")} or lower in laps 1, 2 and 3, so every stay
               or pass it makes tells you something about yourself.
             </p>
-            {stakedProblem !== null && <p>{stakedProblem}</p>}
+            {stakedProblem !== null && <p className={styles.notice}>{stakedProblem}</p>}
             <div className={styles.choiceRow}>
               <button
                 type="button"
@@ -161,10 +166,14 @@ export function DuelLobby() {
                 {opening === -1 ? "Sitting down…" : house.free === 0 ? "The house is busy" : "Duel the house"}
               </button>
             </div>
-          </section>
-        )}
+          </div>
+          <HouseLines />
+        </section>
+      )}
 
+      <div className={styles.choices}>
         <section className={styles.choice}>
+          <p className={styles.choiceTag}>In this browser · {PRACTICE_SEATS[0]} to {PRACTICE_SEATS[PRACTICE_SEATS.length - 1]} seats · free</p>
           <h2>Practice</h2>
           <p>
             Against the house bot, in this browser: two, three or four seats. The house&apos;s rule is public, so its plays tell
@@ -185,12 +194,13 @@ export function DuelLobby() {
         </section>
 
         <section className={styles.choice}>
+          <p className={styles.choiceTag}>{NETWORK} · 2 seats · chips</p>
           <h2>Open a duel</h2>
           <p>
             Two seats, staked in test chips: at most {DUEL.escrow} each. You get an invite link to send to one person. The
             faucet tops your guest key up when it is short.
           </p>
-          {stakedProblem !== null && <p>{stakedProblem}</p>}
+          {stakedProblem !== null && <p className={styles.notice}>{stakedProblem}</p>}
           <div className={styles.choiceRow}>
             <button type="button" className="btn btn--gold" disabled={chain === null || stakedProblem !== null || busy} onClick={() => void open(2)}>
               {opening === 2 ? "Opening…" : "Open a duel"}
@@ -199,6 +209,9 @@ export function DuelLobby() {
         </section>
 
         <section className={styles.choice}>
+          <p className={styles.choiceTag}>
+            {NETWORK} · {PARTY_SEATS[0]} or {PARTY_SEATS[PARTY_SEATS.length - 1]} seats · points
+          </p>
           <h2>Open a party table</h2>
           <p>Three or four seats, played for points. No chips move. Send the invite to the others.</p>
           <div className={styles.choiceRow}>
@@ -216,6 +229,7 @@ export function DuelLobby() {
         </section>
 
         <section className={styles.choice}>
+          <p className={styles.choiceTag}>{NETWORK} · two guest keys · one window</p>
           <h2>Split screen</h2>
           <p>
             Both seats of one duel in this window, with two guest keys. Watch the same ciphertext decrypt on one side and get
@@ -231,6 +245,30 @@ export function DuelLobby() {
 
       <JoinBox />
     </div>
+  );
+}
+
+/** The house's public rule, drawn: in each lap it stays when the highest number it sees is at or below its line. */
+function HouseLines() {
+  return (
+    <figure className={styles.houseLines}>
+      <figcaption className={styles.houseLinesHead}>The house stays at or below</figcaption>
+      <dl className={styles.houseList}>
+        {DUEL_BOT.stayAtOrBelow.map((line, lap) => (
+          <div key={lap} className={styles.houseLine}>
+            <dt>Lap {lap + 1}</dt>
+            <dd>
+              <span className={styles.houseBar} style={{ "--fill": (line + 1) / DUEL.numberCount } as CSSProperties} aria-hidden="true" />
+              <span className={styles.houseFigure}>{line + 1}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className={styles.houseScale} aria-hidden="true">
+        <span>1</span>
+        <span>{DUEL.numberCount}</span>
+      </p>
+    </figure>
   );
 }
 
@@ -288,9 +326,11 @@ function JoinBox() {
   };
 
   return (
-    <section className={styles.choice} aria-labelledby="join-title">
-      <h2 id="join-title">Got an invite?</h2>
-      <p>Paste the link or the table number to take your seat, or to check a finished table.</p>
+    <section className={`${styles.choice} ${styles.joinBox}`} aria-labelledby="join-title">
+      <div>
+        <h2 id="join-title">Got an invite?</h2>
+        <p>Paste the link or the table number to take your seat, or to check a finished table.</p>
+      </div>
       <form className={styles.join} onSubmit={submit}>
         <label className="sr-only" htmlFor="duel-invite">
           Invite link or table number

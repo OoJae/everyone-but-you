@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DUEL } from "@rules/duel";
 import { DuelPractice } from "../../../components/duel/DuelPractice.tsx";
+import styles from "../../../components/duel/duel.module.css";
 
 export const metadata: Metadata = {
   title: "Duel practice",
@@ -21,7 +22,7 @@ function seatsFrom(raw: string | string[] | undefined): number {
 export default async function DuelPracticeRoute({ searchParams }: PracticeProps) {
   const { seats } = await searchParams;
   return (
-    <div className="page page--night">
+    <div className={`page page--night ${styles.tablePage}`}>
       <DuelPractice key={seatsFrom(seats)} seats={seatsFrom(seats)} />
     </div>
   );

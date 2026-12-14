@@ -152,11 +152,13 @@ export function StatsView(props: StatsViewProps) {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className={verify.page}>
-      <header className={verify.header}>
-        <p className={verify.eyebrow}>Stats{isLocal ? " · local node" : " · Sepolia"}</p>
-        <h1 className={verify.title}>Every night, counted</h1>
-        <p className={verify.lede}>
+    <div className={`page page--read ${verify.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">Stats{isLocal ? " · local node" : " · Sepolia"} · replayed in this browser</p>
+        <h1 className="page-head__title">
+          Every night, <em>counted</em>
+        </h1>
+        <p className="page-head__lede">
           A finished night opens every hidden value. This page reads every night on the contract, replays each finished
           one through the rules engine in your browser, and sets what happened beside what the solver expects. Proven
           nights are read from the proof transaction the contract accepted; the others from the key network, as the
@@ -172,7 +174,7 @@ function Progress(props: { load: Load; stats: NightStats; retrying: boolean; onR
   const { load, stats, retrying, onReload, onRetry } = props;
   if (load.kind === "counting") {
     return (
-      <p className={verify.status} role="status">
+      <p className={`${verify.status} ${verify.loading}`} role="status">
         Reading the night count…
       </p>
     );
@@ -183,7 +185,7 @@ function Progress(props: { load: Load; stats: NightStats; retrying: boolean; onR
         <p className={verify.verdictLine}>Could not read the night count</p>
         <p className={verify.note}>{load.message}</p>
         <div className={verify.row}>
-          <button type="button" className={verify.button} onClick={onReload}>
+          <button type="button" className="btn btn--ghost" onClick={onReload}>
             Try again
           </button>
         </div>
@@ -196,7 +198,7 @@ function Progress(props: { load: Load; stats: NightStats; retrying: boolean; onR
   const step = load.kind === "loading" ? PHASE_TEXT[load.phase] : retrying ? "Trying the unavailable nights again" : null;
   return (
     <section className={styles.progress} aria-label="Loading">
-      <p className={verify.status} role="status">
+      <p className={busy ? `${verify.status} ${verify.loading}` : verify.status} role="status">
         {counts.played === 0
           ? "No night has been played on this contract yet."
           : `${step === null ? "Done" : step}: ${counts.loaded} of ${plural(counts.played, "night")} read` +
@@ -204,7 +206,7 @@ function Progress(props: { load: Load; stats: NightStats; retrying: boolean; onR
       </p>
       {counts.played > 0 && (
         <progress
-          className={styles.bar}
+          className={busy ? styles.bar : `${styles.bar} ${styles.barDone}`}
           max={counts.played * 2}
           value={counts.factsRead + counts.loaded}
           aria-label={`${counts.loaded} of ${counts.played} nights read`}
@@ -212,7 +214,7 @@ function Progress(props: { load: Load; stats: NightStats; retrying: boolean; onR
       )}
       {!busy && counts.unavailable > 0 && (
         <div className={verify.row}>
-          <button type="button" className={verify.button} onClick={onRetry}>
+          <button type="button" className="btn btn--ghost" onClick={onRetry}>
             Try the unavailable nights again
           </button>
           <span className={verify.note}>An endpoint or the key network failed for them. Every figure below leaves them out.</span>
@@ -440,9 +442,12 @@ function Histogram(props: { all: readonly number[]; players: readonly number[]; 
           onPointerLeave={() => setFocus(null)}
         >
           {total > 0 && (
-            <div className={styles.expected} style={{ bottom: height(expected) }} aria-hidden="true">
-              <span>expected {decimal(expected, 1)}</span>
-            </div>
+            <>
+              <div className={styles.band} style={{ height: height(expected) }} aria-hidden="true" />
+              <div className={styles.expected} style={{ bottom: height(expected) }} aria-hidden="true">
+                <span>expected {decimal(expected, 1)}</span>
+              </div>
+            </>
           )}
           {all.map((count, raw) => (
             <div

@@ -49,6 +49,31 @@ async function copyText(text: string): Promise<boolean> {
   return copied;
 }
 
+/** Small line icons for the two actions; decoration only, so the buttons' names stay their words. */
+function ShareIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M8 10V2.5M5 5.2 8 2.2l3 3M3.5 8.5v4.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V8.5" />
+    </svg>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M6.6 9.4 9.4 6.6M7.3 4.4l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.1 1.1M8.7 11.6l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.1-1.1" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="m3.5 8.5 3 3 6-7" />
+    </svg>
+  );
+}
+
 export function ShareBar({ game }: { game: SharedGame }) {
   const message = shareMessage(game, shareOrigin());
   const intent = xIntentUrl(message);
@@ -88,10 +113,12 @@ export function ShareBar({ game }: { game: SharedGame }) {
   return (
     <div className={styles.bar}>
       <div className={styles.row}>
-        <a className="btn btn--ghost" href={intent} target="_blank" rel="noopener noreferrer" onClick={onShare}>
+        <a className={`btn btn--ghost ${styles.action}`} href={intent} target="_blank" rel="noopener noreferrer" onClick={onShare}>
+          <ShareIcon />
           Share
         </a>
-        <button type="button" className="btn btn--ghost" onClick={() => void onCopy()}>
+        <button type="button" className={`btn btn--ghost ${styles.action}`} onClick={() => void onCopy()}>
+          {copied ? <CheckIcon /> : <LinkIcon />}
           {copied ? "Copied" : "Copy link"}
         </button>
         <Link className={`link ${styles.other}`} href={other.href}>

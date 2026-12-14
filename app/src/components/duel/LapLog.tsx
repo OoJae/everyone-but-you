@@ -3,6 +3,7 @@
  * went (or that it is sealed until the flip because this seat was in it), and in practice what the
  * house's choice says about the seat's own number.
  */
+import type { CSSProperties } from "react";
 import { DUEL } from "@rules/duel";
 import type { Bound, LapView } from "../../lib/duel/lap.ts";
 import type { DuelSnapshot } from "../../lib/duel/types.ts";
@@ -13,27 +14,43 @@ interface LapLogProps {
   readonly snapshot: DuelSnapshot;
   readonly laps: readonly LapView[];
   readonly bounds: readonly Bound[];
+  /** The lap whose choices were just read: its lines are revealed in one stagger. Null for none. */
+  readonly reveal?: number | null;
+  /** How many steps of the stagger go before the log's (the seats' choices on the felt). */
+  readonly revealAfter?: number;
 }
 
-export function LapLog({ snapshot, laps, bounds }: LapLogProps) {
+export function LapLog({ snapshot, laps, bounds, reveal = null, revealAfter = 0 }: LapLogProps) {
   if (laps.length === 0) return null;
   return (
     <section className={styles.log} aria-labelledby="lap-log-title">
       <h2 id="lap-log-title">What every seat did</h2>
       <ol className={styles.logList}>
-        {laps.map((view) => (
-          <li key={view.lap} className={styles.logLap} data-open={!view.closed}>
-            <p className={styles.logHead}>
-              Lap {view.lap + 1} · ante {view.ante} · stay {view.stayCost}
-              {view.pot !== null ? ` · pot ${view.pot}` : view.base !== null && !view.closed ? ` · ${view.base} before stays` : ""}
-            </p>
-            {lapLines(snapshot, view, bounds).map((line, index) => (
-              <p key={index} className={styles.logLine}>
-                {line}
+        {laps.map((view) => {
+          const revealing = reveal === view.lap;
+          return (
+            <li key={view.lap} className={styles.logLap} data-open={!view.closed}>
+              <p className={styles.logHead}>
+                <span className={styles.logLapName}>Lap {view.lap + 1}</span>{" "}
+                <span className={styles.logFigures}>
+                  ante {view.ante} · stay {view.stayCost}
+                  {view.pot !== null ? ` · pot ${view.pot}` : view.base !== null && !view.closed ? ` · ${view.base} before stays` : ""}
+                </span>
               </p>
-            ))}
-          </li>
-        ))}
+              <div className={styles.logLines}>
+                {lapLines(snapshot, view, bounds).map((line, index) => (
+                  <p
+                    key={index}
+                    className={revealing ? `${styles.logLine} ${styles.reveal}` : styles.logLine}
+                    style={revealing ? ({ "--i": revealAfter + index } as CSSProperties) : undefined}
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

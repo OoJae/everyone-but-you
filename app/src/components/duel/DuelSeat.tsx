@@ -96,6 +96,15 @@ export function DuelSeat({ duel, compact = false, keyboard = false, caption, els
 
   const lastClosed = [...duel.laps].reverse().find((view) => view.closed) ?? null;
   const lap = facts?.lap ?? 0;
+
+  // The one choreographed moment: when a lap closes and its choices are read, they are revealed in one
+  // stagger (each seat's choice on the felt, then the lap's lines in the log). A table that loads with
+  // laps already read shows them still; only a lap read while this seat watches is revealed.
+  const lastRead = [...duel.laps].reverse().find((view) => view.closed && view.stayed !== null)?.lap ?? -1;
+  const [readAtStart, setReadAtStart] = useState<number | null>(null);
+  if (readAtStart === null && facts !== null) setReadAtStart(lastRead);
+  const reveal = readAtStart !== null && lastRead > readAtStart ? lastRead : null;
+
   const title =
     facts === null
       ? duel.mode === "practice"
@@ -112,92 +121,105 @@ export function DuelSeat({ duel, compact = false, keyboard = false, caption, els
               : "Cancelled";
 
   return (
-    <div className={`night${compact ? ` ${styles.compact}` : ""}`} data-lens={lens}>
-      {caption !== undefined && <p className={styles.caption}>{caption}</p>}
-      <header className="night__bar">
-        <div className="night__where">
-          <p className="eyebrow">
-            {duel.mode === "chain" ? <span className="badge badge--chain">{NETWORK}</span> : <span className="badge">Practice</span>}{" "}
-            {facts !== null && duel.mode === "chain" && <>Table #{facts.id.toString()} · </>}
-            {facts !== null ? tableKind(facts) : "The Duel"}
-          </p>
-          <h1 className="night__room">{title}</h1>
-          <ol className="night__rooms" aria-label="Laps">
-            {Array.from({ length: DUEL.lapCount }, (_, index) => (
-              <li
-                key={index}
-                data-state={
-                  facts === null || facts.status === "filling"
-                    ? "ahead"
-                    : index < lap || facts.status === "settling" || facts.status === "settled"
-                      ? "done"
-                      : index === lap && facts.status === "playing"
-                        ? "current"
-                        : "ahead"
-                }
-              >
-                <span className="sr-only">Lap {index + 1}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <dl className="night__chips">
-          <div>
-            <dt>{facts?.staked === false ? "Points" : "Escrow"}</dt>
-            <dd>{DUEL.escrow}</dd>
-          </div>
-          {facts?.status === "playing" && (
-            <div>
-              <dt>Ante · stay</dt>
-              <dd>
-                {DUEL.ante[lap]} · {DUEL.stay[lap]}
-              </dd>
+    <div className={`${styles.table}${compact ? ` ${styles.compact}` : ""}`} data-lens={lens}>
+      <div className={styles.stage}>
+        {caption !== undefined && <p className={styles.caption}>{caption}</p>}
+        <header className={styles.hud}>
+          <div className={styles.hudWhere}>
+            <p className={`eyebrow ${styles.hudEyebrow}`}>
+              {duel.mode === "chain" ? <span className="badge badge--chain">{NETWORK}</span> : <span className="badge">Practice</span>}{" "}
+              {facts !== null && duel.mode === "chain" && <>Table #{facts.id.toString()} · </>}
+              {facts !== null ? tableKind(facts) : "The Duel"}
+            </p>
+            <div className={styles.hudTitleRow}>
+              <h1 className={styles.hudTitle}>{title}</h1>
+              <ol className={styles.laps} aria-label="Laps">
+                {Array.from({ length: DUEL.lapCount }, (_, index) => (
+                  <li
+                    key={index}
+                    data-state={
+                      facts === null || facts.status === "filling"
+                        ? "ahead"
+                        : index < lap || facts.status === "settling" || facts.status === "settled"
+                          ? "done"
+                          : index === lap && facts.status === "playing"
+                            ? "current"
+                            : "ahead"
+                    }
+                  >
+                    <span className="sr-only">Lap {index + 1}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-          )}
-        </dl>
-        <div className="night__tools">
-          <div className="lens" role="group" aria-label="Whose view">
-            <button type="button" aria-pressed={lens === "player"} onClick={() => setLens("player")}>
-              You see
-            </button>
-            <button type="button" aria-pressed={lens === "chain"} onClick={() => setLens("chain")}>
-              Chain sees {keyboard && <kbd>C</kbd>}
-            </button>
           </div>
-        </div>
-      </header>
+          <dl className={styles.hudFigures}>
+            <div>
+              <dt>{facts?.staked === false ? "Points" : "Escrow"}</dt>
+              <dd>{DUEL.escrow}</dd>
+            </div>
+            {facts?.status === "playing" && (
+              <div>
+                <dt>Ante · stay</dt>
+                <dd>
+                  {DUEL.ante[lap]} · {DUEL.stay[lap]}
+                </dd>
+              </div>
+            )}
+            {facts?.status === "playing" && duel.openLap !== null && (
+              <div>
+                <dt>Pot</dt>
+                <dd>{duel.openLap.base ?? "?"}</dd>
+              </div>
+            )}
+          </dl>
+          <div className={styles.hudTools}>
+            <div className="lens" role="group" aria-label="Whose view">
+              <button type="button" aria-pressed={lens === "player"} onClick={() => setLens("player")}>
+                You see
+              </button>
+              <button type="button" aria-pressed={lens === "chain"} onClick={() => setLens("chain")}>
+                Chain sees {keyboard && <kbd>C</kbd>}
+              </button>
+            </div>
+          </div>
+        </header>
 
-      <div className="night__main">
-        <DuelFelt
-          snapshot={snapshot}
-          openLap={duel.openLap}
-          lastLap={lastClosed}
-          lens={lens}
-          own={own}
-          onAsk={() => void askOwn()}
-          onCloseAsk={() => setOwn(null)}
-        />
-        <aside className="night__side" aria-label="Your move">
-          <DuelSide
-            duel={duel}
-            call={call}
-            setCall={setPicked}
-            callChosen={picked !== null && duel.mask[picked] !== undefined}
-            elsewhere={elsewhere}
-            practiceSeats={practiceSeats}
-            onAgain={onAgain}
-            stakedProblem={stakedProblem}
+        <div className={styles.board}>
+          <DuelFelt
+            snapshot={snapshot}
+            openLap={duel.openLap}
+            lastLap={lastClosed}
+            lens={lens}
+            own={own}
+            reveal={reveal}
+            onAsk={() => void askOwn()}
+            onCloseAsk={() => setOwn(null)}
           />
-        </aside>
+          <aside className={styles.ledger} aria-label="Your move">
+            <DuelSide
+              duel={duel}
+              call={call}
+              setCall={setPicked}
+              callChosen={picked !== null && duel.mask[picked] !== undefined}
+              elsewhere={elsewhere}
+              practiceSeats={practiceSeats}
+              onAgain={onAgain}
+              stakedProblem={stakedProblem}
+            />
+          </aside>
+        </div>
       </div>
 
-      <LapLog snapshot={snapshot} laps={duel.laps} bounds={duel.bounds} />
+      <div className={styles.after}>
+        <LapLog snapshot={snapshot} laps={duel.laps} bounds={duel.bounds} reveal={reveal} revealAfter={facts?.seats ?? 2} />
 
-      {snapshot.flip !== null && duel.replay !== null && (
-        <div ref={receipt} className="night__receipt">
-          <DuelReceipt snapshot={snapshot} replay={duel.replay} proving={duel.busy === "prove"} onProve={duel.prove} />
-        </div>
-      )}
+        {snapshot.flip !== null && duel.replay !== null && (
+          <div ref={receipt} className={styles.receiptWrap}>
+            <DuelReceipt snapshot={snapshot} replay={duel.replay} proving={duel.busy === "prove"} onProve={duel.prove} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

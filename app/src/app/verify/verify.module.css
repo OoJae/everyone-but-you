@@ -1,84 +1,397 @@
 /*
- * Scoped, minimal styling for /verify and /break-it. The art direction belongs to the site's global
- * styles; this file only lays out tables and states, and inherits colours and fonts through the
- * site's custom properties (with plain fallbacks so the pages read without them).
+ * The chain's ledger, for /verify, /verify/<id>, /verify/duel(/<id>), /stats, /break-it and /lab. The page
+ * head is the shared editorial one (styles/pages.css, .page-head); this file lays out what comes under it:
+ * sections ruled by hairlines, facts as ledger rows, tables on ink with mono figures, and the verdict, the
+ * page's one strong moment, as a stamp: moss when the replay matches, wax when it does not.
  */
 
 .page {
-  max-width: var(--page-width, 60rem);
-  margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
   display: grid;
-  gap: 2rem;
-  color: var(--text, inherit);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(2.25rem, 5vw, 3.5rem);
+  padding-bottom: clamp(1rem, 3vw, 2rem);
 }
 
-.header {
-  display: grid;
-  gap: 0.5rem;
+.page > :global(.page-head) {
+  margin-bottom: 0;
+}
+
+/* The head's hairline already rules off the first section. */
+.page > :global(.page-head) + .section:not(.card) {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .eyebrow {
   margin: 0;
-  font-size: 0.8rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--step-label);
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-dim, #8a8f9c);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--font-display, serif);
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  line-height: 1.1;
+  color: var(--gold);
 }
 
 .lede {
+  max-width: 60ch;
   margin: 0;
-  max-width: 44rem;
-  color: var(--text-dim, inherit);
+  font-size: var(--step-3);
+  line-height: 1.55;
+  color: var(--text-dim);
 }
+
+/* ------------------------------------------------------------------ */
+/* Sections                                                             */
+/* ------------------------------------------------------------------ */
 
 .section {
   display: grid;
-  gap: 0.75rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
-  border-radius: var(--radius, 10px);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-top: 1px solid var(--line);
+}
+
+/* A section that stands on its own: a card on ink (the index's picker, each break-it attempt). */
+.card {
+  padding: clamp(1.15rem, 2.6vw, 1.9rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-1);
 }
 
 .sectionTitle {
   margin: 0;
-  font-family: var(--font-display, serif);
-  font-size: 1.25rem;
+  font-size: clamp(1.45rem, 2.1vw, 2rem);
+  font-weight: 400;
+  line-height: 1.12;
+  font-variation-settings: "SOFT" 100;
 }
 
 .note {
+  max-width: 72ch;
   margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-dim, inherit);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-dim);
 }
+
+.note strong {
+  color: var(--cream);
+}
+
+.note code {
+  color: var(--cream);
+}
+
+/* A figure inside a sentence: the chain's voice, cream, tabular. */
+.fig {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.95em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--cream);
+}
+
+/* A step in progress: a candle dot that breathes while the chain answers. */
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+}
+
+.loading::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgb(227 180 86 / 0.8);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The verdict: a stamp                                                 */
+/* ------------------------------------------------------------------ */
 
 .verdict {
+  --stamp: var(--moss);
+  --stamp-tint: rgb(143 207 159 / 0.07);
+  position: relative;
   display: grid;
-  gap: 0.4rem;
-  padding: 1.25rem;
-  border-radius: var(--radius, 10px);
-  border: 2px solid var(--moss, #4f8a5b);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+  margin: 5px;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  border: 1px solid color-mix(in srgb, var(--stamp) 62%, transparent);
+  border-radius: 5px;
+  outline: 1px solid color-mix(in srgb, var(--stamp) 24%, transparent);
+  outline-offset: 4px;
+  background:
+    radial-gradient(110% 80% at 0% 0%, var(--stamp-tint), transparent 62%),
+    var(--ink-1);
 }
 
-.verdictBad {
-  border-color: var(--wax, #b3423a);
+.verdictBad,
+.verdictRefused {
+  --stamp: var(--wax-text);
+  --stamp-tint: rgb(158 43 37 / 0.14);
 }
 
 .verdictPending {
-  border-color: var(--line-strong, rgba(255, 255, 255, 0.3));
+  --stamp: var(--text-faint);
+  --stamp-tint: rgb(255 255 255 / 0.02);
+}
+
+.verdict > .eyebrow {
+  color: var(--stamp);
 }
 
 .verdictLine {
+  max-width: 24ch;
   margin: 0;
-  font-family: var(--font-display, serif);
-  font-size: 1.35rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.65rem, 3.3vw, 2.85rem);
+  font-weight: 380;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 100;
+  color: var(--cream);
+  text-wrap: balance;
+}
+
+.verdictPending .verdictLine {
+  font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+}
+
+/* The stamp: one word in mono inside a double rule, set at an angle like ink pressed by hand. */
+.stamp {
+  position: absolute;
+  top: clamp(1.1rem, 3vw, 2.1rem);
+  right: clamp(1.1rem, 3vw, 2.1rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.45rem 0.85rem 0.5rem;
+  border: 2px solid var(--stamp);
+  border-radius: 4px;
+  outline: 1px solid var(--stamp);
+  outline-offset: 2px;
+  color: var(--stamp);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+
+.stampSmall {
+  font-size: 0.56rem;
+  font-weight: 500;
+}
+
+.stampWord {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Leave the stamp its corner on a wide screen; on a phone it sits above the verdict instead. */
+.verdict:has(> .stamp) > .eyebrow,
+.verdict:has(> .stamp) > .verdictLine {
+  padding-right: 9rem;
+}
+
+@media (max-width: 640px) {
+  .stamp {
+    position: static;
+    justify-self: start;
+    margin: 0.3rem 0 0.2rem 0.3rem;
+  }
+
+  .verdict:has(> .stamp) > .eyebrow,
+  .verdict:has(> .stamp) > .verdictLine {
+    padding-right: 0;
+  }
+}
+
+/* Once the replay resolves, the verdict rises into place and the stamp lands on it. */
+.reveal {
+  animation: verdict-rise var(--dur-reveal) var(--ease-out) both;
+}
+
+.reveal > .stamp {
+  animation: stamp-land 0.55s var(--ease-spring) 0.35s both;
+}
+
+@keyframes verdict-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    transform: rotate(-13deg) scale(1.4);
+  }
+}
+
+/* The verdict's figures as ledger rows. */
+.verdict .dl dd {
+  color: var(--cream);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ledgers: fact lists and transaction lists                            */
+/* ------------------------------------------------------------------ */
+
+.dl {
+  display: grid;
+  grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr);
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+.dl dt,
+.dl dd {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.dl dt {
+  padding-right: 1.75rem;
+  color: var(--text-dim);
+}
+
+.dl dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+}
+
+/* On a phone a fact list puts each value under its name, so a long value keeps the full width. */
+@media (max-width: 640px) {
+  .dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dl dt {
+    padding: 0.6rem 0 0.1rem;
+    font-size: 0.86rem;
+  }
+
+  .dl dd {
+    padding: 0 0 0.6rem;
+    border-top: 0;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--text);
+}
+
+.list li::marker {
+  color: var(--gold-lo);
+}
+
+/* Transactions and events: one row each, what happened on the left, its hash in mono on the right. */
+.txList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.txList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1.5rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.link {
+  color: var(--gold-hi);
+  text-decoration: underline;
+  text-decoration-color: rgb(246 213 138 / 0.4);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.yes {
+  color: var(--moss);
+  font-weight: 600;
+}
+
+.no {
+  color: var(--wax-text);
+  font-weight: 600;
+}
+
+/* "Never": the access list's strongest word, set as a mono tag. */
+.never {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: 0.08em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables on ink                                                        */
+/* ------------------------------------------------------------------ */
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ink-1);
+}
+
+.verdict .scroll {
+  background: rgb(6 8 15 / 0.55);
 }
 
 .table {
@@ -89,24 +402,50 @@
 
 .table th,
 .table td {
-  padding: 0.45rem 0.6rem;
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.12));
 }
 
-.table th {
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  padding-block: 0.6rem;
+  border-bottom-color: var(--line-strong);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  color: var(--text-faint);
+}
+
+.table tbody th {
   font-weight: 600;
-  color: var(--text-dim, inherit);
+  white-space: nowrap;
+  color: var(--cream);
+}
+
+.table td {
+  color: var(--text);
 }
 
 .num {
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.scroll {
-  overflow-x: auto;
+.table .num {
+  text-align: right;
+}
+
+.table td.num {
+  color: var(--cream);
 }
 
 /*
@@ -114,6 +453,12 @@
  * its column's name (from data-label), and a .wide cell, such as a reason, across the whole card.
  */
 @media (max-width: 640px) {
+  .scroll:has(> .stack) {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
   .stack thead {
     position: absolute;
     width: 1px;
@@ -131,10 +476,15 @@
   .stack tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem 0.9rem;
-    padding: 0.75rem 0.85rem;
-    border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-    border-radius: var(--radius-sm, 6px);
+    gap: 0.65rem 0.9rem;
+    padding: 0.85rem 0.95rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--ink-1);
+  }
+
+  .verdict .stack tr {
+    background: rgb(6 8 15 / 0.55);
   }
 
   .stack tr + tr {
@@ -142,7 +492,8 @@
   }
 
   .stack th,
-  .stack td {
+  .stack td,
+  .stack tbody tr:last-child > * {
     display: block;
     padding: 0;
     border: 0;
@@ -151,9 +502,11 @@
 
   .stack th[scope="row"] {
     grid-column: 1 / -1;
-    font-family: var(--font-display, serif);
-    font-size: 1.02rem;
-    color: var(--cream, inherit);
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 460;
+    font-variation-settings: "SOFT" 100;
+    color: var(--cream);
   }
 
   .stack th[data-label]::before {
@@ -163,147 +516,384 @@
   .stack td[data-label]::before {
     content: attr(data-label);
     display: block;
-    margin-bottom: 0.1rem;
-    font-size: 0.68rem;
-    font-weight: 600;
+    margin-bottom: 0.15rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.6rem;
+    font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--text-faint, #8a8f9c);
+    color: var(--text-faint);
   }
 
   .stack .wide {
     grid-column: 1 / -1;
   }
-}
 
-.mono {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.85em;
-  word-break: break-all;
-}
-
-.link {
-  color: var(--gold, inherit);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.yes {
-  color: var(--moss, #4f8a5b);
-  font-weight: 600;
-}
-
-.no {
-  color: var(--wax, #c0574f);
-  font-weight: 600;
-}
-
-.list {
-  margin: 0;
-  padding-left: 1.2rem;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.35rem 1rem;
-  margin: 0;
-}
-
-.dl dt {
-  color: var(--text-dim, inherit);
-}
-
-.dl dd {
-  margin: 0;
-}
-
-/* On a phone a fact list puts each value under its name, so a long value keeps the full width. */
-@media (max-width: 640px) {
-  .dl {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.1rem;
-  }
-
-  .dl dd + dt {
-    margin-top: 0.55rem;
+  .stack .num {
+    text-align: left;
   }
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.button {
-  font: inherit;
-  padding: 0.55rem 1rem;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--gold, currentColor);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: 0.55;
-  cursor: progress;
-}
-
-.input {
-  font: inherit;
-  padding: 0.5rem 0.7rem;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.3));
-  background: transparent;
-  color: inherit;
-  width: 10rem;
-}
-
-.raw {
-  margin: 0;
-  padding: 0.75rem;
-  max-height: 14rem;
-  overflow: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.8rem;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-}
-
-.attempt {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.status {
-  margin: 0;
-  font-weight: 600;
-}
+/* ------------------------------------------------------------------ */
+/* Replay rooms and laps                                                */
+/* ------------------------------------------------------------------ */
 
 .room {
   display: grid;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-top: 1.4rem;
+  border-top: 1px dashed var(--line);
 }
 
 .room:first-of-type {
+  padding-top: 0.25rem;
   border-top: 0;
-  padding-top: 0;
 }
 
 .roomTitle {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
+  font-weight: 460;
+  font-variation-settings: "SOFT" 100;
+}
+
+/* ------------------------------------------------------------------ */
+/* Controls                                                             */
+/* ------------------------------------------------------------------ */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.row > label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.row > [role="alert"] {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+  color: var(--wax-text);
+}
+
+.row > [role="status"]:not(.status) {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.input {
+  min-height: 44px;
+  width: 11rem;
+  max-width: 100%;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ink-0);
+  color: var(--cream);
+  font: inherit;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1rem;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.input:hover {
+  border-color: var(--gold-lo);
+}
+
+.input:focus-visible {
+  border-color: var(--gold);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--wax-text);
+}
+
+select.input {
+  width: auto;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.95rem;
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+.raw {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ink-0);
+}
+
+.attempt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+/* "Show every handle and value": a quiet mono toggle with a chevron that turns. */
+.details {
+  display: grid;
+  gap: 0.9rem;
 }
 
 .details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  width: fit-content;
   cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-hi);
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.details[open] summary::before {
+  transform: rotate(45deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* The index pages: pick a night or a table                             */
+/* ------------------------------------------------------------------ */
+
+/* The picker card and the latest list, side by side on a wide screen. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.25rem, 5vw, 3.5rem);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .split > .section:not(.card) {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* The latest nights as a grid of mono tiles, each a 44 px target. */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ink-1);
+  color: var(--cream);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.pick::after {
+  content: "→";
+  color: var(--gold);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.pick:hover {
+  border-color: var(--gold-lo);
+  background: var(--ink-2);
+}
+
+.pick:hover::after {
+  transform: translateX(3px);
+}
+
+/* The latest Duel tables carry their facts, so they are rows rather than tiles. */
+.pickRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.pickRows li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  min-height: 48px;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+
+.pickRows .link {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+
+/* The whole row is the link's target. */
+.pickRows .link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pickRows li:hover {
+  background: linear-gradient(90deg, rgb(227 180 86 / 0.05), transparent 70%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Break it: the five attempts                                          */
+/* ------------------------------------------------------------------ */
+
+.claims {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+}
+
+@media (min-width: 900px) {
+  .claims {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.claims .note {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+/* A refusal is sealed: the wax seal with its closed eye, beside the word. */
+.verdictHead {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.verdictHead .verdictLine {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+
+.seal {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.55));
+}
+
+.verdictRefused .verdictLine,
+.verdictRefused .verdictLine .yes {
+  color: var(--wax-text);
+}
+
+.reveal .verdictHead .verdictLine {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+
+.seal {
+  animation: stamp-land 0.55s var(--ease-spring) 0.2s both;
+}
+
+/* ------------------------------------------------------------------ */
+/* The lab: a sequence of steps and its log                             */
+/* ------------------------------------------------------------------ */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps :global(.btn) {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.log {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.log li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.log .raw {
+  margin-top: 0.6rem;
+}
+
+.log .yes,
+.log .no {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }

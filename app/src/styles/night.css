@@ -129,15 +129,15 @@
 .lens-note {
   position: absolute;
   z-index: 7;
-  top: 0.75rem;
-  left: 50%;
+  top: calc(var(--hud-h, 0px) + 0.5rem);
+  left: calc(var(--set-x) + var(--set-w) / 2);
   width: min(92%, 560px);
   margin: 0;
   padding: 0.55rem 0.9rem;
   transform: translateX(-50%);
   border: 1px dashed rgb(169 195 236 / 0.55);
-  border-radius: var(--radius-sm);
-  background: rgb(8 12 24 / 0.86);
+  border-radius: 8px;
+  background: rgb(10 14 26 / 0.9);
   backdrop-filter: blur(6px);
   color: var(--moon);
   font-size: 0.84rem;
@@ -181,6 +181,450 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* The Night's stage (.night--solo): the room full-bleed under the nav, */
+/* the heads-up line over its top edge, the ledger docked on its right  */
+/* (a bottom sheet on a phone). The Duel keeps the boxed frame above.   */
+/* ------------------------------------------------------------------ */
+
+.page--bleed {
+  position: relative;
+  max-width: none;
+  padding: 0;
+}
+
+/* The chain table's guest line: in the heads-up line's free corner on a wide screen, over the stage on a phone. */
+.page--bleed > .guest-line {
+  margin: 0;
+  padding: 0.7rem clamp(1rem, 4vw, 2.5rem) 0;
+}
+
+@media (min-width: 1021px) {
+  .page--bleed > .guest-line {
+    position: absolute;
+    z-index: 11;
+    top: 0.85rem;
+    right: clamp(1rem, 4vw, 2.5rem);
+    max-width: min(34rem, 48%);
+    padding: 0;
+    font-size: 0.8rem;
+    text-align: right;
+  }
+}
+
+.night--solo {
+  /* The nav's side padding, so the room's name lines up under the mark. */
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  /* The sticky nav: 44 px links, 0.4rem padding, a 1 px rule. */
+  --nav-h: 58px;
+  /* The heads-up line, and where the ledger starts under it. */
+  --hud-h: 108px;
+  --dock-w: 400px;
+  /* The ledger's inner padding, which its sticky action bleeds into. */
+  --ledger-pad: 1.4rem;
+  gap: 0;
+}
+
+.night--solo .night__stage {
+  position: relative;
+  height: max(560px, calc(100dvh - var(--nav-h)));
+}
+
+/* The heads-up line: a quiet ink bar fading into the room. */
+.night--solo .night__bar {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 0.6rem 2rem;
+  padding: 1rem var(--gutter) 2.6rem;
+  background: linear-gradient(180deg, rgb(7 9 15 / 0.92), rgb(7 9 15 / 0.66) 52%, rgb(7 9 15 / 0));
+  pointer-events: none;
+}
+
+.night--solo .night__bar > * {
+  pointer-events: auto;
+}
+
+.night--solo .night__where .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.65rem;
+  margin: 0;
+}
+
+.night--solo .night__count {
+  white-space: nowrap;
+}
+
+.night--solo .night__room {
+  margin: 0.3rem 0 0;
+  font-size: clamp(2rem, 2.9vw, 2.75rem);
+  font-weight: 340;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+.night--solo .night__rooms {
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+}
+
+.night--solo .night__rooms li {
+  width: 26px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(242 232 208 / 0.16);
+}
+
+.night--solo .night__rooms li[data-state="current"] {
+  background: var(--gold);
+  box-shadow: 0 0 10px rgb(227 180 86 / 0.7);
+}
+
+.night--solo .night__rooms li[data-state="done"] {
+  background: var(--gold-lo);
+}
+
+.night--solo .night__chips {
+  gap: 1.6rem;
+  padding-bottom: 0.15rem;
+}
+
+.night--solo .night__chips dt {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.night--solo .night__chips dd {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.night--solo .lens {
+  border-color: var(--line-strong);
+  background: rgb(10 14 26 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.night--solo .lens button {
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.night--solo .night__tools .btn--icon {
+  background: rgb(10 14 26 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1rem;
+}
+
+/* The room fills the stage. */
+.night--solo .scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* The ledger: docked over the right side of the room, under the heads-up line. */
+.night--solo .night__side {
+  position: absolute;
+  z-index: 9;
+  top: var(--hud-h);
+  right: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  width: var(--dock-w);
+  max-height: calc(100% - var(--hud-h) - 1.5rem);
+}
+
+.night--solo .panel {
+  min-height: 0;
+  gap: 0.9rem;
+  padding: 1.25rem var(--ledger-pad) var(--ledger-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgb(10 14 26 / 0.92);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow:
+    0 34px 80px -34px rgb(0 0 0 / 0.95),
+    inset 0 1px 0 rgb(246 213 138 / 0.07);
+}
+
+/* The ledger's heading: a mono line over a hairline rule. */
+.night--solo .panel > .eyebrow:first-child,
+.night--solo .panel > .private-note + .eyebrow {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.night--solo .panel__title {
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+.night--solo .panel--wait {
+  min-height: 0;
+}
+
+/* If the ledger ever scrolls, its action stays at the bottom of the card. */
+.night--solo .panel__dock {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(-1 * var(--ledger-pad));
+  margin: 0 calc(-1 * var(--ledger-pad)) calc(-1 * var(--ledger-pad));
+  padding: 0.25rem var(--ledger-pad) var(--ledger-pad);
+  background: rgb(10 14 26 / 0.94);
+}
+
+.night--solo .panel__dock:not(:last-child) {
+  margin-bottom: 0;
+  padding-bottom: 0.25rem;
+}
+
+/* The receipt, under the stage: a paper slip on the page (see .receipt--slip). */
+.night--solo .night__receipt {
+  width: min(100% - 2 * var(--gutter), 880px);
+  margin: clamp(2.5rem, 6vw, 4.5rem) auto 0;
+  scroll-margin-top: calc(var(--nav-h) + 1.5rem);
+  filter: drop-shadow(0 22px 34px rgb(0 0 0 / 0.6));
+}
+
+/* A small laptop: a narrower ledger leaves the table more room. */
+@media (min-width: 1021px) and (max-width: 1279px) {
+  .night--solo {
+    --dock-w: 360px;
+    --ledger-pad: 1.2rem;
+  }
+}
+
+/* One column (tablets and phones): the room on top, the ledger under it as a sheet whose action sticks. */
+@media (max-width: 1020px) {
+  .night--solo {
+    --hud-h: 128px;
+    /* The sticky action at the foot of the sheet, as the room's height budgets for it. */
+    --sheet-h: 150px;
+  }
+
+  .night--solo .night__stage {
+    height: auto;
+    container-type: inline-size;
+  }
+
+  /* The set spans the screen, or less on a short screen, so the sheet's action never covers a note. */
+  .night--solo .scene {
+    --set-h: min(calc(100cqw * 11 / 16), max(300px, calc(100svh - var(--nav-h) - var(--hud-h) - var(--sheet-h))));
+    --set-w: calc(var(--set-h) * 16 / 11);
+    --set-x: calc((100cqw - var(--set-w)) / 2);
+    position: relative;
+    inset: auto;
+    height: calc(var(--hud-h) + var(--set-h));
+  }
+
+  .night--solo .scene::after {
+    display: none;
+  }
+
+  .night--solo .night__side {
+    position: relative;
+    z-index: 2;
+    top: auto;
+    right: auto;
+    width: auto;
+    max-height: none;
+  }
+
+  .night--solo .panel {
+    gap: 1rem;
+    padding: 1.1rem var(--gutter) 0;
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--line-strong);
+    border-radius: 18px 18px 0 0;
+    background: var(--ink-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 -22px 44px -26px rgb(0 0 0 / 0.9);
+  }
+
+  .night--solo .panel > :last-child:not(.panel__dock) {
+    margin-bottom: 1.3rem;
+  }
+
+  /* The sheet's action: stuck to the foot of the screen while the sheet runs past it. */
+  .night--solo .panel__dock {
+    bottom: 0;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0.65rem var(--gutter) max(0.65rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgb(10 14 26 / 0.97);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .night--solo .panel__dock:not(:last-child) {
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  }
+
+  /* Whatever runs under the stuck action fades out rather than being cut. */
+  .night--solo .panel__dock::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 1.75rem;
+    background: linear-gradient(180deg, rgb(10 14 26 / 0), rgb(10 14 26 / 0.97));
+    pointer-events: none;
+  }
+
+  /* Compact enough that the last room's action (odds, seal, both buttons) fits under the room on a short phone. */
+  .night--solo .act {
+    gap: 0.4rem;
+  }
+
+  .night--solo .act__odds,
+  .night--solo .act__seal {
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .night--solo .act__seal strong {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .night--solo .btn--stay,
+  .night--solo .btn--pass {
+    min-height: 60px;
+  }
+
+  /* The table's stamp stays in view above the sheet here, so the sheet's word is not stamped again. */
+  .night--solo .panel--outcome .outcome__word {
+    align-self: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: none;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    animation: none;
+  }
+
+  .night--solo .night__receipt {
+    margin-top: 2rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .night--solo {
+    --hud-h: 140px;
+    --sheet-h: 170px;
+  }
+
+  /*
+   * On a phone the room takes what the sheet's action leaves of the screen, and on a short screen the set
+   * slides up under the heads-up line by as much as 90 px: the top of the set is wall and the ghosts'
+   * heads, and their notes still clear the line.
+   */
+  .night--solo .scene {
+    --scene-h: min(calc(var(--hud-h) + 100cqw * 1.15), max(440px, calc(100svh - var(--nav-h) - var(--sheet-h))));
+    --set-h: min(calc(100cqw * 1.15), calc(var(--scene-h) - var(--hud-h) + 90px));
+    --set-w: calc(var(--set-h) / 1.15);
+    height: var(--scene-h);
+  }
+
+  /* On a phone: the mono line across the top, the room's name beside the figures, the lens under them. */
+  .night--solo .night__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "eye eye"
+      "title chips"
+      "rooms chips"
+      "tools tools";
+    gap: 0 1rem;
+    padding: 0.8rem var(--gutter) 1.8rem;
+  }
+
+  .night--solo .night__where {
+    display: contents;
+  }
+
+  .night--solo .night__where .eyebrow {
+    grid-area: eye;
+    margin-bottom: 0.4rem;
+  }
+
+  .night--solo .night__room {
+    grid-area: title;
+    align-self: end;
+  }
+
+  .night--solo .night__rooms {
+    grid-area: rooms;
+  }
+
+  .night--solo .night__chips {
+    grid-area: chips;
+    align-self: end;
+  }
+
+  .night--solo .night__tools {
+    grid-area: tools;
+    margin-top: 0.7rem;
+  }
+
+  .night--solo .night__room {
+    font-size: 1.85rem;
+  }
+
+  .night--solo .night__rooms {
+    margin-top: 0.45rem;
+  }
+
+  .night--solo .night__chips {
+    gap: 1.1rem;
+  }
+
+  .night--solo .night__chips dd {
+    font-size: 1.15rem;
+  }
+
+  .night--solo .night__tools {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .night--solo .lens {
+    padding: 2px;
+  }
+
+  .night--solo .lens button {
+    min-height: 44px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* The scene                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -192,18 +636,89 @@
   --felt-2: #0f211c;
   --rim: #3a2416;
 
+  /*
+   * The set: the table, the seats and the notes keep their own 16:11 frame, as large as the room allows,
+   * centred in the part of the room the ledger leaves free and standing on the room's floor.
+   */
+  --set-avail: calc(100cqw - var(--dock-w, 0px) - 3 * var(--gutter, 1rem));
+  --set-h: min(calc(100cqh - var(--hud-h, 0px) + 1.5rem), calc(var(--set-avail) * 11 / 16));
+  --set-w: calc(var(--set-h) * 16 / 11);
+  --set-x: calc(var(--gutter, 1rem) + (var(--set-avail) - var(--set-w)) / 2);
+
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 11;
-  min-height: 420px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  container-type: size;
   background:
     radial-gradient(60% 55% at 50% 62%, rgb(var(--glow) / 0.22), transparent 70%),
     linear-gradient(180deg, var(--wall-1), var(--wall-2) 75%);
-  box-shadow: var(--shadow);
-  transition: background 1.2s;
   isolation: isolate;
+}
+
+/* The room: what changes with every deal. */
+.scene__room {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  transform-origin: 50% 72%;
+}
+
+.scene__set {
+  position: absolute;
+  bottom: 0;
+  left: var(--set-x);
+  width: var(--set-w);
+  height: var(--set-h);
+}
+
+/* The front: the player's note, which stays put while the rooms change behind it (and its mirror, over all). */
+.scene__set--front {
+  z-index: 8;
+  pointer-events: none;
+}
+
+.scene__set--front .scene__you {
+  pointer-events: auto;
+}
+
+/*
+ * The one move between rooms: the new room fades up and settles from a gentle dolly. data-room changes
+ * the animation's name, which restarts it; the first room arrives with the page and does not move.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .scene__room[data-room="1"] {
+    animation: room-in-a 0.9s var(--ease-out) backwards;
+  }
+
+  .scene__room[data-room="2"] {
+    animation: room-in-b 0.9s var(--ease-out) backwards;
+  }
+}
+
+@keyframes room-in-a {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes room-in-b {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* The floor of the stage melts into the page below it. */
+.night--solo .scene::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  background: linear-gradient(180deg, rgb(7 9 15 / 0), var(--lampblack));
+  pointer-events: none;
 }
 
 .scene[data-mood="library"] {
@@ -236,7 +751,13 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.6));
+  background:
+    radial-gradient(
+      calc(var(--set-w) * 0.75) calc(var(--set-h) * 1.05) at calc(var(--set-x) + var(--set-w) / 2) calc(100% - var(--set-h) * 0.42),
+      transparent 30%,
+      rgb(0 0 0 / 0.42) 70%,
+      rgb(0 0 0 / 0.72)
+    );
   pointer-events: none;
 }
 
@@ -250,11 +771,12 @@
   animation: lantern 4s ease-in-out infinite alternate;
 }
 
+/* The table runs past the set to the edges of the room. */
 .scene__table {
   position: absolute;
   z-index: 3;
-  left: -6%;
-  right: -6%;
+  left: calc(-6% - var(--set-x));
+  right: calc(-6% - (100cqw - var(--set-x) - var(--set-w)));
   top: 60%;
   bottom: -34%;
   border-radius: 50% / 42%;
@@ -461,10 +983,9 @@
 .seat__note {
   position: absolute;
   z-index: 2;
-  left: 50%;
+  left: 27%;
   top: 15%;
   width: 46%;
-  transform: translateX(-50%);
   transition:
     top 0.9s 0.35s var(--ease-spring),
     transform 0.9s 0.35s var(--ease-spring);
@@ -473,11 +994,11 @@
 
 .seat[data-state="bolted"] .seat__note {
   top: 34%;
-  transform: translateX(-50%) rotate(7deg);
+  transform: rotate(7deg);
 }
 
 .seat[data-state="bolted"][data-seat="B"] .seat__note {
-  transform: translateX(-50%) rotate(-7deg);
+  transform: rotate(-7deg);
 }
 
 .seat__coin {
@@ -507,10 +1028,11 @@
   z-index: 4;
   bottom: 7%;
   width: 27%;
-  padding: 0.45rem 0.55rem 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: rgb(6 8 15 / 0.72);
+  padding: 0.5rem 0.55rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(7 9 15 / 0.7);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   text-align: center;
 }
@@ -526,8 +1048,9 @@
 .seat__name {
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 0.98rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 520;
+  font-variation-settings: "SOFT" 100;
   color: var(--cream);
   line-height: 1.2;
 }
@@ -543,12 +1066,13 @@
 
 .seat__nerve {
   display: inline-block;
-  margin: 0.3rem 0 0;
+  margin: 0.35rem 0 0;
   padding: 0.05rem 0.55rem;
   border-radius: 99px;
-  background: rgb(227 180 86 / 0.14);
+  background: rgb(227 180 86 / 0.12);
   color: var(--gold-hi);
   font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -557,10 +1081,11 @@
 }
 
 .seat__status {
-  margin: 0.3rem 0 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   animation: note-in 0.4s var(--ease-out) both;
 }
@@ -585,6 +1110,7 @@
 /* Notes                                                                */
 /* ------------------------------------------------------------------ */
 
+/* A ghost's note: paper, a strip of tape, the number in marker. The one bright thing on each ghost. */
 .note {
   position: relative;
   display: grid;
@@ -594,32 +1120,37 @@
   border-radius: 2px;
   background:
     radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.5), transparent 60%),
-    linear-gradient(170deg, var(--paper), var(--paper-2));
+    linear-gradient(172deg, var(--paper), var(--paper-2));
   color: var(--paper-ink);
   box-shadow:
-    0 6px 14px -6px rgb(0 0 0 / 0.7),
-    0 1px 0 rgb(255 255 255 / 0.4) inset;
+    0 12px 20px -12px rgb(0 0 0 / 0.9),
+    0 2px 3px -1px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 0 1px rgb(120 96 60 / 0.12);
   transform: rotate(var(--tilt, 0deg));
   container-type: inline-size;
 }
 
+/* The tape: translucent, a little crooked, its ends torn. */
 .note::before {
   content: "";
   position: absolute;
   top: -9%;
-  left: 50%;
+  left: 30%;
   width: 40%;
   height: 20%;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgb(240 232 205 / 0.55);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transform: rotate(-3deg);
+  background: linear-gradient(180deg, rgb(248 242 224 / 0.78), rgb(226 214 186 / 0.66));
+  clip-path: polygon(3% 0, 97% 0, 100% 22%, 96% 42%, 100% 63%, 97% 82%, 99% 100%, 1% 100%, 4% 80%, 0 61%, 3% 40%, 0 19%);
 }
 
 .note__numeral {
   font-family: var(--font-marker), "Comic Sans MS", sans-serif;
   font-size: 50cqi;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
+  color: var(--paper-ink);
   transform: rotate(-2deg);
 }
 
@@ -647,111 +1178,7 @@
   word-break: break-all;
 }
 
-/* The player's note, seen from behind. */
-.player-note {
-  /* Its faces are absolutely positioned, so it takes its width from its container, never its content. */
-  width: 100%;
-  perspective: 1000px;
-  container-type: inline-size;
-}
-
-.player-note__card {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  transform-style: preserve-3d;
-  transition: transform 1.2s var(--ease-spring);
-}
-
-.player-note[data-open="true"] .player-note__card {
-  transform: rotateY(180deg);
-}
-
-.player-note[data-open="false"][data-refused="true"] .player-note__card {
-  animation: refuse 0.55s ease-in-out;
-}
-
-.player-note__face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 3px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow:
-    0 14px 30px -10px rgb(0 0 0 / 0.85),
-    0 0 0 1px rgb(0 0 0 / 0.15);
-}
-
-.player-note__back {
-  padding: 7% 8% 6%;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 11px, rgb(120 96 60 / 0.07) 11px 12px),
-    radial-gradient(90% 70% at 70% 110%, rgb(140 110 60 / 0.22), transparent 70%),
-    linear-gradient(160deg, #e9dcbb, #d6c49b);
-  color: #4c4130;
-}
-
-.player-note__seal {
-  width: 30%;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35));
-}
-
-.player-note__blank {
-  margin: 5% 0 0;
-  font-family: var(--font-display), Georgia, serif;
-  font-style: italic;
-  font-size: max(10px, 7.2cqi);
-  line-height: 1.25;
-  text-align: center;
-}
-
-.player-note__serial {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 0.5em;
-  margin: auto 0 0;
-  font-family: var(--font-mono), monospace;
-  font-size: max(8px, 4.6cqi);
-  line-height: 1.3;
-  color: #6a5c44;
-  text-align: center;
-}
-
-.player-note__handle {
-  color: #3d3426;
-  font-weight: 600;
-}
-
-.player-note__front {
-  transform: rotateY(180deg);
-  background:
-    radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.55), transparent 60%),
-    linear-gradient(170deg, var(--paper), var(--paper-2));
-  color: var(--paper-ink);
-}
-
-.player-note__numeral {
-  font-family: var(--font-marker), "Comic Sans MS", sans-serif;
-  font-size: 42cqi;
-  line-height: 1;
-  transform: rotate(-3deg);
-}
-
-.player-note[data-open="true"] .player-note__numeral {
-  animation: numeral-land 0.6s 1s var(--ease-spring) both;
-}
-
-.player-note__caption {
-  margin-top: 4%;
-  font-size: max(9px, 5cqi);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #6a5c44;
-}
+/* The player's note is the shared Note: styles/brand.css. */
 
 .you {
   position: relative;
@@ -762,11 +1189,14 @@
 }
 
 .btn--mirror {
-  min-height: 34px;
-  padding: 0.25rem 0.8rem;
-  background: rgb(6 8 15 / 0.7);
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 0.25rem 0.9rem;
+  border-color: var(--line);
+  background: rgb(7 9 15 / 0.72);
   font-size: 0.8rem;
   font-weight: 500;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -778,9 +1208,9 @@
   padding: 0.9rem 1rem 0.6rem;
   transform: translateX(-50%);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: rgb(10 14 26 / 0.95);
-  box-shadow: var(--shadow);
+  border-radius: 10px;
+  background: rgb(10 14 26 / 0.96);
+  box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.95);
   font-size: 0.88rem;
   text-align: center;
   animation: rise-in 0.35s var(--ease-out) both;
@@ -830,10 +1260,13 @@
   top: 34%;
   display: grid;
   justify-items: center;
-  padding: 0.5rem 1.3rem 0.6rem;
+  gap: 0.15rem;
+  padding: 0.55rem 1.5rem 0.6rem;
   border: 4px double currentColor;
-  border-radius: 10px;
-  background: rgb(6 8 15 / 0.55);
+  border-radius: 8px;
+  background: rgb(7 9 15 / 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   color: var(--cream);
   transform: translate(-50%, -50%) rotate(-8deg);
   animation: stamp 0.5s var(--ease-spring) both;
@@ -873,15 +1306,20 @@
 .stamp__word {
   font-family: var(--font-display), Georgia, serif;
   font-size: clamp(1.8rem, 5vw, 3.2rem);
-  font-weight: 800;
+  font-weight: 650;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  font-variation-settings: "SOFT" 50;
 }
 
 .stamp__delta {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .stamp__type {
@@ -1212,6 +1650,119 @@
   color: var(--moon);
 }
 
+/* The Night's ledger: the same pieces, set in the brand's voices. */
+.night--solo .read {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.night--solo .read::before {
+  top: 0.6em;
+  width: 5px;
+  height: 5px;
+}
+
+.night--solo .call {
+  gap: 0.65rem;
+  padding: 0.95rem 1rem 0.85rem;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.015);
+}
+
+.night--solo .call[data-last="true"] {
+  background: rgb(227 180 86 / 0.05);
+}
+
+.night--solo .call__step {
+  font-size: 1.15rem;
+  font-weight: 450;
+  font-variation-settings: "SOFT" 100;
+}
+
+.night--solo .call__tag {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.night--solo .call__terms {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.night--solo .act__odds,
+.night--solo .act__seal {
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.night--solo .btn--stay,
+.night--solo .btn--pass {
+  gap: 0.15rem;
+  min-height: 68px;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+}
+
+.night--solo .btn--pass {
+  border-color: var(--line-strong);
+  background: rgb(10 14 26 / 0.6);
+}
+
+.night--solo .btn__big {
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.05;
+  font-variation-settings: "SOFT" 100;
+}
+
+.night--solo .btn__small {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.night--solo .btn--stay .btn__small {
+  opacity: 1;
+}
+
+.night--solo .sealed {
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+
+.night--solo .sealed strong {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.84em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.night--solo .outcome__word {
+  font-size: 2rem;
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100;
+}
+
+.night--solo .outcome__delta {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.night--solo .last-result span {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
 /*
  * One column (tablets and phones): the table's stamp sits above the panel, often scrolled out of sight
  * by the time the result lands, so the panel's result line takes the stamp's look.
@@ -1269,14 +1820,14 @@
   isolation: isolate;
   display: inline-grid;
   justify-items: center;
-  gap: 0.2rem;
+  gap: 0.3rem;
   justify-self: start;
   align-self: flex-start;
   max-width: 26rem;
   margin: 0.9rem 0 0.3rem 0.3rem;
-  padding: 0.6rem 1.4rem 0.7rem;
+  padding: 0.65rem 1.5rem 0.75rem;
   border: 4px double currentColor;
-  border-radius: 12px;
+  border-radius: 8px;
   color: var(--moss);
   text-align: center;
   transform: rotate(-2deg);
@@ -1288,31 +1839,32 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: 8px;
-  background: #0c1120;
+  border-radius: 4px;
+  background: var(--ink-1);
 }
 
 .call-stamp[data-kind="exact"] {
   color: var(--gold-hi);
-  box-shadow: 0 0 34px -6px rgb(246 213 138 / 0.55);
+  box-shadow: 0 0 36px -8px rgb(246 213 138 / 0.55);
 }
 
 .call-stamp[data-compact="true"] {
   margin: 0 0 0 0.2rem;
-  padding: 0.4rem 1rem 0.5rem;
+  padding: 0.45rem 1.1rem 0.55rem;
 }
 
 .call-stamp__word {
   font-family: var(--font-display), Georgia, serif;
   font-size: clamp(1.6rem, 4vw, 2.1rem);
-  font-weight: 800;
+  font-weight: 650;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  font-variation-settings: "SOFT" 50;
 }
 
 .call-stamp[data-compact="true"] .call-stamp__word {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
 }
 
 /* In one column the receipt, scrolled into view at the flip, carries the stamp; the panel's would repeat it. */
@@ -1323,13 +1875,18 @@
 }
 
 .call-stamp__pays {
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .call-stamp__detail {
   max-width: 22rem;
   font-size: 0.86rem;
+  line-height: 1.45;
   color: var(--text);
 }
 
@@ -1400,47 +1957,51 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0 0.8rem;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
 }
 
 .gauge__label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
 }
 
 .gauge__words {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.12rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  font-weight: 440;
+  letter-spacing: -0.005em;
+  font-variation-settings: "SOFT" 100;
   color: var(--cream);
 }
 
 .gauge__strip {
   position: relative;
   display: flex;
-  height: 46px;
+  height: 44px;
   padding-bottom: 7px;
-  border-radius: 6px;
+  border-radius: 4px;
   touch-action: none;
   user-select: none;
 }
 
 .gauge[data-compact="true"] .gauge__strip {
-  height: 30px;
+  height: 28px;
 }
 
 .gauge[data-interactive="true"] .gauge__strip {
   cursor: pointer;
 }
 
+/* A number still possible is lit by the candle, brighter the likelier; one ruled out is dim ink. */
 .gauge__cell {
   flex: 1;
   margin-right: 1px;
-  border-radius: 2px;
-  background: color-mix(in oklab, var(--gold-hi) calc(var(--level) * 100%), #1f2945);
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--gold-hi) calc(var(--level) * 100%), color-mix(in oklab, var(--gold-lo) 62%, var(--ink-3)));
   transition: background-color 0.6s var(--ease-out);
 }
 
@@ -1449,7 +2010,7 @@
 }
 
 .gauge__cell[data-zero="true"] {
-  background: repeating-linear-gradient(135deg, #121830 0 3px, #0b1022 3px 6px);
+  background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, var(--ink-2) 2px 5px);
 }
 
 .gauge__cell[data-call="true"] {
@@ -1464,13 +2025,14 @@
   z-index: 1;
 }
 
+/* The likely range: a hairline under the cells. */
 .gauge__likely {
   position: absolute;
   bottom: 0;
-  height: 3px;
-  border-radius: 2px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--cream);
-  opacity: 0.75;
+  opacity: 0.6;
   transition:
     left 0.6s var(--ease-out),
     width 0.6s var(--ease-out);
@@ -1478,7 +2040,7 @@
 
 .gauge__pin {
   position: absolute;
-  top: -1.55rem;
+  top: -1.6rem;
   transform: translateX(-50%);
   pointer-events: none;
   transition: left 0.15s;
@@ -1486,12 +2048,14 @@
 
 .gauge__pin-label {
   display: block;
-  padding: 0 0.35rem;
-  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
+  border-radius: 3px;
   background: var(--cream);
   color: var(--ink-1);
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .gauge__pin-label::after {
@@ -1507,13 +2071,16 @@
 
 /* Room for the call's pin, which stands above the strip. */
 .gauge[data-interactive="true"] .gauge__caption {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.8rem;
 }
 
 .gauge__scale {
   position: relative;
-  height: 1.1rem;
-  font-size: 0.68rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-faint);
 }
 
@@ -1523,8 +2090,9 @@
 }
 
 .gauge__foot {
-  margin: 0.2rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
 
@@ -1552,7 +2120,8 @@
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 480;
+  font-variation-settings: "SOFT" 100;
   color: var(--cream);
 }
 
@@ -1576,7 +2145,8 @@
 
 .stage__clock {
   font-family: var(--font-mono), monospace;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
@@ -1624,20 +2194,25 @@
 /* Coach marks                                                          */
 /* ------------------------------------------------------------------ */
 
-/* Placed beside its target by CoachMarks (top and left inline); hidden for the frame before it is measured. */
+/*
+ * Placed beside its target by CoachMarks (top and left inline); hidden for the frame before it is measured.
+ * A small ink card with a candle hairline, its arrow a diamond on the edge that faces the target.
+ */
 .coach {
+  --coach-bg: var(--ink-1);
   position: fixed;
   z-index: 60;
   top: 0;
   left: 0;
-  width: min(380px, calc(100vw - 24px));
-  padding: 1.1rem 1.2rem 0.9rem;
-  border: 1px solid var(--gold);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, #1d2643, #121a31);
+  width: min(352px, calc(100vw - 24px));
+  padding: 1rem 1.1rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--coach-bg);
   box-shadow:
-    0 24px 60px -16px rgb(0 0 0 / 0.9),
-    0 0 0 6px rgb(227 180 86 / 0.08);
+    0 26px 60px -18px rgb(0 0 0 / 0.95),
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(246 213 138 / 0.08);
   animation: rise-in 0.35s var(--ease-out) both;
 }
 
@@ -1645,45 +2220,42 @@
   visibility: hidden;
 }
 
-/* The arrow: a small diamond on the edge that faces the target. */
 .coach::before {
   content: "";
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--gold);
-  background: #18203a;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--coach-bg);
   transform: rotate(45deg);
 }
 
 .coach[data-side="right"]::before {
-  left: -8px;
-  top: calc(var(--coach-arrow, 24px) - 7px);
+  left: -7px;
+  top: calc(var(--coach-arrow, 24px) - 6px);
   border-top-color: transparent;
   border-right-color: transparent;
 }
 
 .coach[data-side="left"]::before {
-  right: -8px;
-  top: calc(var(--coach-arrow, 24px) - 7px);
+  right: -7px;
+  top: calc(var(--coach-arrow, 24px) - 6px);
   border-bottom-color: transparent;
   border-left-color: transparent;
 }
 
 .coach[data-side="below"]::before {
-  top: -8px;
-  left: calc(var(--coach-arrow, 24px) - 7px);
+  top: -7px;
+  left: calc(var(--coach-arrow, 24px) - 6px);
   border-right-color: transparent;
   border-bottom-color: transparent;
-  background: #1d2643;
 }
 
 .coach[data-side="above"]::before {
-  bottom: -8px;
-  left: calc(var(--coach-arrow, 24px) - 7px);
+  bottom: -7px;
+  left: calc(var(--coach-arrow, 24px) - 6px);
   border-top-color: transparent;
   border-left-color: transparent;
-  background: #131b33;
 }
 
 .coach:not([data-side])::before {
@@ -1692,20 +2264,25 @@
 
 .coach__count {
   margin: 0;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
   color: var(--gold);
 }
 
 .coach__title {
-  margin: 0.2rem 0 0.4rem;
-  font-size: 1.25rem;
+  margin: 0.3rem 0 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 450;
+  font-variation-settings: "SOFT" 100;
 }
 
 .coach__body {
-  margin: 0 0 0.8rem;
-  font-size: 0.92rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--text);
 }
 
@@ -1723,9 +2300,19 @@
   z-index: 8;
   border-radius: 10px;
   box-shadow:
-    0 0 0 3px var(--gold-hi),
-    0 0 28px 6px rgb(246 213 138 / 0.45);
+    0 0 0 2px var(--gold-hi),
+    0 0 26px 4px rgb(246 213 138 / 0.4);
   animation: coach-pulse 1.6s ease-in-out infinite;
+}
+
+/* The ledger's sticky action keeps its place while it is pointed at, and stands aside for the call. */
+.night--solo[data-coach="choice"] .act {
+  position: sticky;
+}
+
+.night--solo[data-coach="call"] .panel__dock {
+  position: relative;
+  bottom: auto;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2042,6 +2629,279 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* The Night's receipt as a paper slip (.receipt--slip): cream paper,   */
+/* ink, mono figures, torn top and bottom. Every ink is a mix of        */
+/* --paper-ink into --paper, so each clears AA on the paper.            */
+/* ------------------------------------------------------------------ */
+
+.receipt--slip {
+  --slip-ink: var(--paper-ink);
+  --slip-dim: color-mix(in oklab, var(--paper-ink) 74%, var(--paper));
+  --slip-faint: color-mix(in oklab, var(--paper-ink) 67%, var(--paper));
+  --slip-rule: color-mix(in oklab, var(--paper-ink) 20%, var(--paper));
+  --slip-tooth: 14px;
+  position: relative;
+  padding: calc(clamp(1.4rem, 3.5vw, 2.6rem) + var(--slip-tooth) / 2) clamp(1.1rem, 4vw, 2.8rem);
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / 0.35), transparent 70%),
+    linear-gradient(180deg, var(--paper), var(--paper-2));
+  color: var(--slip-ink);
+  box-shadow: none;
+  /* Torn at the top and the bottom: a row of small teeth. */
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--slip-tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--slip-tooth) 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--slip-tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--slip-tooth) 51% repeat-x;
+}
+
+.receipt--slip ::selection {
+  background: rgb(169 122 38 / 0.3);
+  color: var(--paper-ink);
+}
+
+.receipt--slip .eyebrow {
+  color: var(--slip-dim);
+}
+
+.receipt--slip .receipt__head {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px dashed var(--slip-rule);
+}
+
+.receipt--slip .receipt__title {
+  color: var(--slip-ink);
+  font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+  font-weight: 360;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+
+.receipt--slip .receipt__number {
+  color: var(--slip-ink);
+  font-weight: 800;
+}
+
+.receipt--slip .receipt__sum {
+  color: var(--slip-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt--slip .receipt__sum strong {
+  color: var(--slip-ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 600;
+}
+
+.receipt--slip [data-sign="1"] {
+  color: var(--baize);
+  font-weight: 600;
+}
+
+.receipt--slip [data-sign="-1"] {
+  color: var(--slip-ink);
+}
+
+.receipt--slip .receipt__warn {
+  color: var(--wax);
+}
+
+/* The verdict: the line the slip exists for, stamped in green when the numbers match. */
+.receipt--slip .verdict {
+  margin: 0 0 1.6rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px solid var(--wax);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--wax) 6%, transparent);
+  color: var(--slip-ink);
+}
+
+.receipt--slip .verdict[data-ok="true"] {
+  border-color: var(--baize);
+  background: color-mix(in oklab, var(--baize) 7%, transparent);
+}
+
+.receipt--slip .verdict > p:first-child {
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.receipt--slip .verdict strong {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt--slip .verdict__note {
+  color: var(--slip-dim);
+}
+
+.receipt--slip .link {
+  color: var(--slip-ink);
+  text-decoration-color: var(--slip-faint);
+}
+
+.receipt--slip .receipt__tx {
+  color: var(--slip-dim);
+}
+
+.receipt--slip .receipt__table th,
+.receipt--slip .receipt__table td {
+  border-bottom: 1px dashed var(--slip-rule);
+}
+
+.receipt--slip .receipt__table thead th {
+  border-bottom: 1px solid var(--slip-ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--slip-faint);
+}
+
+.receipt--slip .receipt__table tbody th {
+  color: var(--slip-ink);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100;
+}
+
+.receipt--slip .receipt__table .num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 600;
+}
+
+.receipt--slip .receipt__table td[data-result="won"] {
+  color: var(--baize);
+  font-weight: 600;
+}
+
+.receipt--slip .receipt__table td[data-result="lost"],
+.receipt--slip .receipt__table td[data-result="tied"] {
+  color: var(--slip-ink);
+}
+
+.receipt--slip .receipt__table td[data-result="passed"] {
+  color: var(--slip-dim);
+}
+
+/* The total: a double rule over it, as on a till receipt. */
+.receipt--slip .receipt__table tfoot th,
+.receipt--slip .receipt__table tfoot td {
+  border-top: 3px double var(--slip-ink);
+  color: var(--slip-ink);
+  font-weight: 600;
+}
+
+.receipt--slip .receipt__table tfoot td {
+  font-size: 1.15rem;
+}
+
+.receipt--slip .receipt__call th,
+.receipt--slip .receipt__call td {
+  background: color-mix(in oklab, var(--paper-ink) 5%, transparent);
+}
+
+.receipt--slip .receipt__dim {
+  color: var(--slip-faint);
+}
+
+.receipt--slip .receipt__ghost strong {
+  color: var(--slip-ink);
+  font-weight: 800;
+}
+
+.receipt--slip .receipt__read {
+  padding-top: 1.4rem;
+  border-top: 1px dashed var(--slip-rule);
+}
+
+.receipt--slip .receipt__read p {
+  color: var(--slip-dim);
+}
+
+/* The stamp on paper: inked, not lit. */
+.receipt--slip .call-stamp {
+  color: var(--baize);
+  box-shadow: none;
+  mix-blend-mode: multiply;
+}
+
+.receipt--slip .call-stamp::after {
+  background: var(--paper);
+}
+
+.receipt--slip .call-stamp__detail {
+  color: var(--slip-ink);
+}
+
+.receipt--slip .call-stamp__burst {
+  background: repeating-conic-gradient(rgb(169 122 38 / 0.55) 0deg 3deg, transparent 3deg 18deg);
+}
+
+/* The gauge on paper: ink for what was still possible, a faint hatch for what was ruled out. */
+.receipt--slip .gauge__label {
+  color: var(--slip-dim);
+}
+
+.receipt--slip .gauge__words {
+  color: var(--slip-ink);
+}
+
+.receipt--slip .gauge__cell {
+  background: color-mix(in oklab, var(--paper-ink) calc(28% + var(--level) * 66%), var(--paper));
+}
+
+.receipt--slip .gauge__cell[data-zero="true"] {
+  background: repeating-linear-gradient(135deg, var(--slip-rule) 0 1px, transparent 1px 4px);
+}
+
+.receipt--slip .gauge__cell[data-truth="true"] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--baize);
+}
+
+.receipt--slip .gauge__likely {
+  background: var(--slip-ink);
+  opacity: 0.45;
+}
+
+.receipt--slip .gauge__scale {
+  color: var(--slip-faint);
+}
+
+@media (max-width: 640px) {
+  .receipt--slip .receipt__table tr {
+    border-bottom: 1px dashed var(--slip-rule);
+  }
+
+  .receipt--slip .receipt__table th,
+  .receipt--slip .receipt__table td,
+  .receipt--slip .receipt__table tfoot th,
+  .receipt--slip .receipt__table tfoot td {
+    border: 0;
+  }
+
+  .receipt--slip .receipt__table tfoot tr {
+    border-top: 3px double var(--slip-ink);
+  }
+
+  .receipt--slip .receipt__table td[data-label]::before {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    color: var(--slip-faint);
+  }
+
+  .receipt--slip .receipt__call {
+    background: color-mix(in oklab, var(--paper-ink) 5%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -2063,11 +2923,6 @@
   .night__tools {
     grid-column: 1 / -1;
     justify-content: space-between;
-  }
-
-  .scene {
-    aspect-ratio: 4 / 4.6;
-    min-height: 0;
   }
 
   .seat__figure {
@@ -2447,12 +3302,12 @@
   0%,
   100% {
     box-shadow:
-      0 0 0 3px var(--gold-hi),
-      0 0 22px 4px rgb(246 213 138 / 0.35);
+      0 0 0 2px var(--gold-hi),
+      0 0 20px 3px rgb(246 213 138 / 0.32);
   }
   50% {
     box-shadow:
-      0 0 0 3px var(--gold-hi),
-      0 0 34px 10px rgb(246 213 138 / 0.55);
+      0 0 0 2px var(--gold-hi),
+      0 0 32px 8px rgb(246 213 138 / 0.5);
   }
 }

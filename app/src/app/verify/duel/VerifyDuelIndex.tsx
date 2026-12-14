@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { isLocal } from "../../../lib/chain.ts";
 import { missingContracts } from "../../../lib/contracts.ts";
 import { parseInvite, recentTableIds, verifyDuelPath } from "../../../lib/duel/invite.ts";
 import { readLastTableOf, readTableCount, readTableFacts } from "../../../lib/duel/onchain.ts";
@@ -64,11 +65,13 @@ export function VerifyDuelIndex() {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Verify · the Duel</p>
-        <h1 className={styles.title}>Check any Duel table</h1>
-        <p className={styles.lede}>
+    <div className={`page page--read ${styles.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">Verify · the Duel{isLocal ? " · local node" : " · Sepolia"} · no wallet</p>
+        <h1 className="page-head__title">
+          Check <em>any</em> Duel table
+        </h1>
+        <p className="page-head__lede">
           When a table settles, every hidden value opens with the key network&rsquo;s signatures: every seat&rsquo;s
           number, every sealed STAY or PASS, the last lap&rsquo;s calls and what each seat is owed. Pick a table and this
           page replays it lap by lap, in your browser, with no wallet.{" "}
@@ -88,8 +91,8 @@ export function VerifyDuelIndex() {
           .
         </p>
       ) : (
-        <>
-          <section className={styles.section} aria-labelledby="pick-title">
+        <div className={styles.split}>
+          <section className={`${styles.section} ${styles.card}`} aria-labelledby="pick-title">
             <h2 className={styles.sectionTitle} id="pick-title">
               By number or invite link
             </h2>
@@ -107,7 +110,7 @@ export function VerifyDuelIndex() {
                 aria-invalid={invalid}
                 aria-describedby={invalid ? "table-id-error" : undefined}
               />
-              <button type="submit" className={styles.button}>
+              <button type="submit" className="btn btn--gold">
                 Verify
               </button>
               {invalid && (
@@ -131,11 +134,19 @@ export function VerifyDuelIndex() {
             <h2 className={styles.sectionTitle} id="recent-title">
               Latest tables
             </h2>
-            {readError !== null && <p role="alert">{readError}</p>}
-            {recent === null && readError === null && <p role="status">Reading the table count…</p>}
-            {recent !== null && recent.length === 0 && <p>No table has been opened yet.</p>}
+            {readError !== null && (
+              <p className={styles.note} role="alert">
+                {readError}
+              </p>
+            )}
+            {recent === null && readError === null && (
+              <p className={`${styles.status} ${styles.loading}`} role="status">
+                Reading the table count…
+              </p>
+            )}
+            {recent !== null && recent.length === 0 && <p className={styles.note}>No table has been opened yet.</p>}
             {recent !== null && recent.length > 0 && (
-              <ul className={styles.list}>
+              <ul className={styles.pickRows}>
                 {recent.map((entry) => {
                   const id = typeof entry === "bigint" ? entry : entry.id;
                   return (
@@ -151,7 +162,7 @@ export function VerifyDuelIndex() {
               </ul>
             )}
           </section>
-        </>
+        </div>
       )}
     </div>
   );

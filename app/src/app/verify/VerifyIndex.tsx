@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { isLocal } from "../../lib/chain.ts";
 import { missingContracts } from "../../lib/contracts.ts";
 import { parseNightId, recentNightIds, verifyPath } from "../../lib/night/ids.ts";
 import { readLastNightOf, readNightCount } from "../../lib/night/onchain.ts";
@@ -57,11 +58,13 @@ export function VerifyIndex() {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Verify</p>
-        <h1 className={styles.title}>Check any night</h1>
-        <p className={styles.lede}>
+    <div className={`page page--read ${styles.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">Verify{isLocal ? " · local node" : " · Sepolia"} · no wallet</p>
+        <h1 className="page-head__title">
+          Check <em>any</em> night
+        </h1>
+        <p className="page-head__lede">
           When a night ends, every hidden value opens with the key network&rsquo;s signatures: the player&rsquo;s
           number, every ghost and coin, every sealed choice and call. Pick a night and this page replays it through the
           rules engine, in your browser, with no wallet.{" "}
@@ -75,8 +78,8 @@ export function VerifyIndex() {
       {!configured ? (
         <p className={styles.lede}>The Night is not deployed on this network yet, so there is nothing to verify.</p>
       ) : (
-        <>
-          <section className={styles.section} aria-labelledby="pick-title">
+        <div className={styles.split}>
+          <section className={`${styles.section} ${styles.card}`} aria-labelledby="pick-title">
             <h2 className={styles.sectionTitle} id="pick-title">
               By number
             </h2>
@@ -95,7 +98,7 @@ export function VerifyIndex() {
                 aria-invalid={invalid}
                 aria-describedby={invalid ? "night-id-error" : undefined}
               />
-              <button type="submit" className={styles.button}>
+              <button type="submit" className="btn btn--gold">
                 Verify
               </button>
               {invalid && (
@@ -119,14 +122,22 @@ export function VerifyIndex() {
             <h2 className={styles.sectionTitle} id="recent-title">
               Latest nights
             </h2>
-            {readError !== null && <p role="alert">{readError}</p>}
-            {recent === null && readError === null && <p role="status">Reading the night count…</p>}
-            {recent !== null && recent.length === 0 && <p>No night has been played yet.</p>}
+            {readError !== null && (
+              <p className={styles.note} role="alert">
+                {readError}
+              </p>
+            )}
+            {recent === null && readError === null && (
+              <p className={`${styles.status} ${styles.loading}`} role="status">
+                Reading the night count…
+              </p>
+            )}
+            {recent !== null && recent.length === 0 && <p className={styles.note}>No night has been played yet.</p>}
             {recent !== null && recent.length > 0 && (
-              <ul className={styles.list}>
+              <ul className={styles.picks}>
                 {recent.map((id) => (
                   <li key={id.toString()}>
-                    <Link className={styles.link} href={verifyPath(id)}>
+                    <Link className={styles.pick} href={verifyPath(id)}>
                       Night #{id.toString()}
                     </Link>
                   </li>
@@ -134,7 +145,7 @@ export function VerifyIndex() {
               </ul>
             )}
           </section>
-        </>
+        </div>
       )}
     </div>
   );

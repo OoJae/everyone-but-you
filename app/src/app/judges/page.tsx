@@ -115,6 +115,14 @@ const CRITERIA: readonly Criterion[] = [
   },
 ];
 
+/** The ways in, first on the page: each row is labelled with the address it opens. */
+const START = [
+  { href: "/verify/3", label: "A finished night, proven on chain", note: "Night #3, replayed from the chain" },
+  { href: "/verify/duel/2", label: "A finished duel, proven on chain", note: "Duel table #2, replayed lap by lap" },
+  { href: "/duel", label: "Duel the house", note: "a staked duel on Sepolia, alone: a server key takes the other seat" },
+  { href: "/duel/split", label: "Play both seats of a duel", note: "two guest keys in one window, on Sepolia" },
+] as const;
+
 export default function JudgesPage() {
   const repo = repoUrl();
   const explorer = isLocal ? undefined : chain.blockExplorers?.default.url;
@@ -126,58 +134,54 @@ export default function JudgesPage() {
   ];
 
   return (
-    <div className="page page--prose page--judges">
-      <nav className="judges-start" aria-labelledby="start-title">
-        <p className="judges-start__title" id="start-title">
-          Start here
-        </p>
-        <ul className="judges-start__links">
-          {env.videoUrl !== undefined && (
-            <li>
-              <a className="btn btn--gold" href={env.videoUrl} target="_blank" rel="noreferrer">
-                Watch the 3-minute video
-              </a>
-            </li>
-          )}
-          <li>
-            <Link className="btn btn--ghost" href="/verify/3">
-              A finished night, proven on chain
-            </Link>
-            <span className="dim">Night #3, replayed from the chain</span>
-          </li>
-          <li>
-            <Link className="btn btn--ghost" href="/verify/duel/2">
-              A finished duel, proven on chain
-            </Link>
-            <span className="dim">Duel table #2, replayed lap by lap</span>
-          </li>
-          <li>
-            <Link className="btn btn--ghost" href="/duel">
-              Duel the house
-            </Link>
-            <span className="dim">a staked duel on Sepolia, alone: a server key takes the other seat</span>
-          </li>
-          <li>
-            <Link className="btn btn--ghost" href="/duel/split">
-              Play both seats of a duel
-            </Link>
-            <span className="dim">two guest keys in one window, on Sepolia</span>
-          </li>
-        </ul>
-      </nav>
+    <div className="page page--read page--judges">
+      <div className="judges-top">
+        <header className="page-head">
+          <p className="eyebrow">For judges · {chain.name} · no wallet</p>
+          <h1 className="page-head__title">
+            Everyone <em>but you</em>, in two minutes
+          </h1>
+          <p className="page-head__lede">
+            A solo game on encrypted state. You wear a number that no account can decrypt until the night is over, while
+            you privately decrypt the ghosts&apos; numbers and read your own off their behavior. {ROOM_COUNT} rooms, at
+            most {ESCROW} test chips, one <code>enter</code> and {ROOM_COUNT} <code>act</code> transactions.
+          </p>
+        </header>
 
-      <header className="prose-head">
-        <p className="eyebrow">For judges</p>
-        <h1>Everyone But You, in two minutes</h1>
-        <p className="lede">
-          A solo game on encrypted state. You wear a number that no account can decrypt until the night is over, while
-          you privately decrypt the ghosts&apos; numbers and read your own off their behavior. {ROOM_COUNT} rooms, at
-          most {ESCROW} test chips, one <code>enter</code> and {ROOM_COUNT} <code>act</code> transactions.
-        </p>
-      </header>
+        <nav className="judges-start" aria-labelledby="start-title">
+          <p className="judges-start__title" id="start-title">
+            Start here
+          </p>
+          <ul className="judges-start__links">
+            {env.videoUrl !== undefined && (
+              <li>
+                <span className="judges-start__label">Video · 3 min</span>
+                <a className="judges-start__link judges-start__link--video" href={env.videoUrl} target="_blank" rel="noreferrer">
+                  Watch the 3-minute video
+                </a>
+                <span className="judges-start__arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </li>
+            )}
+            {START.map((item) => (
+              <li key={item.href}>
+                <span className="judges-start__label">{item.href}</span>
+                <Link className="judges-start__link" href={item.href}>
+                  {item.label}
+                </Link>
+                <span className="judges-start__note">{item.note}</span>
+                <span className="judges-start__arrow" aria-hidden="true">
+                  →
+                </span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
-      <section className="steps" aria-labelledby="steps-title">
-        <h2 id="steps-title">Play and verify a night alone</h2>
+      <section className="judges-section steps" aria-labelledby="steps-title">
+        <h2 className="section-title" id="steps-title">Play and verify a night alone</h2>
         <ol className="steps__list">
           <li>
             <span className="steps__n">1</span>
@@ -211,8 +215,8 @@ export default function JudgesPage() {
         </p>
       </section>
 
-      <section aria-labelledby="duel-title">
-        <h2 id="duel-title">Play and verify a duel alone</h2>
+      <section className="judges-section" aria-labelledby="duel-title">
+        <h2 className="section-title" id="duel-title">Play and verify a duel alone</h2>
         <p>
           Open <Link className="link" href="/duel/split">the split screen</Link>: two guest keys in one window take both
           seats of a two-seat duel. The strip between them follows one ciphertext, seat a&apos;s number: the key network
@@ -231,10 +235,10 @@ export default function JudgesPage() {
         </p>
       </section>
 
-      <section aria-labelledby="contracts-title">
-        <h2 id="contracts-title">Contracts</h2>
+      <section className="judges-section" aria-labelledby="contracts-title">
+        <h2 className="section-title" id="contracts-title">Contracts</h2>
         <div className="table-wrap">
-          <table className="data data--contracts">
+          <table className="data data--contracts data--stack">
             <thead>
               <tr>
                 <th scope="col">Contract</th>
@@ -246,31 +250,37 @@ export default function JudgesPage() {
               {deployments.map(({ name, entry, role }) => (
                 <tr key={name}>
                   <th scope="row">{name}</th>
-                  <td>
+                  <td className="wide" data-label={`Address on ${chain.name}`}>
                     <Address address={entry.address} explorer={explorer} envVar={entry.envVar} />
                   </td>
-                  <td>{role}</td>
+                  <td className="wide" data-label="Role">
+                    {role}
+                  </td>
                 </tr>
               ))}
               <tr>
                 <th scope="row">cUSDT</th>
-                <td>
+                <td className="wide" data-label={`Address on ${chain.name}`}>
                   <Address address={tokens.cusdt} explorer={explorer} envVar="NEXT_PUBLIC_CUSDT_ADDRESS" />
                 </td>
-                <td>the confidential USDT mock (ERC-7984) the chips are backed by</td>
+                <td className="wide" data-label="Role">
+                  the confidential USDT mock (ERC-7984) the chips are backed by
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section aria-labelledby="criteria-title">
-        <h2 id="criteria-title">The six criteria, and where to look</h2>
+      <section className="judges-section" aria-labelledby="criteria-title">
+        <h2 className="section-title" id="criteria-title">The six criteria, and where to look</h2>
         <div className="criteria">
           {CRITERIA.map((criterion) => (
             <article key={criterion.name} className="criterion">
-              <h3>{criterion.name}</h3>
-              <p>{criterion.claim}</p>
+              <div className="criterion__claim">
+                <h3>{criterion.name}</h3>
+                <p>{criterion.claim}</p>
+              </div>
               <div className="criterion__cols">
                 <div>
                   <p className="criterion__label">In the app</p>

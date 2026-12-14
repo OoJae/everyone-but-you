@@ -9,6 +9,7 @@ import { ESCROW } from "@rules";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Address } from "viem";
+import { WaxSeal } from "../../components/art/Props.tsx";
 import { isLocal } from "../../lib/chain.ts";
 import { missingContracts } from "../../lib/contracts.ts";
 import type { Guest } from "../../lib/guest.ts";
@@ -66,11 +67,13 @@ export function BreakIt() {
   }, [configured, guest, version]);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Break it{isLocal ? " · local node" : " · Sepolia"}</p>
-        <h1 className={styles.title}>Try to cheat</h1>
-        <p className={styles.lede}>
+    <div className={`page page--read ${styles.page}`}>
+      <header className="page-head">
+        <p className="eyebrow">Break it{isLocal ? " · local node" : " · Sepolia"} · five attempts · no wallet</p>
+        <h1 className="page-head__title">
+          Try to <em>cheat</em>
+        </h1>
+        <p className="page-head__lede">
           Five things a cheater would try, each run for real against the deployed contracts and the key network from
           this browser&rsquo;s guest key. Contract calls are simulated, so nothing here costs anything. Each one is
           refused, and the refusal is shown exactly as it came back.
@@ -80,7 +83,7 @@ export function BreakIt() {
       {!configured ? (
         <p className={styles.lede}>The Night is not deployed on this network yet, so there is nothing to attack.</p>
       ) : guest === null ? (
-        <p className={styles.status} role="status">
+        <p className={`${styles.status} ${styles.loading}`} role="status">
           Loading the guest key…
         </p>
       ) : (
@@ -143,7 +146,11 @@ function Seat(props: { guest: Guest; targets: Targets | null; error: string | nu
         <dt>Another player&rsquo;s night</dt>
         <dd>{targets === null ? "reading…" : targets.other === null ? "none with a move yet" : `night #${targets.other}`}</dd>
       </dl>
-      {error !== null && <p role="alert">{error}</p>}
+      {error !== null && (
+        <p className={styles.note} role="alert">
+          {error}
+        </p>
+      )}
       {targets !== null && targets.live === null && (
         <div className={styles.attempt}>
           <p className={styles.note}>
@@ -155,7 +162,7 @@ function Seat(props: { guest: Guest; targets: Targets | null; error: string | nu
             .
           </p>
           <div className={styles.row}>
-            <button type="button" className={styles.button} onClick={startNight} disabled={start.kind === "working"}>
+            <button type="button" className="btn btn--gold" onClick={startNight} disabled={start.kind === "working"}>
               Start a night to attack
             </button>
             {start.kind === "working" && <span role="status">{start.text}…</span>}
@@ -164,7 +171,7 @@ function Seat(props: { guest: Guest; targets: Targets | null; error: string | nu
         </div>
       )}
       <div className={styles.row}>
-        <button type="button" className={styles.button} onClick={onChanged}>
+        <button type="button" className="btn btn--quiet" onClick={onChanged}>
           Read again
         </button>
       </div>
@@ -299,28 +306,34 @@ function AttemptCard(props: {
   }, [run, target]);
 
   return (
-    <section className={styles.section} aria-labelledby={titleId}>
+    <section className={`${styles.section} ${styles.card}`} aria-labelledby={titleId}>
       <p className={styles.eyebrow}>Attempt {number}</p>
       <h2 className={styles.sectionTitle} id={titleId}>
         {title}
       </h2>
-      <p className={styles.note}>
-        <strong>The cheat.</strong> {cheat}
-      </p>
-      <p className={styles.note}>
-        <strong>What stops it.</strong> {guard}
-      </p>
+      <div className={styles.claims}>
+        <p className={styles.note}>
+          <strong>The cheat.</strong> {cheat}
+        </p>
+        <p className={styles.note}>
+          <strong>What stops it.</strong> {guard}
+        </p>
+      </div>
       <div className={styles.row}>
         {controls}
-        <button type="button" className={styles.button} onClick={go} disabled={target === null || state.kind === "working"}>
+        <button type="button" className="btn btn--ghost" onClick={go} disabled={target === null || state.kind === "working"}>
           {action ?? "Try it"}
           {target !== null ? ` on night #${target}` : ""}
         </button>
         {target === null && <span className={styles.note}>Needs {needs}.</span>}
-        {state.kind === "working" && <span role="status">Trying…</span>}
+        {state.kind === "working" && (
+          <span className={`${styles.status} ${styles.loading}`} role="status">
+            Trying…
+          </span>
+        )}
       </div>
       {state.kind === "failed" && (
-        <p role="alert">
+        <p className={styles.note} role="alert">
           <Fact ok={false}>Could not run the attempt.</Fact> {state.message}
         </p>
       )}
@@ -336,16 +349,27 @@ const OUTCOME_LINE: Record<AttemptResult["outcome"], string> = {
   unavailable: "Nothing to try against",
 };
 
+/** The verdict's tone: a refusal is sealed in wax, a breach is wax too, what was only read is moss. */
+const OUTCOME_TONE: Record<AttemptResult["outcome"], string> = {
+  refused: styles.verdictRefused ?? "",
+  observed: "",
+  breached: styles.verdictBad ?? "",
+  unavailable: styles.verdictPending ?? "",
+};
+
 function Result({ result }: { result: AttemptResult }) {
   const good = result.outcome === "refused" || result.outcome === "observed";
   return (
     <div
-      className={`${styles.verdict} ${result.outcome === "breached" ? styles.verdictBad : good ? "" : styles.verdictPending}`}
+      className={`${styles.verdict} ${styles.reveal} ${OUTCOME_TONE[result.outcome]}`}
       role={result.outcome === "breached" ? "alert" : "status"}
     >
-      <p className={styles.verdictLine}>
-        <Fact ok={good}>{OUTCOME_LINE[result.outcome]}.</Fact>
-      </p>
+      <div className={styles.verdictHead}>
+        {result.outcome === "refused" && <WaxSeal className={styles.seal} />}
+        <p className={styles.verdictLine}>
+          <Fact ok={good}>{OUTCOME_LINE[result.outcome]}.</Fact>
+        </p>
+      </div>
       <p className={styles.note}>{result.summary}</p>
 
       {result.refusals.map((refusal, position) => (
@@ -379,7 +403,7 @@ function Result({ result }: { result: AttemptResult }) {
       )}
 
       {result.txs.length > 0 && (
-        <ul className={styles.list}>
+        <ul className={styles.txList}>
           {result.txs.map((tx) => (
             <li key={tx.hash}>
               {tx.label}: <TxLink hash={tx.hash} />

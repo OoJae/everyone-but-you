@@ -1,76 +1,124 @@
 /*
- * Styling for /stats beyond what it borrows from verify.module.css: the count tiles, the histogram
- * and the progress bar. Colours and fonts come from the site's custom properties (globals.css), with
- * plain fallbacks so the page reads without them.
+ * Styling for /stats beyond what it borrows from verify.module.css: the count tiles, the histogram and the
+ * progress bar. Figures are in the chain's mono; what was observed is lit by the candle, what the rules
+ * expect is ink.
  */
 
 .progress {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
+/* The progress bar: an ink track, a candle fill. */
 .bar {
   width: 100%;
-  height: 0.55rem;
-  accent-color: var(--gold, #e3b456);
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink-3);
+  color: var(--gold);
+  accent-color: var(--gold);
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: hidden;
 }
 
-/* Count tiles */
+.bar::-webkit-progress-bar {
+  background: var(--ink-3);
+  border-radius: 4px;
+}
+
+.bar::-webkit-progress-value {
+  background: var(--gold);
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgb(227 180 86 / 0.7);
+  transition: inline-size 0.4s var(--ease-out);
+}
+
+.bar::-moz-progress-bar {
+  background: var(--gold);
+  border-radius: 4px;
+}
+
+/* Once every night is read the bar rests: a hairline, not a glow. */
+.barDone::-webkit-progress-value {
+  background: var(--gold-lo);
+  box-shadow: none;
+}
+
+.barDone::-moz-progress-bar {
+  background: var(--gold-lo);
+}
+
+/* Count tiles: a ledger of six figures, joined by hairlines. */
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1px;
   margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--line);
 }
 
 .tile {
   display: grid;
-  gap: 0.2rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
-  border-radius: var(--radius-sm, 6px);
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--ink-1);
 }
 
 .tile dt {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-dim, inherit);
+  color: var(--text-faint);
 }
 
 .tile dd {
   display: grid;
-  gap: 0.1rem;
+  gap: 0.2rem;
   margin: 0;
 }
 
 .tileValue {
-  font-family: var(--font-display, serif);
-  font-size: 1.9rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-weight: 500;
   line-height: 1.1;
-  color: var(--cream, inherit);
+  color: var(--cream);
   font-variant-numeric: tabular-nums;
 }
 
 .tileNote {
   font-size: 0.82rem;
-  color: var(--text-dim, inherit);
+  line-height: 1.45;
+  color: var(--text-dim);
 }
 
-/* Histogram: one series, bars up to 24px with a 2px gap, 4px rounded tops, a dashed reference line. */
+/* Histogram: one series in candle, bars up to 24px with a 2px gap, the even count as an ink band and a dashed line. */
 
 .figure {
   display: grid;
   gap: 0.4rem;
   margin: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ink-1);
 }
 
 .readout {
   margin: 0;
   min-height: 1.5em;
-  font-size: 0.9rem;
-  color: var(--text-dim, inherit);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
 
@@ -78,7 +126,7 @@
   box-sizing: border-box;
   height: 12rem;
   padding-top: 1.4rem;
-  border-bottom: 1px solid var(--line-strong, rgba(255, 255, 255, 0.3));
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .bars {
@@ -89,7 +137,19 @@
   height: 100%;
 }
 
+/* What the rules expect: every number drawn equally often, as ink up to the even count. */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--ink-3);
+  pointer-events: none;
+}
+
 .column {
+  position: relative;
+  z-index: 1;
   flex: 1 1 0;
   min-width: 0;
   height: 100%;
@@ -102,40 +162,45 @@
 .mark {
   width: 100%;
   max-width: 24px;
-  border-radius: 4px 4px 0 0;
-  background: var(--gold, #e3b456);
+  border-radius: 3px 3px 0 0;
+  background: var(--gold);
+  opacity: 0.9;
+  transition: opacity 0.15s;
 }
 
 .column:hover .mark,
 .columnActive .mark {
-  background: var(--gold-hi, #f6d58a);
+  background: var(--gold-hi);
+  opacity: 1;
 }
 
 .expected {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1.5px dashed var(--text-dim, #8a8f9c);
+  border-top: 1.5px dashed var(--text-faint);
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
 .expected span {
   position: absolute;
   right: 0;
-  bottom: 0.15rem;
-  padding: 0 0.3rem;
-  font-size: 0.75rem;
-  color: var(--text-dim, inherit);
-  background: var(--ink-1, transparent);
+  bottom: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  background: var(--ink-1);
   border-radius: 4px;
 }
 
 .axis {
   position: relative;
   height: 1.2rem;
-  font-size: 0.75rem;
-  color: var(--text-dim, inherit);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
 
@@ -151,24 +216,33 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4rem 0.75rem;
+  gap: 0.4rem 1rem;
+  max-width: 72ch;
   margin: 0;
+  color: var(--text-dim);
 }
 
 .big {
-  font-family: var(--font-display, serif);
-  font-size: 2.4rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 500;
   line-height: 1;
-  color: var(--cream, inherit);
+  letter-spacing: -0.02em;
+  color: var(--gold-hi);
   font-variant-numeric: tabular-nums;
 }
 
+/* Players on this site, among the solver's strategies: the one row lit by the candle. */
 .here th,
 .here td {
   background: rgb(227 180 86 / 0.08);
 }
 
+.here th {
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
 .small {
   font-size: 0.82rem;
-  color: var(--text-dim, inherit);
+  color: var(--text-dim);
 }
