@@ -3,6 +3,7 @@
  * engine; this file only names things.
  */
 import { DUEL } from "@rules/duel";
+import { isHouse } from "../../lib/duel/house.ts";
 import type { DuelSnapshot, TableFacts } from "../../lib/duel/types.ts";
 import { shortHandle } from "../night/cast.ts";
 
@@ -12,6 +13,7 @@ export { percent, shortHandle, shown, signed } from "../night/cast.ts";
 export function seatName(snapshot: Pick<DuelSnapshot, "mode" | "me" | "facts">, seat: number): string {
   if (seat === snapshot.me) return "You";
   if (snapshot.mode === "practice") return (snapshot.facts?.seats ?? 2) > 2 ? `House ${seat}` : "The house";
+  if (isHouse(snapshot.facts?.players[seat])) return "The house";
   return `Seat ${seat + 1}`;
 }
 
@@ -46,8 +48,10 @@ export function glanceWords(high: boolean): string {
 
 /** A list in words: "seat 2", "seats 2 and 3", "seats 2, 3 and 4". */
 export function listWords(items: readonly string[]): string {
-  if (items.length <= 1) return items[0] ?? "";
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  // "The house" after the first item reads "the house": "You and the house".
+  const words = items.map((item, index) => (index > 0 && item.startsWith("The ") ? `the ${item.slice(4)}` : item));
+  if (words.length <= 1) return words[0] ?? "";
+  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
 /** The access line of a seat's own number, from the public facts. Pure. */

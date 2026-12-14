@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [
+/** `short` replaces the label on a phone, so the links fit on one line. */
+const LINKS: readonly { href: string; label: string; short?: string }[] = [
   { href: "/night", label: "Play" },
   { href: "/duel", label: "Duel" },
   { href: "/rules", label: "Rules" },
   { href: "/verify", label: "Verify" },
   { href: "/stats", label: "Stats" },
-  { href: "/judges", label: "For judges" },
-] as const;
+  { href: "/judges", label: "For judges", short: "Judges" },
+];
 
 export function SiteNav() {
   const path = usePathname();
@@ -30,7 +31,14 @@ export function SiteNav() {
             return (
               <li key={link.href}>
                 <Link href={link.href} aria-current={active ? "page" : undefined}>
-                  {link.label}
+                  {link.short === undefined ? (
+                    link.label
+                  ) : (
+                    <>
+                      <span className="site-nav__long">{link.label}</span>
+                      <span className="site-nav__short">{link.short}</span>
+                    </>
+                  )}
                 </Link>
               </li>
             );

@@ -109,6 +109,73 @@
   overflow-x: auto;
 }
 
+/*
+ * A table marked .stack becomes one card per row on a phone: the row's header on top, every cell under
+ * its column's name (from data-label), and a .wide cell, such as a reason, across the whole card.
+ */
+@media (max-width: 640px) {
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .stack,
+  .stack tbody {
+    display: block;
+  }
+
+  .stack tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem 0.9rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+    border-radius: var(--radius-sm, 6px);
+  }
+
+  .stack tr + tr {
+    margin-top: 0.6rem;
+  }
+
+  .stack th,
+  .stack td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .stack th[scope="row"] {
+    grid-column: 1 / -1;
+    font-family: var(--font-display, serif);
+    font-size: 1.02rem;
+    color: var(--cream, inherit);
+  }
+
+  .stack th[data-label]::before {
+    content: attr(data-label) " ";
+  }
+
+  .stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint, #8a8f9c);
+  }
+
+  .stack .wide {
+    grid-column: 1 / -1;
+  }
+}
+
 .mono {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.85em;
@@ -151,6 +218,18 @@
 
 .dl dd {
   margin: 0;
+}
+
+/* On a phone a fact list puts each value under its name, so a long value keeps the full width. */
+@media (max-width: 640px) {
+  .dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .dl dd + dt {
+    margin-top: 0.55rem;
+  }
 }
 
 .row {

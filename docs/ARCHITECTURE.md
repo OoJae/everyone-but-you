@@ -15,6 +15,7 @@ How Everyone But You is put together. The rules themselves are in [RULES.md](RUL
 | Rules engine | `packages/rules/src/index.ts` | The same rules in TypeScript, in one dependency-free file. Used by tests, practice mode, the verify page and the solver. |
 | Duel rules engine | `packages/rules/src/duel.ts` | The Duel's rules in TypeScript, in one dependency-free file. |
 | App | `app/` | Next.js. Guest key in the browser, no wallet popups. |
+| House seat | `app/src/server/house.ts`, `app/src/app/api/house/` | Server keys (`HOUSE_KEYS`) that take the empty seat of a two-seat duel on request and play it to the proof, with the solver's bot. They encrypt and decrypt through the relayer SDK's Node build (`app/src/server/fheNode.ts`). |
 
 The rules exist three times on purpose: encrypted in `Night`, plain in `NightRules`, and in TypeScript. Tests compare all three, and every finished night is compared again on chain.
 

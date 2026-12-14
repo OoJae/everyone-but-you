@@ -6,8 +6,11 @@
 import Link from "next/link";
 import { ESCROW, type NightReplay } from "@rules";
 import { explorerTxUrl } from "../../lib/chain.ts";
+import { nightCheer } from "../../lib/cheer.ts";
 import type { FlipView } from "../../lib/night/types.ts";
+import { escrowNote } from "../../lib/payback.ts";
 import type { BeliefView, PlayedRoom } from "../../lib/night/useNight.ts";
+import { CallStamp } from "./CallStamp.tsx";
 import { percent, roomProfile, shortHandle, shown, signed } from "./cast.ts";
 import { Gauge } from "./Gauge.tsx";
 
@@ -26,6 +29,7 @@ export function Receipt({ flip, replay, matches, rooms, belief }: ReceiptProps) 
   const number = revealed.number;
   const net = flip.owed - ESCROW;
   const trail = rooms.map((room) => room.call).filter((call): call is number => call !== undefined);
+  const cheer = replay === null ? null : nightCheer(replay.call, number);
 
   return (
     <section className="receipt" aria-labelledby="receipt-title">
@@ -35,12 +39,13 @@ export function Receipt({ flip, replay, matches, rooms, belief }: ReceiptProps) 
           You wore <span className="receipt__number">{shown(number)}</span>
         </h2>
         <p className="receipt__sum">
-          Escrow {ESCROW} → paid back <strong>{flip.owed}</strong>{" "}
+          {flip.funded ? "Paid back" : "Would have paid back"} <strong>{flip.owed}</strong>{" "}
           <span className="receipt__net" data-sign={Math.sign(net)}>
-            ({signed(net)} chips)
+            ({escrowNote(flip.owed, ESCROW)})
           </span>
           {!flip.funded && <span className="receipt__warn"> · the escrow never moved, so nothing was paid</span>}
         </p>
+        {cheer !== null && <CallStamp cheer={cheer} />}
       </header>
 
       <Verdict flip={flip} replay={replay} matches={matches} />
@@ -73,33 +78,39 @@ export function Receipt({ flip, replay, matches, rooms, belief }: ReceiptProps) 
                       ante {profile.ante} · stay {profile.stay}
                     </span>
                   </th>
-                  <td>
+                  <td data-label="Ghost A">
                     <GhostCell name={profile.ghosts.A.name} number={deal.ghostA} coin={deal.coinA} bolted={replayed?.boltA ?? false} />
                   </td>
-                  <td>
+                  <td data-label="Ghost B">
                     <GhostCell name={profile.ghosts.B.name} number={deal.ghostB} coin={deal.coinB} bolted={replayed?.boltB ?? false} />
                   </td>
-                  <td>
+                  <td data-label="You">
                     {move === undefined ? "missed" : move.choice}
-                    {move !== undefined && <span className="receipt__dim">guess {shown(move.call)}</span>}
+                    {move !== undefined && index === revealed.deals.length - 1 && (
+                      <span className="receipt__dim">call {shown(move.call)}</span>
+                    )}
                   </td>
-                  <td data-result={replayed?.result}>
+                  <td data-result={replayed?.result} data-label="Result">
                     {replayed?.result ?? "?"}
                     {replayed !== undefined && replayed.carryIn > 0 && <span className="receipt__dim">carry in {replayed.carryIn}</span>}
                   </td>
-                  <td className="num">{replayed === undefined ? "?" : signed(replayed.delta)}</td>
+                  <td className="num receipt__key" data-label="Chips">
+                    {replayed === undefined ? "?" : signed(replayed.delta)}
+                  </td>
                 </tr>
               );
             })}
             <tr className="receipt__call">
               <th scope="row">The call</th>
-              <td colSpan={3}>
+              <td colSpan={3} className="receipt__wide">
                 {replay?.call.call === null || replay === null
                   ? "No call"
                   : `You called ${shown(replay.call.call)}; you wore ${shown(number)}`}
               </td>
-              <td>{replay === null ? "?" : CALL_WORDS[replay.call.result]}</td>
-              <td className="num">{replay === null ? "?" : signed(replay.call.delta)}</td>
+              <td data-label="Result">{replay === null ? "?" : CALL_WORDS[replay.call.result]}</td>
+              <td className="num receipt__key" data-label="Chips">
+                {replay === null ? "?" : signed(replay.call.delta)}
+              </td>
             </tr>
           </tbody>
           <tfoot>
@@ -117,7 +128,13 @@ export function Receipt({ flip, replay, matches, rooms, belief }: ReceiptProps) 
         <Gauge probabilities={belief.probabilities} summary={belief.summary} truth={number} label="Your read at the end" compact />
         <p>
           Your gauge gave {shown(number)} a {percent(belief.probabilities[number] ?? 0)} chance.
-          {trail.length > 0 && <> Your guesses, room by room: {trail.map((call) => shown(call)).join(" → ")}.</>}
+          {trail.length > 1 && (
+            <>
+              {" "}
+              Earlier rooms also sealed a call, filled in from your read and never scored:{" "}
+              {trail.slice(0, -1).map((call) => shown(call)).join(" → ")}.
+            </>
+          )}
         </p>
       </div>
     </section>

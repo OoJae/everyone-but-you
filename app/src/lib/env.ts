@@ -7,6 +7,7 @@
 import {
   parseChainMode,
   parseOptionalAddress,
+  parseOptionalUrl,
   parseUrl,
   parseUrlList,
   parseWei,
@@ -14,14 +15,24 @@ import {
 
 export type { ChainMode } from "./envParse.ts";
 
-/** Public Sepolia endpoints, tried in this order. All three answered when this was written. */
+/**
+ * Public Sepolia endpoints, tried in this order. publicnode comes first: it takes `eth_getLogs` over
+ * the 10,000-block chunks the log scans use (see logs.ts) and did not rate-limit the verify and stats
+ * pages. Tenderly's gateway also takes those chunks but answered them with 429s under that load, so it
+ * is the last resort. drpc and 1rpc serve ordinary reads but refuse wide log ranges; the failover
+ * transport moves past them.
+ */
 export const DEFAULT_SEPOLIA_RPC_URLS = [
-  "https://sepolia.gateway.tenderly.co",
+  "https://ethereum-sepolia-rpc.publicnode.com",
   "https://sepolia.drpc.org",
   "https://1rpc.io/sepolia",
+  "https://sepolia.gateway.tenderly.co",
 ] as const;
 
 export const DEFAULT_LOCAL_RPC_URL = "http://127.0.0.1:8545";
+
+/** Where the site is hosted: link previews and shared links point here. */
+export const DEFAULT_SITE_URL = "https://web-production-c6efb122.up.railway.app";
 
 /** Sepolia test tokens: the confidential USDT mock (ERC-7984 wrapper) and the mintable USDT under it. */
 const SEPOLIA_CUSDT = "0x4E7B06D78965594eB5EF5414c357ca21E1554491";
@@ -32,6 +43,8 @@ const chainMode = parseChainMode(process.env.NEXT_PUBLIC_CHAIN);
 export const env = {
   /** Which network the app talks to: Sepolia, or a Hardhat node on this machine. */
   chainMode,
+  /** The site's public origin, without a trailing slash: the base of link previews and shared links. */
+  siteUrl: parseUrl("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL, DEFAULT_SITE_URL).replace(/\/+$/, ""),
   sepoliaRpcUrls: parseUrlList(
     "NEXT_PUBLIC_SEPOLIA_RPC_URLS",
     process.env.NEXT_PUBLIC_SEPOLIA_RPC_URLS,
@@ -87,4 +100,6 @@ export const env = {
     process.env.NEXT_PUBLIC_MAX_FEE_CAP_WEI,
     2_000_000_000n,
   ),
+  /** The demo video. The judges page links to it only when it is set. */
+  videoUrl: parseOptionalUrl("NEXT_PUBLIC_VIDEO_URL", process.env.NEXT_PUBLIC_VIDEO_URL),
 } as const;

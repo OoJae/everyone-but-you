@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { glanceWords, ownAccessLine } from "./cast.ts";
+import { glanceWords, listWords, ownAccessLine } from "./cast.ts";
 
 describe("the access line on a seat's own card", () => {
   it("names the other seats and leaves the seat itself off", () => {
@@ -21,5 +21,14 @@ describe("glance words", () => {
   it("speaks in shown numbers around the line", () => {
     assert.equal(glanceWords(true), "33 or higher");
     assert.equal(glanceWords(false), "32 or lower");
+  });
+});
+
+describe("lists of seats", () => {
+  it("joins names and writes the house in lower case after the first", () => {
+    assert.equal(listWords(["You", "The house"]), "You and the house");
+    assert.equal(listWords(["The house"]), "The house");
+    assert.equal(listWords(["You", "Seat 2", "Seat 3"]), "You, Seat 2 and Seat 3");
+    assert.equal(listWords([]), "");
   });
 });

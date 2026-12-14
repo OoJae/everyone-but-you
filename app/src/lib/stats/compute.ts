@@ -19,7 +19,7 @@ import {
 import type { Address, Hex } from "viem";
 import type { NightFacts } from "../night/onchain.ts";
 import { decodeOpened } from "../night/opened.ts";
-import { chiSquareUniform, rateOf, summarizeMean, type ChiSquare, type MeanSummary, type Rate } from "./math.ts";
+import { rateOf, summarizeMean, uniformTest, type MeanSummary, type Rate, type UniformTest } from "./math.ts";
 import type { NightRecord, OpenRecord, ValuesSource } from "./records.ts";
 import { SOLVER_BOLT_RATE, SOLVER_BOLT_RATE_ALL, SOLVER_ROOMS } from "./solver.ts";
 
@@ -151,11 +151,12 @@ export interface DrawStats {
   readonly all: readonly number[];
   /** Counts by coin value 0 to 3. */
   readonly coins: readonly number[];
+  /** Each runs only once its cells are expected often enough; see `uniformTest`. */
   readonly tests: {
-    readonly all: ChiSquare;
-    readonly players: ChiSquare;
-    readonly ghosts: ChiSquare;
-    readonly coins: ChiSquare;
+    readonly all: UniformTest;
+    readonly players: UniformTest;
+    readonly ghosts: UniformTest;
+    readonly coins: UniformTest;
   };
 }
 
@@ -302,6 +303,12 @@ export function countNights(interpreted: readonly Interpreted[]): Counts {
   };
 }
 
+/**
+ * With too few draws to test the 64 numbers one by one, they are tested as 8 groups of 8 (1 to 8, 9 to
+ * 16, and so on), which needs 40 draws instead of 320.
+ */
+export const NUMBER_GROUPS = 8;
+
 /** Every number drawn (the players' and every dealt ghost's) and every coin, with chi-square tests. */
 export function drawStats(played: readonly PlayedNight[]): DrawStats {
   const players = new Array<number>(NUMBER_COUNT).fill(0);
@@ -326,10 +333,11 @@ export function drawStats(played: readonly PlayedNight[]): DrawStats {
     all,
     coins,
     tests: {
-      all: chiSquareUniform(all),
-      players: chiSquareUniform(players),
-      ghosts: chiSquareUniform(ghosts),
-      coins: chiSquareUniform(coins),
+      all: uniformTest(all, NUMBER_GROUPS),
+      players: uniformTest(players, NUMBER_GROUPS),
+      ghosts: uniformTest(ghosts, NUMBER_GROUPS),
+      // Four coin values are too few to pool.
+      coins: uniformTest(coins),
     },
   };
 }

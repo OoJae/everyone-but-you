@@ -9,18 +9,25 @@ import { useEffect, useState } from "react";
 import { DUEL } from "@rules/duel";
 import { inMask, lapExpired } from "../../lib/duel/facts.ts";
 import { inviteUrl, verifyDuelPath, duelPath } from "../../lib/duel/invite.ts";
-import { potSentence } from "../../lib/duel/lap.ts";
+import { inviteHouse, isHouse, loadHouseStatus } from "../../lib/duel/house.ts";
+import { houseRule, potSentence } from "../../lib/duel/lap.ts";
 import type { DuelController } from "../../lib/duel/useDuel.ts";
+import { escrowNote, pointsNote } from "../../lib/payback.ts";
+import { CallStamp } from "../night/CallStamp.tsx";
 import { Gauge } from "../night/Gauge.tsx";
-import { clock, glanceWords, listWords, seatAccount, seatName, shown, signed, unit } from "./cast.ts";
+import { ShareBar } from "../share/ShareBar.tsx";
+import { clock, glanceWords, listWords, seatAccount, seatName, shown, unit } from "./cast.ts";
 import styles from "./duel.module.css";
 import { DuelStageLine } from "./DuelStageLine.tsx";
+import { seatCheer } from "./seatCheer.ts";
 
 export interface DuelSideProps {
   readonly duel: DuelController;
   /** The call on the last lap, raw. */
   readonly call: number;
   readonly setCall: (call: number) => void;
+  /** True once the player has moved the call; until then it is the suggestion. */
+  readonly callChosen?: boolean;
   /** For a visitor: the unfinished table this guest is already at, if another one. */
   readonly elsewhere?: bigint | null;
   /** Practice: the seats of the table the intro opens. */
@@ -226,6 +233,7 @@ function Filling({ duel }: DuelSideProps) {
           </button>
         </div>
       </div>
+      {duel.mode === "chain" && facts.seats === 2 && facts.filled === 1 && snapshot.me !== null && <AskTheHouse id={facts.id} />}
       <ul className={styles.seatList} aria-label="Seats">
         {facts.players.map((player, seat) => (
           <li key={seat}>
@@ -252,11 +260,50 @@ function Filling({ duel }: DuelSideProps) {
   );
 }
 
+/** Lets the opener of a two-seat table ask the house to take the free seat, when the house plays here. */
+function AskTheHouse({ id }: { id: bigint }) {
+  const [enabled, setEnabled] = useState(false);
+  const [state, setState] = useState<{ kind: "idle" } | { kind: "asking" } | { kind: "asked" } | { kind: "failed"; message: string }>({ kind: "idle" });
+  useEffect(() => {
+    let live = true;
+    void loadHouseStatus().then((status) => {
+      if (live) setEnabled(status.enabled && status.free > 0);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!enabled) return null;
+  const ask = async () => {
+    setState({ kind: "asking" });
+    try {
+      await inviteHouse(id);
+      setState({ kind: "asked" });
+    } catch (error) {
+      setState({ kind: "failed", message: error instanceof Error ? error.message : String(error) });
+    }
+  };
+  return (
+    <div className="panel__row">
+      <button type="button" className="btn btn--ghost" disabled={state.kind === "asking" || state.kind === "asked"} onClick={() => void ask()}>
+        {state.kind === "asking" ? "Asking…" : state.kind === "asked" ? "The house is sitting down" : "Ask the house to sit"}
+      </button>
+      <p className="panel__fine" role="status">
+        {state.kind === "failed"
+          ? state.message
+          : state.kind === "asked"
+            ? "It takes chips from the faucet and sits; the table deals in about a minute."
+            : "No one to invite? The house takes the seat and plays its public rule."}
+      </p>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // The laps
 // ---------------------------------------------------------------------------
 
-function Playing({ duel, call, setCall }: DuelSideProps) {
+function Playing({ duel, call, setCall, callChosen = false }: DuelSideProps) {
   const { snapshot, openLap } = duel;
   const facts = snapshot.facts!;
   const me = snapshot.me!;
@@ -291,12 +338,20 @@ function Playing({ duel, call, setCall }: DuelSideProps) {
       )}
 
       <div className="call" data-last={last}>
+        {last && !played && (
+          <p className="call__step">
+            <span className="call__step-mark" aria-hidden="true">
+              ✦
+            </span>{" "}
+            Last lap: name your number. The closest call takes the call pot.
+          </p>
+        )}
         <Gauge
           probabilities={duel.odds}
           summary={duel.summary}
           call={last && !played ? call : null}
           onCall={last && !played ? setCall : undefined}
-          label={last && !played ? "Name your number" : "Your number, as far as you know"}
+          label={last && !played ? "Your call" : "Your number, as far as you know"}
           compact={!last || played}
         />
         <p className="call__terms">{ownSentence(duel)}</p>
@@ -318,11 +373,23 @@ function Playing({ duel, call, setCall }: DuelSideProps) {
                 +
               </button>
             </div>
-            <p className="call__terms">
-              Sealed with your play. After this lap every seat adds {DUEL.callAnte} to the call pot, and the call closest to
-              its own number takes it.
+            <p className="call__pick" data-chosen={callChosen}>
+              {callChosen ? (
+                <>Your call.</>
+              ) : (
+                <>
+                  <span className="call__tag">Suggested</span> the middle of what you can still be. Tap the strip or use{" "}
+                  {"−\u00a0and\u00a0+"} to change it.
+                </>
+              )}
             </p>
           </div>
+        )}
+        {last && !played && (
+          <p className="call__terms">
+            Sealed with your play. After this lap every seat adds {DUEL.callAnte} to the call pot, and the call closest to its own
+            number takes it.
+          </p>
         )}
       </div>
 
@@ -334,6 +401,9 @@ function Playing({ duel, call, setCall }: DuelSideProps) {
             <p className={styles.clock} data-late>
               This lap&apos;s clock has run out. Anyone may close it now, and a play mined after that counts in the next lap.
             </p>
+          )}
+          {(duel.mode === "practice" || againstHouse(facts, duel.snapshot.me)) && houseRule(lap, facts.seats) !== null && (
+            <p className={styles.houseRule}>{houseRule(lap, facts.seats)}</p>
           )}
           <div className="act__buttons">
             <button type="button" className="btn btn--stay" onClick={() => duel.play(true, call)}>
@@ -350,7 +420,9 @@ function Playing({ duel, call, setCall }: DuelSideProps) {
             </button>
           </div>
           <p className={styles.fine}>
-            Your choice is sealed in this browser: until the lap closes only the contract can read it. Then every seat sees it.
+            {duel.mode === "chain"
+              ? "Your choice is sealed in this browser: until the lap closes only the contract can read it. Then every seat sees it."
+              : "Your choice is sealed: until the lap closes only the practice table knows it, not the house seats. Then every seat sees it."}
           </p>
         </div>
       )}
@@ -440,7 +512,7 @@ function Moves({ duel, u }: { duel: DuelController; u: (amount: number) => strin
           <span className={styles.moveName}>Glance · {DUEL.glanceCost} {u(DUEL.glanceCost)}</span>
           {glanced != null
             ? snapshot.glance === null
-              ? `Bought in lap ${glanced + 1}. Decrypting your bit…`
+              ? `Bought in lap ${glanced + 1}. ${duel.mode === "chain" ? "Decrypting" : "Reading"} your bit…`
               : `Bought in lap ${glanced + 1}: your number is ${glanceWords(snapshot.glance)}.`
             : `Into this lap's pot. Tells you, and only you, whether your number is ${glanceWords(true)}. Once per table; everyone sees that you glanced.`}
         </p>
@@ -489,8 +561,9 @@ function Settling({ duel }: { duel: DuelController }) {
       <p className="eyebrow">Every lap is closed</p>
       <h2 className="panel__title">Settling the table</h2>
       <p className={styles.fine}>
-        Settling resolves the call pot, pays a Duel through the ledger and makes every hidden value publicly decryptable.
-        Anyone may send it.
+        {duel.mode === "chain"
+          ? "Settling resolves the call pot, pays a Duel through the ledger and makes every hidden value publicly decryptable. Anyone may send it."
+          : "Settling resolves the call pot, works out what each seat is paid back and turns every note over."}
       </p>
       <button type="button" className="btn btn--gold" onClick={duel.settle}>
         Settle now
@@ -513,17 +586,36 @@ function Done({ duel, onAgain }: DuelSideProps) {
   }
   const owed = flip.owed[me] ?? 0;
   const paid = replay?.paid?.[me] ?? null;
+  const cheer = seatCheer(snapshot, replay?.settlement ?? null);
   return (
     <div className="panel panel--done">
       <p className="eyebrow">The flip</p>
       <h2 className="panel__title">You wore {shown(flip.table.numbers[me] ?? 0)}.</h2>
-      <p>
-        Owed back <strong>{owed}</strong> of {DUEL.escrow}: <strong>{signed(owed - DUEL.escrow)}</strong> {unit(facts)}.
-        {paid !== null && paid !== owed && ` Paid ${paid}: an escrow never moved, so the game is void.`}
-      </p>
+      {cheer !== null && <CallStamp cheer={cheer} compact />}
+      {!facts.staked ? (
+        <p>
+          Ended on <strong>{owed}</strong> {unit(facts)} ({pointsNote(owed, DUEL.escrow)}). A party table plays for points; no
+          chips move.
+        </p>
+      ) : paid !== null && paid !== owed ? (
+        <p>
+          Paid back <strong>{paid}</strong>: an escrow never moved, so the game is void and each seat got back what it put in.
+          By the rules you would have been paid back {owed} ({escrowNote(owed, DUEL.escrow)}).
+        </p>
+      ) : (
+        <p>
+          Paid back <strong>{owed}</strong> ({escrowNote(owed, DUEL.escrow)}).
+        </p>
+      )}
       {replay !== null && (
         <p className={styles.fine}>
-          {replay.ok ? "✓ The rules engine's replay in this browser matches what the contract opened." : "✗ The replay does not match what the contract opened."}
+          {duel.mode === "chain"
+            ? replay.ok
+              ? "✓ The rules engine's replay in this browser matches what the contract opened."
+              : "✗ The replay does not match what the contract opened."
+            : replay.ok
+              ? "✓ The rules engine's replay in this browser matches what the practice table settled."
+              : "✗ The replay does not match what the practice table settled."}
         </p>
       )}
       <div className="panel__row">
@@ -542,6 +634,19 @@ function Done({ duel, onAgain }: DuelSideProps) {
           </Link>
         )}
       </div>
+      <ShareBar
+        game={{
+          kind: "duel",
+          tableId: flip.chain?.tableId ?? null,
+          mine: flip.table.numbers[me] ?? 0,
+          others: flip.table.numbers.filter((_, seat) => seat !== me),
+        }}
+      />
     </div>
   );
+}
+
+/** True at a two-seat table on chain whose other seat is held by the house (its rule is public). */
+function againstHouse(facts: { seats: number; players: readonly (string | null)[] }, me: number | null): boolean {
+  return facts.seats === 2 && me !== null && facts.players.some((player, seat) => seat !== me && isHouse(player));
 }

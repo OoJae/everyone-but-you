@@ -1,9 +1,14 @@
 /**
  * Event scans over block ranges that public endpoints accept.
  *
- * Measured on the default Sepolia endpoints (December 2026): Tenderly's gateway answers `eth_getLogs`
- * over 50,000 blocks, drpc's free tier over 100 and 1rpc over 50. The failover transport tries them
- * in order, so chunks of 10,000 blocks succeed whenever Tenderly is up and fail cleanly otherwise.
+ * Measured on the default Sepolia endpoints (December 2026), the widest `eth_getLogs` range each
+ * answers: publicnode 50,000 blocks (wider asks get JSON-RPC error -32701 "exceed maximum block
+ * range: 50000"), Tenderly's gateway 50,000, drpc's free tier 100 and 1rpc 50. The failover transport
+ * (chain.ts) tries them in env.ts's order and moves to the next endpoint on any error that is not a
+ * revert or a refusal by the user, a range refusal included. So a chunk of `LOG_CHUNK` blocks is
+ * answered by publicnode, and when publicnode is down or rate-limiting it passes drpc and 1rpc (which
+ * refuse it) to Tenderly. Only when both publicnode and Tenderly fail does a chunk fail, and then the
+ * whole pass is retried with backoff. Keep `LOG_CHUNK` at or under 50,000.
  * Queries always filter by address and topics, so each answer is a handful of logs.
  */
 import { toHex, type Address, type Hex } from "viem";
@@ -18,6 +23,9 @@ export interface RawLog {
   readonly data: Hex;
   readonly topics: readonly Hex[];
 }
+
+/** The widest `eth_getLogs` range publicnode and Tenderly accept, the two endpoints that serve log scans. */
+export const LOG_RANGE_LIMIT = 50_000n;
 
 export const LOG_CHUNK = 10_000n;
 

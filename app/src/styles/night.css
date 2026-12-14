@@ -1008,6 +1008,59 @@
   gap: 0.9rem;
 }
 
+/* The last room makes the call its own step: a heading, the stepper, and the default named a suggestion. */
+.call__step {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--gold-hi);
+}
+
+.call__step-mark {
+  color: var(--gold);
+}
+
+.call__pick {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.call__pick[data-chosen="true"] {
+  color: var(--cream);
+  font-weight: 600;
+}
+
+.call__tag {
+  display: inline-block;
+  margin-right: 0.15rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-hi);
+  vertical-align: 0.1em;
+}
+
+.act__seal {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+
+.act__seal strong {
+  font-family: var(--font-marker), sans-serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--gold-hi);
+}
+
 .call__terms {
   margin: 0;
   font-size: 0.8rem;
@@ -1135,6 +1188,202 @@
 .outcome__read {
   margin: 0;
   color: var(--text);
+}
+
+/* While the night opens, the last room's result, repeated from the stamp on the table. */
+.last-result {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.last-result strong {
+  color: var(--cream);
+}
+
+.last-result[data-result="won"] strong {
+  color: var(--moss);
+}
+
+.last-result[data-result="lost"] strong {
+  color: var(--ember);
+}
+
+.last-result[data-result="tied"] strong {
+  color: var(--moon);
+}
+
+/*
+ * One column (tablets and phones): the table's stamp sits above the panel, often scrolled out of sight
+ * by the time the result lands, so the panel's result line takes the stamp's look.
+ */
+@media (max-width: 1020px) {
+  .panel--outcome .outcome__word {
+    align-self: flex-start;
+    padding: 0.15rem 0.8rem 0.3rem;
+    border: 4px double currentColor;
+    border-radius: 10px;
+    background: rgb(6 8 15 / 0.35);
+    transform: rotate(-3deg);
+    transform-origin: left center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .panel--outcome[data-result="passed"] .outcome__word {
+    color: var(--text-dim);
+  }
+
+  .panel--outcome .outcome__delta {
+    text-transform: none;
+  }
+}
+
+@media (max-width: 1020px) and (prefers-reduced-motion: no-preference) {
+  .panel--outcome .outcome__word {
+    animation: panel-stamp 0.5s var(--ease-spring) both;
+  }
+}
+
+@keyframes panel-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.8);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The call stamp: an exact or near call (the Night), the closest call  */
+/* (the Duel), at the flip                                              */
+/* ------------------------------------------------------------------ */
+
+.call-stamp {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.2rem;
+  justify-self: start;
+  align-self: flex-start;
+  max-width: 26rem;
+  margin: 0.9rem 0 0.3rem 0.3rem;
+  padding: 0.6rem 1.4rem 0.7rem;
+  border: 4px double currentColor;
+  border-radius: 12px;
+  color: var(--moss);
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+/* The stamp's fill, painted over the burst so the rays show only around it. */
+.call-stamp::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 8px;
+  background: #0c1120;
+}
+
+.call-stamp[data-kind="exact"] {
+  color: var(--gold-hi);
+  box-shadow: 0 0 34px -6px rgb(246 213 138 / 0.55);
+}
+
+.call-stamp[data-compact="true"] {
+  margin: 0 0 0 0.2rem;
+  padding: 0.4rem 1rem 0.5rem;
+}
+
+.call-stamp__word {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.call-stamp[data-compact="true"] .call-stamp__word {
+  font-size: 1.5rem;
+}
+
+/* In one column the receipt, scrolled into view at the flip, carries the stamp; the panel's would repeat it. */
+@media (max-width: 1020px) {
+  .call-stamp[data-compact="true"] {
+    display: none;
+  }
+}
+
+.call-stamp__pays {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.call-stamp__detail {
+  max-width: 22rem;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+/* Rays behind an exact call. Hidden without motion, where they would only sit there. */
+.call-stamp__burst {
+  position: absolute;
+  z-index: -1;
+  inset: -45% -25%;
+  display: none;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(246 213 138 / 0.5) 0deg 3deg, transparent 3deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 52%, #000 58%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 52%, #000 58%, transparent 100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .call-stamp {
+    animation: call-stamp 0.6s 0.2s var(--ease-spring) both;
+  }
+
+  .call-stamp[data-kind="exact"] .call-stamp__burst {
+    display: block;
+    animation: call-burst 1.6s 0.35s ease-out both;
+  }
+}
+
+@keyframes call-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(2);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+@keyframes call-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25) rotate(40deg);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1375,12 +1624,13 @@
 /* Coach marks                                                          */
 /* ------------------------------------------------------------------ */
 
+/* Placed beside its target by CoachMarks (top and left inline); hidden for the frame before it is measured. */
 .coach {
   position: fixed;
   z-index: 60;
-  right: 24px;
-  top: 84px;
-  width: min(380px, calc(100vw - 32px));
+  top: 0;
+  left: 0;
+  width: min(380px, calc(100vw - 24px));
   padding: 1.1rem 1.2rem 0.9rem;
   border: 1px solid var(--gold);
   border-radius: var(--radius);
@@ -1391,10 +1641,53 @@
   animation: rise-in 0.35s var(--ease-out) both;
 }
 
-.night[data-coach="choice"] .coach,
-.night[data-coach="call"] .coach {
-  right: auto;
-  left: 24px;
+.coach[data-placed="false"] {
+  visibility: hidden;
+}
+
+/* The arrow: a small diamond on the edge that faces the target. */
+.coach::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--gold);
+  background: #18203a;
+  transform: rotate(45deg);
+}
+
+.coach[data-side="right"]::before {
+  left: -8px;
+  top: calc(var(--coach-arrow, 24px) - 7px);
+  border-top-color: transparent;
+  border-right-color: transparent;
+}
+
+.coach[data-side="left"]::before {
+  right: -8px;
+  top: calc(var(--coach-arrow, 24px) - 7px);
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.coach[data-side="below"]::before {
+  top: -8px;
+  left: calc(var(--coach-arrow, 24px) - 7px);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  background: #1d2643;
+}
+
+.coach[data-side="above"]::before {
+  bottom: -8px;
+  left: calc(var(--coach-arrow, 24px) - 7px);
+  border-top-color: transparent;
+  border-left-color: transparent;
+  background: #131b33;
+}
+
+.coach:not([data-side])::before {
+  display: none;
 }
 
 .coach__count {
@@ -1640,6 +1933,114 @@
   color: var(--text-dim);
 }
 
+/*
+ * On a phone each row of a receipt table becomes a card: the row's name on top with its key amount
+ * (.receipt__key) at the top right, and every other cell under its column's name (data-label).
+ */
+@media (max-width: 640px) {
+  .receipt__scroll {
+    overflow: visible;
+  }
+
+  .receipt__table {
+    display: block;
+    min-width: 0;
+  }
+
+  .receipt__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .receipt__table tbody,
+  .receipt__table tfoot {
+    display: block;
+  }
+
+  .receipt__table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 0.9rem;
+    padding: 0.8rem 0.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .receipt__table--seats tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .receipt__table th,
+  .receipt__table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .receipt__table tbody th {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    font-size: 1.05rem;
+  }
+
+  .receipt__table tbody tr:has(.receipt__key) th {
+    grid-column: 1 / -2;
+  }
+
+  .receipt__table .num {
+    text-align: left;
+  }
+
+  .receipt__table .receipt__key {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    text-align: right;
+    font-size: 1.05rem;
+  }
+
+  .receipt__table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1rem;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .receipt__table .receipt__wide {
+    grid-column: 1 / -1;
+  }
+
+  .receipt__table .receipt__optional {
+    display: none;
+  }
+
+  .receipt__call {
+    margin-top: 0.4rem;
+    padding: 0.8rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: rgb(227 180 86 / 0.05);
+  }
+
+  .receipt__call th,
+  .receipt__call td {
+    background: none;
+  }
+
+  .receipt__table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 0;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Responsive                                                           */
 /* ------------------------------------------------------------------ */
@@ -1734,20 +2135,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .coach {
-    left: 16px;
-    right: 16px;
-    top: auto;
-    bottom: 16px;
-    width: auto;
-  }
-
-  .night[data-coach="choice"] .coach,
-  .night[data-coach="call"] .coach {
-    left: 16px;
-    top: 72px;
-    bottom: auto;
-  }
 }
 
 /* ------------------------------------------------------------------ */

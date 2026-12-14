@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { NO_DUEL_PACING, PracticeDuelDriver } from "./practice.ts";
 import { seeded } from "./testTables.ts";
+import { rememberHouse } from "./house.ts";
 import { seatKnowledge } from "./view.ts";
 
 describe("seatKnowledge after the flip", () => {
@@ -27,5 +28,36 @@ describe("seatKnowledge after the flip", () => {
       }
       assert.ok(knowledge.replay?.ok);
     }
+  });
+});
+
+describe("seatKnowledge on chain against the house", () => {
+  const HOUSE = "0x00000000000000000000000000000000000000Aa";
+  const PERSON = "0x00000000000000000000000000000000000000Bb";
+  const ME = "0x00000000000000000000000000000000000000Cc";
+
+  async function stayedOnce(opponent: string) {
+    const driver = new PracticeDuelDriver({ draw: seeded(3), pacing: NO_DUEL_PACING });
+    await driver.open(2);
+    await driver.play(true, 0);
+    const snapshot = driver.snapshot();
+    const facts = snapshot.facts!;
+    // As the chain driver would publish it: real addresses, and the other seat stayed in lap 1.
+    const stays = snapshot.stays.map((row, lap) => row.map((value, seat) => (lap === 0 && seat !== snapshot.me ? true : value)));
+    const players = facts.players.map((_, seat) => (seat === snapshot.me ? ME : opponent));
+    return seatKnowledge({ ...snapshot, mode: "chain", stays, facts: { ...facts, players } } as typeof snapshot);
+  }
+
+  it("narrows the seat's number with the house's public rule", async () => {
+    rememberHouse([HOUSE]);
+    const knowledge = await stayedOnce(HOUSE);
+    assert.deepEqual(knowledge.bounds, [{ lap: 0, atMost: 58 }]);
+    assert.equal(knowledge.mask.filter(Boolean).length, 59);
+  });
+
+  it("reads nothing into a person's stay", async () => {
+    const knowledge = await stayedOnce(PERSON);
+    assert.deepEqual(knowledge.bounds, []);
+    assert.equal(knowledge.mask.filter(Boolean).length, 64);
   });
 });

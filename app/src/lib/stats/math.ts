@@ -8,8 +8,8 @@
 // ---------------------------------------------------------------------------
 
 /**
- * The chi-square approximation is usually trusted once every value is expected at least this many
- * times. Below it the p-value is only a rough guide.
+ * The chi-square approximation is usually trusted once every cell is expected at least this many
+ * times. Below it the p-value means little, so `uniformTest` gives none.
  */
 export const MIN_EXPECTED = 5;
 
@@ -40,6 +40,63 @@ export function chiSquareUniform(counts: readonly number[]): ChiSquare {
   const expected = draws / counts.length;
   const statistic = counts.reduce((total, count) => total + (count - expected) ** 2 / expected, 0);
   return { draws, expected, statistic, df, pValue: chiSquareUpperTail(statistic, df), reliable: expected >= MIN_EXPECTED };
+}
+
+/** Adds up `counts` in consecutive runs of `size`: [1, 2, 3, 4] in runs of 2 is [3, 7]. */
+export function groupCounts(counts: readonly number[], size: number): number[] {
+  if (!Number.isInteger(size) || size < 1 || counts.length % size !== 0) {
+    throw new RangeError(`Cannot split ${counts.length} values into runs of ${size}.`);
+  }
+  const grouped: number[] = [];
+  for (let start = 0; start < counts.length; start += size) {
+    grouped.push(counts.slice(start, start + size).reduce((total, count) => total + count, 0));
+  }
+  return grouped;
+}
+
+/** A uniformity test that runs only when the chi-square approximation can be trusted. */
+export interface UniformTest {
+  /** Total draws. */
+  readonly draws: number;
+  /** Possible values: 64 for the numbers, 4 for the coins. */
+  readonly values: number;
+  /** Values per cell: 1 when each value is its own cell, 8 when 64 values are tested as 8 groups of 8. */
+  readonly groupSize: number;
+  /** Cells the test runs over: values / groupSize. */
+  readonly cells: number;
+  /** How many times each single value is expected: draws / values. */
+  readonly expectedPerValue: number;
+  /** The test over the cells, or null while even the coarsest cells are expected fewer than `MIN_EXPECTED` times. */
+  readonly chiSquare: ChiSquare | null;
+  /** Draws still needed before any test can run; 0 once one does. */
+  readonly drawsNeeded: number;
+}
+
+/**
+ * Tests whether `counts` look like uniform draws, but only once every cell is expected at least
+ * `MIN_EXPECTED` times. With enough draws each value is its own cell. With fewer, and when `groups`
+ * is given, consecutive values are pooled into that many equal groups (64 numbers into 8 groups of 8),
+ * which needs far fewer draws. With fewer still there is no test, only how many more draws it needs:
+ * a p-value from a handful of draws says nothing and can look alarming.
+ */
+export function uniformTest(counts: readonly number[], groups?: number): UniformTest {
+  const values = counts.length;
+  if (groups !== undefined && (!Number.isInteger(groups) || groups < 2 || groups >= values || values % groups !== 0)) {
+    throw new RangeError(`Cannot pool ${values} values into ${groups} equal groups.`);
+  }
+  const full = chiSquareUniform(counts);
+  const { draws } = full;
+  const expectedPerValue = full.expected;
+  if (draws >= MIN_EXPECTED * values) {
+    return { draws, values, groupSize: 1, cells: values, expectedPerValue, chiSquare: full, drawsNeeded: 0 };
+  }
+  const cells = groups ?? values;
+  const groupSize = values / cells;
+  if (groups !== undefined && draws >= MIN_EXPECTED * groups) {
+    const pooled = chiSquareUniform(groupCounts(counts, groupSize));
+    return { draws, values, groupSize, cells, expectedPerValue, chiSquare: pooled, drawsNeeded: 0 };
+  }
+  return { draws, values, groupSize, cells, expectedPerValue, chiSquare: null, drawsNeeded: MIN_EXPECTED * cells - draws };
 }
 
 /** P(X >= x) for X chi-square distributed with `df` degrees of freedom. */

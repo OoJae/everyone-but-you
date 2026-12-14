@@ -215,6 +215,27 @@ looking at you is telling you something: most players stay when the numbers they
 shows, for each lap, who stayed and who passed while looking at you, your glance bound if you bought one,
 and your number if someone showed it to you.
 
+## The house seat
+
+A player alone can duel the house on Sepolia (**Duel the house** on `/duel`). The house is an ordinary seat
+held by a server key (`app/src/server/house.ts`), with no contract change and no privilege:
+
+- It sits at a two-seat staked table the player opened, escrowing 24 chips from the faucet like any guest. Its
+  sit deals both numbers.
+- The contract grants it the player's number, as it grants any opponent, and never its own. The key network
+  decrypts the player's number for it and refuses its own, exactly as for a person.
+- It plays the solver's published bot (`botPlay` in `packages/rules/src/duel.ts`): it stays when the
+  highest number it sees is at or below 58, 61 and 34 (shown 59, 62 and 35) in laps 1, 2 and 3, and always
+  calls the middle. Its plays are encrypted like everyone's, so the player learns them only when each lap closes.
+- It settles the table and proves it with `proveDuel` when the laps are done. If it ever stops answering, the
+  lap clock and `closeLap` count its missing play as a pass, and `settle` is open to anyone.
+
+The house has nothing a human opponent lacks: whoever runs its key learns the player's number, as the
+player's opponent always does, and never its own. Table 3 was a guest against the house: opened [`0xeee5b410…d02a`](https://eth-sepolia.blockscout.com/tx/0xeee5b41001085abdabb58c2c1a851c0e1f424e0d66f9665f6b2efc78d6a1d02a), the
+house sat and dealt [`0x2eb7b6ca…88d8`](https://eth-sepolia.blockscout.com/tx/0x2eb7b6cabb4d176ad5d669a445f0d9e63f2d8985c0e4486abe2cea05157e88d8), settled [`0xbf65d794…f1b9`](https://eth-sepolia.blockscout.com/tx/0xbf65d7942c939147e5bde4c348884684f468105da2661c781cb68de1ef8df1b9), proven [`0x95f1eb58…e5ac`](https://eth-sepolia.blockscout.com/tx/0x95f1eb58a84ee7f3afdda59e2fa09c623b457876cc4bc75e03b98849f163e5ac). On `/verify/duel/3` the access check shows each
+seat on the other's number and never on its own. Tables 4 and 5 were played from a browser the same way, table 5
+on the hosted site: opened [`0x2388ae00…6c0b`](https://eth-sepolia.blockscout.com/tx/0x2388ae0043563398524152fd3f2a7a071a8c650a2e840c86437abbb9e5f16c0b), settled [`0xbf350544…2027`](https://eth-sepolia.blockscout.com/tx/0xbf35054412008ee4d05af364cff6396b672b68a446112046f607a4994c352027), proven by the house [`0x03d139f6…9c62`](https://eth-sepolia.blockscout.com/tx/0x03d139f6ba78ebd0281195a36ac204a341afdd22a04451755e52998bbe8a9c62).
+
 ## What the access list cannot stop
 
 The protocol lets any account that may decrypt a value pass it on. At a Duel table the only account that can

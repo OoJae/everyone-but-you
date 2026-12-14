@@ -17,12 +17,13 @@ import { seatAclVerdict, showedByOf, type SeatAclVerdict } from "../../../../lib
 import { toDuelChainError } from "../../../../lib/duel/errors.ts";
 import { duelEventLine } from "../../../../lib/duel/eventLines.ts";
 import { closedLaps, inMask } from "../../../../lib/duel/facts.ts";
-import { duelPath, parseTableId } from "../../../../lib/duel/invite.ts";
+import { duelPath, parseTableId, verifyDuelPath } from "../../../../lib/duel/invite.ts";
 import {
   duelContract,
   findDuelEvents,
   openTable,
   readNumberHandle,
+  readTableCount,
   readTableFacts,
   sendProveDuel,
   ZERO_HANDLE,
@@ -34,6 +35,7 @@ import { checkReplay, type ReplayCheck } from "../../../../lib/duel/replay.ts";
 import type { TableFacts } from "../../../../lib/duel/types.ts";
 import { readAclFacts, readAclHistory } from "../../../../lib/fhe/acl.ts";
 import { ensureFunded, FundRequestError } from "../../../../lib/fund.ts";
+import { escrowNote } from "../../../../lib/payback.ts";
 import { revertOf } from "../../../../lib/revert.ts";
 import { useGuest } from "../../../../lib/useGuest.ts";
 import { AddressLink, Fact, Mono, shortHex, TxLink } from "../../ui.tsx";
@@ -42,6 +44,8 @@ import styles from "../../verify.module.css";
 type Load =
   | { readonly kind: "loading"; readonly step: string }
   | { readonly kind: "failed"; readonly message: string }
+  /** No table has this number yet; `count` is how many there are, when it could be read. */
+  | { readonly kind: "missing"; readonly count: bigint | null }
   | { readonly kind: "facts"; readonly facts: TableFacts }
   | { readonly kind: "open"; readonly facts: TableFacts; readonly opened: OpenedTable; readonly check: ReplayCheck };
 
@@ -96,14 +100,17 @@ export function VerifyDuel({ rawId }: { rawId: string }) {
       try {
         facts = await readTableFacts(id);
       } catch (error) {
-        setLoadSafe({
-          kind: "failed",
-          message: revertOf(error)?.name === "UnknownTable" ? `There is no table #${id} on this contract.` : toDuelChainError(error, "load").message,
-        });
+        // A number past the table count is not an error worth retrying: that table does not exist yet.
+        const count = await readTableCount().catch(() => null);
+        if (revertOf(error)?.name === "UnknownTable" || (count !== null && id > count)) {
+          setLoadSafe({ kind: "missing", count });
+        } else {
+          setLoadSafe({ kind: "failed", message: toDuelChainError(error, "load").message });
+        }
         return;
       }
       if (facts.seats === 0) {
-        setLoadSafe({ kind: "failed", message: `There is no table #${id} on this contract.` });
+        setLoadSafe({ kind: "missing", count: await readTableCount().catch(() => null) });
         return;
       }
 
@@ -181,6 +188,7 @@ export function VerifyDuel({ rawId }: { rawId: string }) {
           </div>
         </div>
       )}
+      {load.kind === "missing" && <MissingTable id={id} count={load.count} />}
       {load.kind === "facts" && <NotOpen facts={load.facts} />}
       {load.kind === "open" && (
         <>
@@ -269,6 +277,33 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+function MissingTable({ id, count }: { id: bigint; count: bigint | null }) {
+  return (
+    <section className={`${styles.verdict} ${styles.verdictPending}`} aria-labelledby="missing-title">
+      <p className={styles.verdictLine} id="missing-title">
+        Duel table #{id.toString()} doesn&rsquo;t exist yet
+      </p>
+      <p className={styles.note}>
+        {count === null
+          ? "No table with this number has been opened on this contract."
+          : count === 0n
+            ? "No table has been opened on this contract yet."
+            : `${count === 1n ? "1 table has" : `${count} tables have`} been opened on this contract so far, so the latest is table #${count}.`}
+      </p>
+      <div className={styles.row}>
+        <Link className={styles.link} href="/verify/duel">
+          See every Duel table
+        </Link>
+        {count !== null && count > 0n && (
+          <Link className={styles.link} href={verifyDuelPath(count)}>
+            Verify table #{count.toString()}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function NotOpen({ facts }: { facts: TableFacts }) {
   if (facts.status === "cancelled") {
     return (
@@ -317,7 +352,7 @@ function Verdict(props: { facts: TableFacts; opened: OpenedTable; check: ReplayC
         <p className={styles.note}>The opened values are not a valid table: {check.error}</p>
       ) : (
         <div className={styles.scroll}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <thead>
               <tr>
                 <th scope="col">Seat</th>
@@ -327,7 +362,7 @@ function Verdict(props: { facts: TableFacts; opened: OpenedTable; check: ReplayC
                 <th scope="col" className={styles.num}>Recorded</th>
                 {check.paid !== null && (
                   <th scope="col" className={styles.num}>
-                    Paid
+                    Paid back
                   </th>
                 )}
                 <th scope="col">Match</th>
@@ -336,13 +371,28 @@ function Verdict(props: { facts: TableFacts; opened: OpenedTable; check: ReplayC
             <tbody>
               {check.seats.map((seat) => (
                 <tr key={seat.seat}>
-                  <th scope="row">{seat.seat + 1}</th>
-                  <td>{facts.players[seat.seat] ? <AddressLink address={facts.players[seat.seat] as string} /> : "—"}</td>
-                  <td className={styles.num}>{seat.replayed}</td>
-                  <td className={styles.num}>{seat.opened}</td>
-                  <td className={styles.num}>{seat.recorded ?? "—"}</td>
-                  {check.paid !== null && <td className={styles.num}>{check.paid[seat.seat]}</td>}
-                  <td>
+                  <th scope="row" data-label="Seat">
+                    {seat.seat + 1}
+                  </th>
+                  <td className={styles.wide} data-label="Player">
+                    {facts.players[seat.seat] ? <AddressLink address={facts.players[seat.seat] as string} /> : "—"}
+                  </td>
+                  <td className={styles.num} data-label="Replayed">
+                    {seat.replayed}
+                  </td>
+                  <td className={styles.num} data-label="Opened">
+                    {seat.opened}
+                  </td>
+                  <td className={styles.num} data-label="Recorded">
+                    {seat.recorded ?? "—"}
+                  </td>
+                  {check.paid !== null && (
+                    <td className={styles.num} data-label="Paid back">
+                      {check.paid[seat.seat]}
+                      {opened.funded?.every(Boolean) === true && ` (${escrowNote(check.paid[seat.seat] ?? 0, DUEL.escrow)})`}
+                    </td>
+                  )}
+                  <td data-label="Match">
                     <Fact ok={seat.matches}>{seat.matches ? "yes" : "no"}</Fact>
                   </td>
                 </tr>
@@ -481,7 +531,7 @@ function Replay({ opened, settlement }: { opened: OpenedTable; settlement: DuelS
               Lap {lap.lap + 1} · ante {DUEL.ante[lap.lap]}, stay {DUEL.stay[lap.lap]}
             </h3>
             <div className={styles.scroll}>
-              <table className={styles.table}>
+              <table className={`${styles.table} ${styles.stack}`}>
                 <thead>
                   <tr>
                     <th scope="col">Seat</th>
@@ -499,12 +549,20 @@ function Replay({ opened, settlement }: { opened: OpenedTable; settlement: DuelS
                       DUEL.ante[lap.lap]! + (lap.stayed[seat] ? DUEL.stay[lap.lap]! : 0) + (table.glanceLap[seat] === lap.lap ? DUEL.glanceCost : 0);
                     return (
                       <tr key={seat}>
-                        <th scope="row">{seat + 1}</th>
-                        <td className={styles.num}>{shown(table.numbers[seat] ?? 0)}</td>
-                        <td>{play === null ? "did not play (pass)" : play.stay ? "stay" : "pass"}</td>
-                        <td>{table.glanceLap[seat] === lap.lap ? "yes" : ""}</td>
-                        <td className={styles.num}>{putIn}</td>
-                        <td className={styles.num}>{lap.shares[seat]}</td>
+                        <th scope="row" data-label="Seat">
+                          {seat + 1}
+                        </th>
+                        <td className={styles.num} data-label="Number">
+                          {shown(table.numbers[seat] ?? 0)}
+                        </td>
+                        <td data-label="Choice">{play === null ? "did not play (pass)" : play.stay ? "stay" : "pass"}</td>
+                        <td data-label="Glanced">{table.glanceLap[seat] === lap.lap ? "yes" : "no"}</td>
+                        <td className={styles.num} data-label="Put in">
+                          {putIn}
+                        </td>
+                        <td className={styles.num} data-label="Took">
+                          {lap.shares[seat]}
+                        </td>
                       </tr>
                     );
                   })}
@@ -527,7 +585,7 @@ function Replay({ opened, settlement }: { opened: OpenedTable; settlement: DuelS
       <div className={styles.room}>
         <h3 className={styles.roomTitle}>The call · ante {DUEL.callAnte}</h3>
         <div className={styles.scroll}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <thead>
               <tr>
                 <th scope="col">Seat</th>
@@ -543,14 +601,22 @@ function Replay({ opened, settlement }: { opened: OpenedTable; settlement: DuelS
                 const play = table.plays[DUEL.lapCount - 1]?.[seat] ?? null;
                 return (
                   <tr key={seat}>
-                    <th scope="row">{seat + 1}</th>
-                    <td className={styles.num}>{shown(table.numbers[seat] ?? 0)}</td>
-                    <td className={styles.num}>{play === null ? "none" : shown(play.call)}</td>
-                    <td className={styles.num}>
+                    <th scope="row" data-label="Seat">
+                      {seat + 1}
+                    </th>
+                    <td className={styles.num} data-label="Number">
+                      {shown(table.numbers[seat] ?? 0)}
+                    </td>
+                    <td className={styles.num} data-label="Call">
+                      {play === null ? "none" : shown(play.call)}
+                    </td>
+                    <td className={styles.num} data-label="Distance">
                       {play === null ? `${settlement.call.distances[seat]} (no call)` : settlement.call.distances[seat]}
                     </td>
-                    <td className={styles.num}>{settlement.call.shares[seat]}</td>
-                    <td className={styles.num}>
+                    <td className={styles.num} data-label="Took">
+                      {settlement.call.shares[seat]}
+                    </td>
+                    <td className={styles.num} data-label="Owed">
                       <strong>{settlement.owed[seat]}</strong>
                     </td>
                   </tr>
@@ -694,7 +760,7 @@ function AclSection({ acl, facts }: { acl: Acl; facts: TableFacts }) {
       {acl.kind === "ready" && (
         <>
           <div className={styles.scroll}>
-            <table className={styles.table}>
+            <table className={`${styles.table} ${styles.stack}`}>
               <thead>
                 <tr>
                   <th scope="col">Number of</th>
@@ -712,21 +778,21 @@ function AclSection({ acl, facts }: { acl: Acl; facts: TableFacts }) {
                   return (
                     <tr key={row.seat}>
                       <th scope="row">{seatName(row.seat)}</th>
-                      <td>
+                      <td className={styles.wide} data-label="Handle">
                         <Mono title={row.handle}>{shortHex(row.handle, 10, 8)}</Mono>
                       </td>
-                      <td>
+                      <td data-label="Other seats can read it">
                         <Fact ok={allOthers}>{allOthers ? "yes" : "no"}</Fact>
                         {allOthers ? "" : ` (${row.allowed.map((ok, seat) => (seat === row.seat ? null : `seat ${seat + 1} ${ok ? "yes" : "no"}`)).filter(Boolean).join(", ")})`}
                       </td>
-                      <td>
+                      <td data-label="Its own seat">
                         {row.verdict.ok === null ? (
                           <span>cannot tell</span>
                         ) : (
                           <Fact ok={row.verdict.ok}>{row.verdict.status === "never" ? "never" : row.verdict.ok ? "via a Show" : "broken"}</Fact>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Public">
                         <Fact ok={row.isPublic === expectPublic}>{row.isPublic ? "yes" : "no"}</Fact>
                       </td>
                     </tr>

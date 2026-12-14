@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ESCROW, ROOM_COUNT } from "@rules";
 import { chain, isLocal } from "../../lib/chain.ts";
 import { contracts, tokens } from "../../lib/contracts.ts";
+import { env } from "../../lib/env.ts";
 import { repoUrl } from "../../components/site/SiteFooter.tsx";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ const CRITERIA: readonly Criterion[] = [
       { label: "Practice night", href: "/night", note: "instant, same engine as the chain" },
       { label: "First-night guide", href: "/night", note: "four coach marks, skippable, ? reopens them" },
       { label: "Rules in plain words", href: "/rules" },
-      { label: "The Duel", href: "/duel", note: "2 to 4 seats; practice against the house bot needs nothing" },
+      { label: "The Duel", href: "/duel", note: "2 to 4 seats; duel the house on Sepolia alone, or practice against its bot offline" },
     ],
     repo: [
       { path: "app/src/components/night/", note: "table, gauge, reads, flip, receipt" },
@@ -126,12 +127,51 @@ export default function JudgesPage() {
 
   return (
     <div className="page page--prose page--judges">
+      <nav className="judges-start" aria-labelledby="start-title">
+        <p className="judges-start__title" id="start-title">
+          Start here
+        </p>
+        <ul className="judges-start__links">
+          {env.videoUrl !== undefined && (
+            <li>
+              <a className="btn btn--gold" href={env.videoUrl} target="_blank" rel="noreferrer">
+                Watch the 3-minute video
+              </a>
+            </li>
+          )}
+          <li>
+            <Link className="btn btn--ghost" href="/verify/3">
+              A finished night, proven on chain
+            </Link>
+            <span className="dim">Night #3, replayed from the chain</span>
+          </li>
+          <li>
+            <Link className="btn btn--ghost" href="/verify/duel/2">
+              A finished duel, proven on chain
+            </Link>
+            <span className="dim">Duel table #2, replayed lap by lap</span>
+          </li>
+          <li>
+            <Link className="btn btn--ghost" href="/duel">
+              Duel the house
+            </Link>
+            <span className="dim">a staked duel on Sepolia, alone: a server key takes the other seat</span>
+          </li>
+          <li>
+            <Link className="btn btn--ghost" href="/duel/split">
+              Play both seats of a duel
+            </Link>
+            <span className="dim">two guest keys in one window, on Sepolia</span>
+          </li>
+        </ul>
+      </nav>
+
       <header className="prose-head">
         <p className="eyebrow">For judges</p>
         <h1>Everyone But You, in two minutes</h1>
         <p className="lede">
           A solo game on encrypted state. You wear a number that no account can decrypt until the night is over, while
-          you privately decrypt the ghosts&apos; numbers and read your own off their behaviour. {ROOM_COUNT} rooms, at
+          you privately decrypt the ghosts&apos; numbers and read your own off their behavior. {ROOM_COUNT} rooms, at
           most {ESCROW} test chips, one <code>enter</code> and {ROOM_COUNT} <code>act</code> transactions.
         </p>
       </header>
@@ -181,6 +221,13 @@ export default function JudgesPage() {
           <code>/verify/duel/&lt;id&gt;</code>, which replays it lap by lap and checks every number&apos;s access list.
           Without Sepolia, <Link className="link" href="/duel/practice">practice</Link> plays the same table against the
           house bot.
+        </p>
+        <p>
+          Or press <strong>Duel the house</strong> on <Link className="link" href="/duel">/duel</Link>: you open a staked
+          two-seat table and a server key takes the other seat, playing the solver&apos;s published bot. The contract
+          treats it as any opponent: the house reads your number, the key network refuses it its own, and it settles and
+          proves the table when the laps are done. <Link className="link" href="/verify/duel/5">Table #5</Link> was
+          played that way on this site.
         </p>
       </section>
 

@@ -89,7 +89,7 @@ export function lapLines(snapshot: DuelSnapshot, view: LapView, bounds: readonly
     const rivals = outcome.stayers.filter((seat) => !outcome.unknown.includes(seat));
     if (outcome.best !== null && me !== null && outcome.unknown.length === 1 && outcome.unknown[0] === me) {
       lines.push(
-        `You stayed with ${listWords(rivals.map(name))}, the best of them holding ${shown(outcome.best)}: above ${shown(outcome.best)} you take ${pot}, ` +
+        `You stayed with ${listWords(rivals.map((seat) => midSentence(name(seat))))}, the best of them holding ${shown(outcome.best)}: above ${shown(outcome.best)} you take ${pot}, ` +
           `on ${shown(outcome.best)} you share it, below you lose it. Sealed until the flip.`,
       );
     } else {
@@ -118,4 +118,9 @@ function houseLine(bound: Bound): string | null {
 /** Words for an amount at this table. */
 export function amount(snapshot: DuelSnapshot, value: number): string {
   return `${value} ${unit(snapshot.facts, value)}`;
+}
+
+/** "The house" reads "the house" inside a sentence; seat names and "You" are unchanged. */
+function midSentence(name: string): string {
+  return name.startsWith("The ") ? `the ${name.slice(4)}` : name;
 }

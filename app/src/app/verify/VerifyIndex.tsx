@@ -64,7 +64,11 @@ export function VerifyIndex() {
         <p className={styles.lede}>
           When a night ends, every hidden value opens with the key network&rsquo;s signatures: the player&rsquo;s
           number, every ghost and coin, every sealed choice and call. Pick a night and this page replays it through the
-          rules engine, in your browser, with no wallet.
+          rules engine, in your browser, with no wallet.{" "}
+          <Link className={styles.link} href="/verify/duel">
+            Verify a Duel table instead
+          </Link>
+          .
         </p>
       </header>
 

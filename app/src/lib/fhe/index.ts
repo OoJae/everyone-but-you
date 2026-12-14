@@ -53,6 +53,14 @@ function backendFor(guest: Guest): Promise<FheBackend> {
   return created;
 }
 
+/**
+ * Puts a ready backend in place for one address, ahead of the default. The server uses it for the
+ * house seat, whose encryption runs on the SDK's Node build instead of the browser bundle.
+ */
+export function setBackendFor(address: Address, backend: FheBackend): void {
+  backends.set(address, Promise.resolve(backend));
+}
+
 /** Encrypts values that `guest` will send to `contractAddress`. Both are bound into the proof. */
 export async function encryptInputs(
   guest: Guest,

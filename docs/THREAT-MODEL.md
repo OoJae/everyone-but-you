@@ -42,6 +42,7 @@ How a player, an observer or the operator could try to cheat Everyone But You, a
 | The deployer reading a player's number | The deployer is on no access list. |
 | The deployer choosing the outcome | All randomness is the protocol's encrypted generator, drawn inside the player's own transactions. The contract has no admin function that touches a night. |
 | Gas sponsorship and the faucet being drained | The sponsor route and the faucet are rate-limited per address, per IP and per day. Both serve test tokens only. |
+| The house seat | A server key that sits at a duel on request and plays the published bot (`app/src/server/house.ts`). The contract gives it what it gives any opponent: the other seat's number, never its own, which the verify page checks. Whoever runs that key learns the player's number, as any opponent does; that is the rule of the game, not a leak. |
 | The confidential USDT mock | Operated by the protocol team on Sepolia, with pause and observer powers over token balances. It never sees the game's hidden values. |
 
 ## Known limits

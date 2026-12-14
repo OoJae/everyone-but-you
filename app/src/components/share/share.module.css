@@ -1,0 +1,32 @@
+/* The share row at the end of a game, under the panel's own buttons. Buttons and links are the site's. */
+
+.bar {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.other {
+  margin-left: auto;
+  padding: 0.5rem 0.2rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+/* Stays in the page while empty, so screen readers announce what appears in it. */
+.status {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.status:not(:empty) {
+  margin-top: 0.5rem;
+}

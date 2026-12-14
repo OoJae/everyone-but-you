@@ -4,12 +4,13 @@
  * /duel: the rule in three lines and the ways to sit down. Practice is always open; the live tables
  * need the Duel deployed on Sepolia (two-seat tables also need it registered with the chip ledger).
  */
-import { DUEL } from "@rules/duel";
+import { DUEL, DUEL_BOT } from "@rules/duel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { ChainDuelDriver } from "../../lib/duel/chain.ts";
 import { DuelChainError, toDuelChainError } from "../../lib/duel/errors.ts";
+import { houseTableState, inviteHouse, loadHouseStatus, type HouseStatus } from "../../lib/duel/house.ts";
 import { duelPath, parseInvite, verifyDuelPath } from "../../lib/duel/invite.ts";
 import { readTableOf } from "../../lib/duel/onchain.ts";
 import type { DuelStage } from "../../lib/duel/types.ts";
@@ -31,6 +32,54 @@ export function DuelLobby() {
   const [error, setError] = useState<DuelChainError | null>(null);
   const current = useCurrentTable(chain);
   const router = useRouter();
+  const [house, setHouse] = useState<HouseStatus | null>(null);
+  const [houseNote, setHouseNote] = useState<string | null>(null);
+  const [houseTable, setHouseTable] = useState<bigint | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void loadHouseStatus().then((status) => {
+      if (live) setHouse(status);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  /** Opens a two-seat staked table, asks the house to sit, and waits until it has. */
+  const duelHouse = async () => {
+    if (chain === null || opening !== null) return;
+    setOpening(-1);
+    setStage(null);
+    setError(null);
+    setHouseNote(null);
+    let id: bigint | null = null;
+    try {
+      id = await chain.open(2, setStage);
+      setHouseTable(id);
+      setStage(null);
+      setHouseNote("The house is taking the other seat: it gets chips from the faucet, sits, and the table deals. About a minute.");
+      await inviteHouse(id);
+      const deadline = Date.now() + 4 * 60_000;
+      for (;;) {
+        const state = await houseTableState(id);
+        if (state?.stage === "failed") throw new Error(state.message);
+        if (state !== null && state.stage !== "sitting") break;
+        if (Date.now() > deadline) break;
+        await new Promise((resolve) => setTimeout(resolve, 3_000));
+      }
+      router.push(duelPath(id));
+    } catch (caught) {
+      if (id === null) {
+        setError(caught instanceof DuelChainError ? caught : toDuelChainError(caught, "open"));
+        setHouseNote(null);
+      } else {
+        const message = caught instanceof Error ? caught.message : String(caught);
+        setHouseNote(`The house could not sit (${message}). Your table #${id.toString()} is open: send its invite to someone, or cancel it from the table.`);
+      }
+      setOpening(null);
+    }
+  };
 
   const open = async (seats: number) => {
     if (chain === null || opening !== null) return;
@@ -76,7 +125,45 @@ export function DuelLobby() {
       {busy && <DuelStageLine stage={stage} action="open" mode="chain" />}
       {error !== null && <OpenError error={error} onDismiss={() => setError(null)} />}
 
+      {houseNote !== null && (
+        <p className={styles.notice} role="status">
+          {houseNote}
+          {houseTable !== null && opening === null && (
+            <>
+              {" "}
+              <Link className="link" href={duelPath(houseTable)}>
+                Go to table #{houseTable.toString()}
+              </Link>
+              .
+            </>
+          )}
+        </p>
+      )}
+
       <div className={styles.choices}>
+        {house?.enabled === true && (
+          <section className={styles.choice}>
+            <h2>Duel the house</h2>
+            <p>
+              A real two-seat table on {NETWORK} against the house, staked in test chips (at most {DUEL.escrow}). The house reads
+              your number the way any opponent may; the key network refuses it its own. Its rule is public: it stays when your
+              number is {DUEL_BOT.stayAtOrBelow.map((line) => line + 1).join(", then ")} or lower in laps 1, 2 and 3, so every stay
+              or pass it makes tells you something about yourself.
+            </p>
+            {stakedProblem !== null && <p>{stakedProblem}</p>}
+            <div className={styles.choiceRow}>
+              <button
+                type="button"
+                className="btn btn--gold"
+                disabled={chain === null || stakedProblem !== null || busy || house.free === 0}
+                onClick={() => void duelHouse()}
+              >
+                {opening === -1 ? "Sitting down…" : house.free === 0 ? "The house is busy" : "Duel the house"}
+              </button>
+            </div>
+          </section>
+        )}
+
         <section className={styles.choice}>
           <h2>Practice</h2>
           <p>

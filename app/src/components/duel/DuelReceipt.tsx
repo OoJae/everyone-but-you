@@ -8,7 +8,10 @@ import { explorerTxUrl } from "../../lib/chain.ts";
 import { verifyDuelPath } from "../../lib/duel/invite.ts";
 import type { ReplayCheck } from "../../lib/duel/replay.ts";
 import type { DuelSnapshot } from "../../lib/duel/types.ts";
-import { listWords, seatName, shortHandle, shown, signed, unit } from "./cast.ts";
+import { escrowNote, pointsNote } from "../../lib/payback.ts";
+import { CallStamp } from "../night/CallStamp.tsx";
+import { listWords, seatName, shortHandle, shown, unit } from "./cast.ts";
+import { seatCheer } from "./seatCheer.ts";
 
 interface DuelReceiptProps {
   readonly snapshot: DuelSnapshot;
@@ -27,6 +30,7 @@ export function DuelReceipt({ snapshot, replay, proving, onProve }: DuelReceiptP
   const settlement = replay.settlement;
   const allFunded = flip.funded === null || flip.funded.every(Boolean);
   const mine = me === null ? null : (flip.owed[me] ?? null);
+  const cheer = seatCheer(snapshot, settlement);
 
   return (
     <section className="receipt" aria-labelledby="duel-receipt-title">
@@ -43,9 +47,10 @@ export function DuelReceipt({ snapshot, replay, proving, onProve }: DuelReceiptP
         </h2>
         {mine !== null && (
           <p className="receipt__sum">
-            {facts.staked ? "Escrow" : "Points in"} {DUEL.escrow} → owed back <strong>{mine}</strong>{" "}
+            {!facts.staked ? "Ended on" : allFunded ? "Paid back" : "Would have paid back"} <strong>{mine}</strong>
+            {!facts.staked && ` ${unit(facts)}`}{" "}
             <span className="receipt__net" data-sign={Math.sign(mine - DUEL.escrow)}>
-              ({signed(mine - DUEL.escrow)} {unit(facts)})
+              ({facts.staked ? escrowNote(mine, DUEL.escrow) : pointsNote(mine, DUEL.escrow)})
             </span>
             {facts.staked && !allFunded && (
               <span className="receipt__warn"> · an escrow never moved, so the game is void and each seat got back what it put in</span>
@@ -53,12 +58,13 @@ export function DuelReceipt({ snapshot, replay, proving, onProve }: DuelReceiptP
             {!facts.staked && <span className="receipt__warn"> · a party table plays for points; no chips move</span>}
           </p>
         )}
+        {cheer !== null && <CallStamp cheer={cheer} />}
       </header>
 
       <Verdict snapshot={snapshot} replay={replay} />
 
       <div className="receipt__scroll">
-        <table className="receipt__table">
+        <table className="receipt__table receipt__table--seats">
           <caption className="sr-only">Every seat, as opened</caption>
           <thead>
             <tr>
@@ -86,26 +92,32 @@ export function DuelReceipt({ snapshot, replay, proving, onProve }: DuelReceiptP
                     {table.glanceLap[seat] != null && <span className="receipt__dim">glanced in lap {(table.glanceLap[seat] ?? 0) + 1}</span>}
                     {facts.showTarget[seat] != null && <span className="receipt__dim">showed {name(facts.showTarget[seat] ?? 0).toLowerCase()}</span>}
                   </th>
-                  <td className="num">{shown(number)}</td>
+                  <td className="num" data-label="Number">
+                    {shown(number)}
+                  </td>
                   {[0, 1, 2].map((lap) => {
                     const play = table.plays[lap]?.[seat] ?? null;
                     return (
-                      <td key={lap} data-result={play?.stay ? "won" : undefined}>
+                      <td key={lap} data-result={play?.stay ? "won" : undefined} data-label={`Lap ${lap + 1}`}>
                         {play === null ? "no play" : play.stay ? "stay" : "pass"}
                       </td>
                     );
                   })}
-                  <td>
+                  <td data-label="Call">
                     {lastPlay === null ? "none" : shown(lastPlay.call)}
                     {distance !== undefined && (
                       <span className="receipt__dim">{distance === DUEL.missingCall ? "counts as missing" : `${distance} off`}</span>
                     )}
                   </td>
-                  <td className="num">
+                  <td className="num receipt__key" data-label="Owed">
                     {check?.replayed ?? "?"}
                     {check !== undefined && !check.matches && <span className="receipt__dim">opened {check.opened}</span>}
                   </td>
-                  {replay.paid !== null && <td className="num">{replay.paid[seat]}</td>}
+                  {replay.paid !== null && (
+                    <td className="num" data-label="Paid">
+                      {replay.paid[seat]}
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -137,14 +149,18 @@ export function DuelReceipt({ snapshot, replay, proving, onProve }: DuelReceiptP
                         ante {DUEL.ante[lap.lap]} · stay {DUEL.stay[lap.lap]}
                       </span>
                     </th>
-                    <td className="num">{lap.pot}</td>
-                    <td>{stayers.length === 0 ? "nobody" : listWords(stayers)}</td>
-                    <td>
+                    <td className="num receipt__key" data-label={facts.staked ? "Chips" : "Points"}>
+                      {lap.pot}
+                    </td>
+                    <td data-label="Stayed">{stayers.length === 0 ? "nobody" : listWords(stayers)}</td>
+                    <td data-label="Taken by">
                       {lap.winners.length === 0
                         ? "nobody"
                         : lap.winners.map((seat) => `${name(seat)} ${lap.shares[seat] ?? 0}`).join(", ")}
                     </td>
-                    <td className="num">{lap.carryOut}</td>
+                    <td className="num" data-label="Rolls on">
+                      {lap.carryOut}
+                    </td>
                   </tr>
                 );
               })}
@@ -153,10 +169,14 @@ export function DuelReceipt({ snapshot, replay, proving, onProve }: DuelReceiptP
                   The call
                   <span className="receipt__dim">each seat adds {DUEL.callAnte}; the closest call takes it</span>
                 </th>
-                <td className="num">{settlement.call.pot}</td>
-                <td>—</td>
-                <td>{settlement.call.winners.map((seat) => `${name(seat)} ${settlement.call.shares[seat] ?? 0}`).join(", ")}</td>
-                <td className="num">0</td>
+                <td className="num receipt__key" data-label={facts.staked ? "Chips" : "Points"}>
+                  {settlement.call.pot}
+                </td>
+                <td className="receipt__optional">—</td>
+                <td data-label="Taken by">
+                  {settlement.call.winners.map((seat) => `${name(seat)} ${settlement.call.shares[seat] ?? 0}`).join(", ")}
+                </td>
+                <td className="num receipt__optional">0</td>
               </tr>
             </tbody>
           </table>

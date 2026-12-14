@@ -13,7 +13,7 @@ function loadRootEnv(): void {
   if (!existsSync(path)) return;
 
   const isAppVariable = (name: string) =>
-    name.startsWith("NEXT_PUBLIC_") || name.startsWith("FUND_") || name === "SPONSOR_PRIVATE_KEY";
+    name.startsWith("NEXT_PUBLIC_") || name.startsWith("FUND_") || name === "SPONSOR_PRIVATE_KEY" || name === "HOUSE_KEYS";
 
   for (const [name, value] of Object.entries(parseEnv(readFileSync(path, "utf8")))) {
     if (isAppVariable(name) && value !== undefined && process.env[name] === undefined) {
@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: { root: REPO_ROOT },
+  // The house seat (src/server/house.ts) encrypts and decrypts on the server with the SDK's Node
+  // build, which loads its WASM from its own folder: it must stay a plain require, not a bundle.
+  serverExternalPackages: ["@zama-fhe/relayer-sdk"],
   outputFileTracingRoot: REPO_ROOT,
   async headers() {
     return [{ source: "/:path*", headers: ISOLATION_HEADERS }];

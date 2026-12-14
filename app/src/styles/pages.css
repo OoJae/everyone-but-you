@@ -258,6 +258,53 @@
   margin-top: 2.5rem;
 }
 
+/* /rules holds two games: each opens with a part heading, the second one ruled off from the first. */
+.prose .rules-part {
+  margin-top: 0;
+  font-size: clamp(1.8rem, 4.2vw, 2.4rem);
+}
+
+.prose + .prose .rules-part {
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.rules-jump {
+  color: var(--text-faint);
+}
+
+/* The 404 page: a ghost that has left its seat, and the way back. */
+.lost {
+  padding-top: clamp(1rem, 6vw, 3.5rem);
+  text-align: center;
+}
+
+.lost .prose-head {
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.lost__ghost {
+  display: block;
+  width: clamp(88px, 18vw, 130px);
+  margin: 0 auto;
+  opacity: 0.9;
+}
+
+.lost__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+}
+
+.lost__fine {
+  margin-top: 1.4rem;
+  color: var(--text-dim);
+}
+
 .dim {
   color: var(--text-faint);
 }
@@ -371,6 +418,43 @@
   color: var(--text-dim);
 }
 
+/* The judges page opens with the finished games and the split screen, one click each. */
+.judges-start {
+  margin: clamp(0.5rem, 3vw, 1.5rem) 0 0;
+  padding: 1rem 1.2rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+
+.judges-start__title {
+  margin: 0 0 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.judges-start__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.judges-start__links li {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.judges-start__links .dim {
+  font-size: 0.85rem;
+}
+
 .criteria {
   display: grid;
   gap: 1rem;
@@ -438,8 +522,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The two ghosts side by side, your note across the row below them, wide enough for its print to be read. */
   .rule__views {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.2rem;
     padding-top: 3.6rem;
+  }
+
+  .rule__view--you {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .rule__you {
+    max-width: 260px;
   }
 
   .rule__who {

@@ -3,6 +3,7 @@ import { Fraunces, Inter, JetBrains_Mono, Shantell_Sans } from "next/font/google
 import type { ReactNode } from "react";
 import { SiteFooter } from "../components/site/SiteFooter.tsx";
 import { SiteNav } from "../components/site/SiteNav.tsx";
+import { env } from "../lib/env.ts";
 import "./globals.css";
 import "../styles/night.css";
 import "../styles/pages.css";
@@ -33,6 +34,20 @@ export const metadata: Metadata = {
     "A late-night game on encrypted state: you wear a number every ghost at the table can read, except you. Read it in their nerve, stake on it, name it. On Sepolia.",
   applicationName: "Everyone But You",
   icons: { icon: "/favicon.svg" },
+  /** Makes the preview images' URLs absolute, as Open Graph requires. */
+  metadataBase: new URL(env.siteUrl),
+  /*
+   * og:title and og:description are left to each page: Next.js fills them from the page's own title
+   * (through the template above) and description, so /verify/3 unfurls as "Verify night #3 · Everyone But
+   * You" and the home page as "Everyone But You" with the description above. Setting them here would
+   * pin every page's preview to the home page's words. The images come from the opengraph-image files.
+   */
+  openGraph: {
+    type: "website",
+    siteName: "Everyone But You",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

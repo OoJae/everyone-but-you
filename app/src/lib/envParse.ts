@@ -52,6 +52,12 @@ export function parseUrl(name: string, raw: string | undefined, fallback: string
   return value === undefined ? fallback : assertHttpUrl(name, value);
 }
 
+/** An http(s) URL, or undefined when the variable is unset or empty. */
+export function parseOptionalUrl(name: string, raw: string | undefined): string | undefined {
+  const value = present(raw);
+  return value === undefined ? undefined : assertHttpUrl(name, value);
+}
+
 export function parseOptionalAddress(name: string, raw: string | undefined): Address | undefined {
   const value = present(raw);
   if (value === undefined) return undefined;

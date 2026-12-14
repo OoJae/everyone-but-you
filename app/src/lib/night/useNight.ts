@@ -448,9 +448,13 @@ export interface BeliefSummary {
   readonly high: number;
   /** The belief inside that run. */
   readonly mass: number;
-  /** The single most likely number, raw, and its probability. */
+  /** The single most likely number, raw (the lowest, when several tie), and its probability. */
   readonly mode: number;
   readonly modeChance: number;
+  /** How many numbers share that top probability, and the lowest and highest of them, raw. */
+  readonly modeCount: number;
+  readonly modeLow: number;
+  readonly modeHigh: number;
   /** How many numbers are still possible at all. */
   readonly possible: number;
   /** The range in a few words, on the shown scale: "probably 38 to 52". */
@@ -474,7 +478,31 @@ export function summarizeBelief(probabilities: readonly number[]): BeliefSummary
   }
 
   if (possible === 0) {
-    return { low: 0, high: NUMBER_COUNT - 1, mass: 0, mode: 0, modeChance: 0, possible, words: "no number fits what you saw" };
+    return {
+      low: 0,
+      high: NUMBER_COUNT - 1,
+      mass: 0,
+      mode: 0,
+      modeChance: 0,
+      modeCount: 0,
+      modeLow: 0,
+      modeHigh: 0,
+      possible,
+      words: "no number fits what you saw",
+    };
+  }
+
+  // Every number that ties the mode, within rounding: a flat stretch of belief has no single peak.
+  const top = p(mode);
+  let modeCount = 0;
+  let modeLow = mode;
+  let modeHigh = mode;
+  for (let n = 0; n < NUMBER_COUNT; n++) {
+    if (Math.abs(p(n) - top) <= top * 1e-9) {
+      modeCount++;
+      modeLow = Math.min(modeLow, n);
+      modeHigh = Math.max(modeHigh, n);
+    }
   }
 
   // Narrowest window with enough mass; ties go to the window with more mass.
@@ -499,7 +527,31 @@ export function summarizeBelief(probabilities: readonly number[]): BeliefSummary
   else if (best.high - best.low >= WIDE_RANGE) words = `anything from ${shown(lowest)} to ${shown(highest)}`;
   else words = `probably ${shown(best.low)} to ${shown(best.high)}`;
 
-  return { ...best, mode, modeChance: p(mode), possible, words };
+  return { ...best, mode, modeChance: top, modeCount, modeLow, modeHigh, possible, words };
+}
+
+/** The top of a belief, as the gauge words it. */
+export type BeliefPeak =
+  /** Nothing stands out: the top is no likelier than half again an even share of what is possible. */
+  | { readonly kind: "flat" }
+  /** One number is the likeliest. Raw. */
+  | { readonly kind: "one"; readonly number: number }
+  /** A run of consecutive numbers ties for the top. Raw. */
+  | { readonly kind: "run"; readonly low: number; readonly high: number }
+  /** Numbers that are not consecutive tie for the top. */
+  | { readonly kind: "spread"; readonly count: number };
+
+/**
+ * What the gauge may honestly name as most likely. When several numbers share the top probability,
+ * naming one of them (the lowest, by the tie-break) would only mislead, so the tie is named instead.
+ */
+export function peakOf(summary: BeliefSummary): BeliefPeak {
+  if (summary.possible === 0 || summary.modeChance < 1.5 / summary.possible) return { kind: "flat" };
+  if (summary.modeCount <= 1) return { kind: "one", number: summary.mode };
+  if (summary.modeHigh - summary.modeLow + 1 === summary.modeCount) {
+    return { kind: "run", low: summary.modeLow, high: summary.modeHigh };
+  }
+  return { kind: "spread", count: summary.modeCount };
 }
 
 export interface StayOdds {

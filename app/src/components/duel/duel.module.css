@@ -399,6 +399,16 @@
   color: var(--text);
 }
 
+/* Practice: the house bot's public rule for the open lap, read before the player chooses. */
+.houseRule {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-left: 2px solid var(--moon);
+  background: rgb(169 195 236 / 0.07);
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
 /* ------------------------------------------------------------------ */
 /* Lap log                                                              */
 /* ------------------------------------------------------------------ */

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ChainDuelDriver } from "../../lib/duel/chain.ts";
 import { toDuelChainError } from "../../lib/duel/errors.ts";
+import { loadHouseStatus } from "../../lib/duel/house.ts";
 import { parseTableId } from "../../lib/duel/invite.ts";
 import { useDuel } from "../../lib/duel/useDuel.ts";
 import { useDuelDriver } from "../../lib/duel/useDuelDriver.ts";
@@ -51,6 +52,8 @@ function ChainSeat({
   useEffect(() => {
     let live = true;
     setLoadError(null);
+    // Learn the house's addresses, so its seat is named "The house" rather than by its address.
+    void loadHouseStatus();
     driver.watch(id);
     driver.refresh().catch((error: unknown) => {
       if (!live) return;

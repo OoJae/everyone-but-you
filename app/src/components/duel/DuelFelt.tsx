@@ -80,7 +80,7 @@ export function DuelFelt({ snapshot, openLap, lastLap, lens, own, onAsk, onClose
           {own !== null && snapshot.flip === null && (
             <div className={styles.refusal} role="alert">
               {own.answer?.refused === false ? <p>{own.answer.detail}</p> : <p>{OWN_RULE}</p>}
-              {own.asking && <p className={styles.refusalDetail}>Asking the key network for it, for real…</p>}
+              {own.asking && snapshot.mode === "chain" && <p className={styles.refusalDetail}>Asking the key network for it, for real…</p>}
               {own.answer?.refused === true && (
                 <p className={styles.refusalDetail}>
                   {snapshot.mode === "chain" ? "Asked for real, the key network refused: " : ""}

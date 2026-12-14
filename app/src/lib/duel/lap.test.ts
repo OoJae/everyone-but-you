@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { DUEL, DUEL_BOT, settleDuel, type DuelTable } from "@rules/duel";
-import { callPotBase, candidateOdds, houseBound, lapViews, ownMask, potSentence, type LapInput } from "./lap.ts";
+import { callPotBase, candidateOdds, houseBound, houseRule, lapViews, ownMask, potSentence, type LapInput } from "./lap.ts";
 import { randomTable, seeded } from "./testTables.ts";
 
 /** What seat `me` may know of a settled table: every other number and every closed lap's choices. */
@@ -124,6 +124,15 @@ describe("what a seat knows of its own number", () => {
     // Another number the house sees is already over its line: it passes whatever the human holds.
     assert.equal(houseBound(0, false, [63]), null);
     assert.equal(houseBound(5, true, []), null);
+  });
+
+  it("states the house's rule for each lap before it is played, on the shown scale", () => {
+    DUEL_BOT.stayAtOrBelow.forEach((threshold, lap) => {
+      assert.match(houseRule(lap, 2) ?? "", new RegExp(`yours, is ${threshold + 1} or lower`));
+      assert.match(houseRule(lap, 3) ?? "", new RegExp(`each house seat stays if the highest number it sees is ${threshold + 1} or lower`));
+    });
+    assert.equal(houseRule(0, 2, [58]), "House rule this lap: the house stays if the number it sees, yours, is 59 or lower, and passes otherwise.");
+    assert.equal(houseRule(DUEL.lapCount, 2), null);
   });
 
   it("never rules out the true number when the bot is the one choosing", () => {

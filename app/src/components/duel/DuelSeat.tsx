@@ -182,6 +182,7 @@ export function DuelSeat({ duel, compact = false, keyboard = false, caption, els
             duel={duel}
             call={call}
             setCall={setPicked}
+            callChosen={picked !== null && duel.mask[picked] !== undefined}
             elsewhere={elsewhere}
             practiceSeats={practiceSeats}
             onAgain={onAgain}

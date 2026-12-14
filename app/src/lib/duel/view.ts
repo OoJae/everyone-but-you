@@ -9,6 +9,7 @@ import { waitingSeats } from "./facts.ts";
 import { callPotBase, candidateOdds, houseBound, lapViews, ownMask, type Bound, type LapView } from "./lap.ts";
 import { checkReplay, type ReplayCheck } from "./replay.ts";
 import type { DuelSnapshot } from "./types.ts";
+import { isHouse } from "./house.ts";
 
 export interface SeatKnowledge {
   readonly laps: readonly LapView[];
@@ -46,7 +47,14 @@ export function seatKnowledge(snapshot: DuelSnapshot, rules: DuelRules = DUEL): 
       );
   const openLap = facts?.status === "playing" ? (laps[facts.lap] ?? null) : null;
   const callBase = facts === null || empty ? null : callPotBase(laps, facts.seats, rules);
-  const bounds = snapshot.mode === "practice" && facts !== null && snapshot.me !== null ? practiceBounds(snapshot) : [];
+  // The house's rule is public, so its choices bound this seat's number: every seat in practice, and on
+  // chain the seats held by the house's keys (a person's choices follow no published rule).
+  const bounds =
+    facts === null || snapshot.me === null
+      ? []
+      : snapshot.mode === "practice"
+        ? practiceBounds(snapshot)
+        : practiceBounds(snapshot, (seat) => isHouse(facts.players[seat]));
   const mask = ownMask(snapshot.glance, snapshot.shownToMe, bounds, rules);
   const odds = candidateOdds(mask);
 
@@ -66,15 +74,18 @@ export function seatKnowledge(snapshot: DuelSnapshot, rules: DuelRules = DUEL): 
   };
 }
 
-/** What each house seat's choice in each closed lap says about seat `me`'s number. */
-export function practiceBounds(snapshot: DuelSnapshot): Bound[] {
+/**
+ * What each house seat's choice in each closed lap says about seat `me`'s number. `isHouseSeat` picks
+ * the seats that play the house's published rule (every other seat in practice).
+ */
+export function practiceBounds(snapshot: DuelSnapshot, isHouseSeat: (seat: number) => boolean = () => true): Bound[] {
   const facts = snapshot.facts;
   const me = snapshot.me;
   if (facts === null || me === null) return [];
   const bounds: Bound[] = [];
   snapshot.stays.forEach((row, lap) => {
     row.forEach((stayed, seat) => {
-      if (seat === me || stayed === null) return;
+      if (seat === me || stayed === null || !isHouseSeat(seat)) return;
       const others = snapshot.numbers.filter((number, other): number is number => other !== seat && other !== me && number !== null);
       const bound = houseBound(lap, stayed, others);
       if (bound !== null) bounds.push(bound);

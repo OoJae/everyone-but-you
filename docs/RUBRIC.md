@@ -22,6 +22,7 @@ All five are source-verified on Blockscout.
 | One person finishes a round in about 3 minutes, no wallet, no popups | `/night?mode=chain`; guest key in `app/src/lib/guest.ts`, gas sponsor `app/src/server/sponsor.ts` and `app/src/app/api/fund/` |
 | The table explains every inference it lets you make | `app/src/lib/night/explain.ts`, the strip of 64 cells in `app/src/components/night/Gauge.tsx`; tests `explain.test.ts`, `night.test.ts` |
 | Instant practice with the same rules engine | `/night`, `app/src/lib/night/practice.ts` |
+| One person plays a staked duel on chain, alone | **Duel the house** on `/duel`: a server key takes the other seat and plays the solver's bot (`app/src/server/house.ts`); tables 3 to 5 below, table 5 on the hosted site |
 | A choice that matters in every room | Solver targets 4a and 4b in `packages/solver/RESULTS.md` (43.6% of rooms are close calls) |
 
 ## Confidentiality design: the game breaks if the state is public
@@ -72,6 +73,9 @@ Tables played and proven on Sepolia:
 |---|---|---|---|---|
 | 1 | `npm run play-duel:sepolia` | [`0x68325a87…104f`](https://eth-sepolia.blockscout.com/tx/0x68325a873a960b3a1723c824f7b08f1a1b8446e71f4cd0332118bdd22428104f) | [`0x24c3f080…8929`](https://eth-sepolia.blockscout.com/tx/0x24c3f080b148e00ec0fa447a066c7c3121a69fdb738eb1ef6de2874ff4c88929) | [`0xd3125977…a42f`](https://eth-sepolia.blockscout.com/tx/0xd31259771cea45716bcab2cde7634952e1d641268c7980167ff024eab5fda42f) |
 | 2 | both seats in one browser (`/duel/split`), proven from `/verify/duel/2` | [`0x3f29ddff…cf34`](https://eth-sepolia.blockscout.com/tx/0x3f29ddffb0bd287f203d81a8f79ab28ae4835305df4e9a4cbeb0e630f598cf34) | [`0x9710be22…8c80`](https://eth-sepolia.blockscout.com/tx/0x9710be2268102ebe1de8355be6414f5b5240ca360d47b456bca7bb5bf2818c80) | [`0xaeb4f888…21f5`](https://eth-sepolia.blockscout.com/tx/0xaeb4f888458a1b91c3ce559fbb2e4adcca67d989f849d6b8816f8ddb708b21f5) |
+| 3 | a guest against the house seat (`app/scripts/house-check.ts`), settled and proven by the house | [`0xeee5b410…d02a`](https://eth-sepolia.blockscout.com/tx/0xeee5b41001085abdabb58c2c1a851c0e1f424e0d66f9665f6b2efc78d6a1d02a) | [`0xbf65d794…f1b9`](https://eth-sepolia.blockscout.com/tx/0xbf65d7942c939147e5bde4c348884684f468105da2661c781cb68de1ef8df1b9) | [`0x95f1eb58…e5ac`](https://eth-sepolia.blockscout.com/tx/0x95f1eb58a84ee7f3afdda59e2fa09c623b457876cc4bc75e03b98849f163e5ac) |
+| 4 | a guest in a browser, **Duel the house** on `/duel` | [`0x05f3c445…d589`](https://eth-sepolia.blockscout.com/tx/0x05f3c44532e0e4cd9772c5abffdc65e0962c79c741d9c056f16e3de203e0d589) | [`0xb3a90f0b…67b2`](https://eth-sepolia.blockscout.com/tx/0xb3a90f0b7720653c4cd466dd390731806b23f1d4bb7253afeef6bd01231267b2) | [`0x3f04dbb8…b1d7`](https://eth-sepolia.blockscout.com/tx/0x3f04dbb899ebcb8e04c598c21cfd52f2833aa716b117f43a92d2f5467dfeb1d7) |
+| 5 | a fresh guest on the hosted site; the house was asked to sit from the table page | [`0x2388ae00…6c0b`](https://eth-sepolia.blockscout.com/tx/0x2388ae0043563398524152fd3f2a7a071a8c650a2e840c86437abbb9e5f16c0b) | [`0xbf350544…2027`](https://eth-sepolia.blockscout.com/tx/0xbf35054412008ee4d05af364cff6396b672b68a446112046f607a4994c352027) | [`0x03d139f6…9c62`](https://eth-sepolia.blockscout.com/tx/0x03d139f6ba78ebd0281195a36ac204a341afdd22a04451755e52998bbe8a9c62) |
 
 ## ERC-7984 confidential tokens
 
@@ -86,7 +90,8 @@ Tables played and proven on Sepolia:
 
 A fresh browser plays a whole night on the hosted site: sponsor top-up, faucet, `enter`, three sealed `act`s,
 reveal, `proveNight` (night 3 above). The same night replays from public data on `/verify/3`. A duel runs the
-same way with two guest keys in one window on `/duel/split` (duel 2 above).
+same way with two guest keys in one window on `/duel/split` (duel 2 above), and one guest alone against the
+house seat on `/duel` (duel 5 above, on the hosted site).
 
 ## Code quality
 
@@ -94,9 +99,9 @@ same way with two guest keys in one window on `/duel/split` (duel 2 above).
 |---|---:|
 | Contracts (`cd contracts && npm test`) | 433 |
 | Rules engines, the Night and the Duel (`cd packages/rules && npm test`) | 185 |
-| App (`cd app && npm test`) | 204 |
+| App (`cd app && npm test`) | 279 |
 | Solvers (`cd packages/solver && npm test`) | 71 |
 | Independent checker (`node --test "packages/solver/check/*.test.ts"`) | 8 |
-| **Total** | **901** |
+| **Total** | **976** |
 
 Measured gas and HCU per call: [COSTS.md](COSTS.md).

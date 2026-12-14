@@ -7,7 +7,7 @@
 
 import { useCallback, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { NUMBER_COUNT } from "@rules";
-import type { BeliefSummary } from "../../lib/night/useNight.ts";
+import { peakOf, type BeliefSummary } from "../../lib/night/useNight.ts";
 import { percent, shown } from "./cast.ts";
 
 interface GaugeProps {
@@ -24,14 +24,6 @@ interface GaugeProps {
 }
 
 const TICKS = [1, 16, 32, 48, 64];
-
-/**
- * True when the most likely number is worth naming: at least half again as likely as an even share of the
- * numbers still possible. On a flat read ("1 (2%)") naming one would only mislead.
- */
-function standsOut(summary: BeliefSummary): boolean {
-  return summary.possible > 0 && summary.modeChance >= 1.5 / summary.possible;
-}
 
 export function Gauge({ probabilities, summary, call = null, onCall, truth = null, label = "Your number", compact = false }: GaugeProps) {
   const strip = useRef<HTMLDivElement>(null);
@@ -136,16 +128,45 @@ export function Gauge({ probabilities, summary, call = null, onCall, truth = nul
       </div>
       {!compact && (
         <p className="gauge__foot">
-          {standsOut(summary) ? (
-            <>
-              Most likely <strong>{shown(summary.mode)}</strong> ({percent(summary.modeChance)}) ·{" "}
-            </>
-          ) : (
-            <>No single number stands out · </>
-          )}
+          <PeakWords summary={summary} />
+          {" · "}
           {summary.possible} of {NUMBER_COUNT} still possible
         </p>
       )}
     </figure>
   );
+}
+
+/**
+ * The top of the read in words. A number is named only when it stands out (`peakOf`); a tie for the top
+ * is named as a tie, since the lowest of equals is no likelier than the rest.
+ */
+function PeakWords({ summary }: { summary: BeliefSummary }) {
+  const peak = peakOf(summary);
+  const chance = percent(summary.modeChance);
+  switch (peak.kind) {
+    case "flat":
+      return <>No single number stands out</>;
+    case "one":
+      return (
+        <>
+          Most likely <strong>{shown(peak.number)}</strong> ({chance})
+        </>
+      );
+    case "run":
+      return (
+        <>
+          <strong>
+            {shown(peak.low)} {peak.high - peak.low === 1 ? "and" : "to"} {shown(peak.high)}
+          </strong>{" "}
+          equally likely ({chance} each)
+        </>
+      );
+    case "spread":
+      return (
+        <>
+          <strong>{peak.count} values</strong> equally likely ({chance} each)
+        </>
+      );
+  }
 }

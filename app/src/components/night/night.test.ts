@@ -30,12 +30,14 @@ import {
   beliefOf,
   callValues,
   observationsOf,
+  peakOf,
   stayOdds,
   summarizeBelief,
   tallyOf,
   type PlayedRoom,
 } from "../../lib/night/useNight.ts";
 import { ROOMS, percent, shortHandle, shown, signed } from "./cast.ts";
+import { coachScroll, placeCoach } from "./coachPlace.ts";
 import { readGhost, readResult } from "./reads.ts";
 
 /** A draw that replays the values of a night in the order `drawNight` asks for them. */
@@ -294,6 +296,37 @@ describe("summarizeBelief", () => {
   });
 });
 
+describe("peakOf", () => {
+  const weigh = (weight: (n: number) => number) => {
+    const raw = Array.from({ length: NUMBER_COUNT }, (_, n) => weight(n));
+    const total = raw.reduce((a, b) => a + b, 0);
+    return summarizeBelief(raw.map((w) => w / total));
+  };
+
+  it("names a single most likely number when one stands out", () => {
+    const peak = peakOf(weigh((n) => (n === 40 ? 9 : n >= 30 && n <= 50 ? 1 : 0)));
+    assert.deepEqual(peak, { kind: "one", number: 40 });
+  });
+
+  it("names a tie for the top as a run, never the lowest of the run", () => {
+    // Raw 24 to 31 (shown 25 to 32) share the top; the rest of the read is thinner.
+    const summary = weigh((n) => (n >= 24 && n <= 31 ? 4 : n < 56 ? 1 : 0));
+    assert.equal(summary.modeCount, 8);
+    assert.deepEqual(peakOf(summary), { kind: "run", low: 24, high: 31 });
+  });
+
+  it("counts a tie that is not one run", () => {
+    const summary = weigh((n) => (n === 3 || n === 9 || n === 20 ? 5 : n < 40 ? 1 : 0));
+    assert.deepEqual(peakOf(summary), { kind: "spread", count: 3 });
+  });
+
+  it("names nothing on a flat read", () => {
+    assert.deepEqual(peakOf(weigh(() => 1)), { kind: "flat" });
+    assert.deepEqual(peakOf(weigh((n) => (n < 14 ? 1 : 0))), { kind: "flat" });
+    assert.deepEqual(peakOf(weigh(() => 0)), { kind: "flat" });
+  });
+});
+
 describe("reads", () => {
   it("tells the player when a bolt was about them, and when it was not", () => {
     // Room 0: B's 5 is below A's nerve, so A's bolt was the player's number.
@@ -343,5 +376,54 @@ describe("cast", () => {
     assert.equal(percent(0.5), "50%");
     assert.equal(shortHandle(null), "0x…");
     assert.equal(shortHandle(`0x${"ab".repeat(32)}`, 6, 4), "0xabab…abab");
+  });
+});
+
+describe("placeCoach", () => {
+  const room = { width: 1440, height: 900, top: 60 };
+  const card = { width: 380, height: 240 };
+
+  it("sets the card on the first side where it fits whole, beside the target and never over it", () => {
+    const note = { top: 555, left: 415, width: 215, height: 160 };
+    const place = placeCoach(note, card, room, ["above", "right"]);
+    assert.equal(place.side, "above");
+    assert.ok(place.top + card.height <= note.top, "the card ends above the note");
+    assert.ok(place.top >= room.top, "the card stays under the header");
+
+    const panel = { top: 575, left: 976, width: 340, height: 110 };
+    const left = placeCoach(panel, card, room, ["left", "above"]);
+    assert.equal(left.side, "left");
+    assert.ok(left.left + card.width <= panel.left);
+  });
+
+  it("skips a side without room, and on a phone stacks the card above or below", () => {
+    const phone = { width: 390, height: 844, top: 55 };
+    const wide = { width: 358, height: 260 };
+    const note = { top: 380, left: 135, width: 120, height: 130 };
+    const place = placeCoach(note, wide, phone, ["right", "left", "above", "below"]);
+    assert.equal(place.side, "above");
+    assert.ok(place.left >= 0 && place.left + wide.width <= phone.width);
+  });
+
+  it("scrolls just enough to make room beside the target, or not at all", () => {
+    const phone = { width: 390, height: 844, top: 55 };
+    const wide = { width: 358, height: 260 };
+    // The note half under the header: scroll up until the card fits above it.
+    const tucked = { top: 20, left: 135, width: 120, height: 130 };
+    const delta = coachScroll(tucked, wide, phone, ["above", "below"]);
+    assert.ok(delta !== null && delta < 0);
+    const after = { ...tucked, top: tucked.top - (delta ?? 0) };
+    assert.equal(placeCoach(after, wide, phone, ["above", "below"]).side, "above");
+    // Already fits: no scroll.
+    assert.equal(coachScroll({ ...tucked, top: 400 }, wide, phone, ["above"]), 0);
+    // Too tall for any side: null, and the caller falls back to bringing it into view.
+    assert.equal(coachScroll({ top: 100, left: 16, width: 358, height: 700 }, wide, phone, ["above", "below"]), null);
+  });
+
+  it("keeps the card on screen when no side has room for it", () => {
+    const phone = { width: 390, height: 844, top: 55 };
+    const tall = { top: 100, left: 16, width: 358, height: 700 };
+    const place = placeCoach(tall, card, phone, ["right", "left", "above", "below"]);
+    assert.ok(place.top >= phone.top && place.top + card.height <= phone.height);
   });
 });

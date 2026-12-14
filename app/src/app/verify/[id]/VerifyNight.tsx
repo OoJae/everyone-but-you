@@ -20,6 +20,7 @@ import {
   findNightTxs,
   nightContract,
   openNight,
+  readNightCount,
   readNightFacts,
   readNumberHandle,
   sendProveNight,
@@ -27,8 +28,9 @@ import {
   type NightTxs,
   type OpenedNight,
 } from "../../../lib/night/onchain.ts";
-import { parseNightId } from "../../../lib/night/ids.ts";
+import { parseNightId, verifyPath } from "../../../lib/night/ids.ts";
 import { OPENED_COUNT, openedLabel } from "../../../lib/night/opened.ts";
+import { escrowNote } from "../../../lib/payback.ts";
 import { revertOf } from "../../../lib/revert.ts";
 import { useGuest } from "../../../lib/useGuest.ts";
 import { AddressLink, Fact, Mono, shortHex, TxLink } from "../ui.tsx";
@@ -37,6 +39,8 @@ import styles from "../verify.module.css";
 type Load =
   | { readonly kind: "loading"; readonly step: string }
   | { readonly kind: "failed"; readonly message: string }
+  /** No night has this number yet; `count` is how many there are, when it could be read. */
+  | { readonly kind: "missing"; readonly count: bigint | null }
   | { readonly kind: "live"; readonly facts: NightFacts }
   | {
       readonly kind: "open";
@@ -83,18 +87,17 @@ export function VerifyNight({ rawId }: { rawId: string }) {
       try {
         facts = await readNightFacts(id);
       } catch (error) {
-        const revert = revertOf(error);
-        setLoadSafe({
-          kind: "failed",
-          message:
-            revert?.name === "UnknownNight"
-              ? `There is no night #${id} on this contract.`
-              : toNightChainError(error, "flip").message,
-        });
+        // A number past the night count is not an error worth retrying: that night does not exist yet.
+        const count = await readNightCount().catch(() => null);
+        if (revertOf(error)?.name === "UnknownNight" || (count !== null && id > count)) {
+          setLoadSafe({ kind: "missing", count });
+        } else {
+          setLoadSafe({ kind: "failed", message: toNightChainError(error, "flip").message });
+        }
         return;
       }
       if (/^0x0{40}$/i.test(facts.player)) {
-        setLoadSafe({ kind: "failed", message: `There is no night #${id} on this contract.` });
+        setLoadSafe({ kind: "missing", count: await readNightCount().catch(() => null) });
         return;
       }
 
@@ -156,6 +159,7 @@ export function VerifyNight({ rawId }: { rawId: string }) {
           </div>
         </div>
       )}
+      {load.kind === "missing" && <MissingNight id={id} count={load.count} />}
       {load.kind === "live" && <LiveNight facts={load.facts} />}
       {load.kind === "open" && (
         <>
@@ -226,6 +230,33 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+function MissingNight({ id, count }: { id: bigint; count: bigint | null }) {
+  return (
+    <section className={`${styles.verdict} ${styles.verdictPending}`} aria-labelledby="missing-title">
+      <p className={styles.verdictLine} id="missing-title">
+        Night #{id.toString()} doesn&rsquo;t exist yet
+      </p>
+      <p className={styles.note}>
+        {count === null
+          ? "No night with this number has been played on this contract."
+          : count === 0n
+            ? "No night has been played on this contract yet."
+            : `${count === 1n ? "1 night has" : `${count} nights have`} been played on this contract so far, so the latest is night #${count}.`}
+      </p>
+      <div className={styles.row}>
+        <Link className={styles.link} href="/verify">
+          See every night
+        </Link>
+        {count !== null && count > 0n && (
+          <Link className={styles.link} href={verifyPath(count)}>
+            Verify night #{count.toString()}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function LiveNight({ facts }: { facts: NightFacts }) {
   const expiresAt = new Date((facts.lastActionAt + 600) * 1000);
   return (
@@ -262,17 +293,19 @@ function Verdict(props: {
         <dl className={styles.dl}>
           <dt>Replayed by the rules engine</dt>
           <dd>
-            {story.replayedOwed} chips owed ({story.escrow} escrowed {signedChips(story.net)})
+            Pays back {story.replayedOwed} ({escrowNote(story.replayedOwed, story.escrow)})
           </dd>
           <dt>Opened by the contract</dt>
-          <dd>{story.openedOwed} chips owed</dd>
+          <dd>Pays back {story.openedOwed}</dd>
           <dt>Escrow moved</dt>
           <dd>
             <Fact ok={story.funded}>{story.funded ? "yes" : "no"}</Fact>
             {story.funded ? "" : ": an unfunded night pays nothing"}
           </dd>
-          <dt>Credited to the player</dt>
-          <dd>{story.paid} chips</dd>
+          <dt>Paid back to the player</dt>
+          <dd>
+            {story.funded ? `${story.paid} chips (${escrowNote(story.paid, story.escrow)})` : `${story.paid} chips`}
+          </dd>
           {story.expired && (
             <>
               <dt>Expired</dt>
@@ -385,7 +418,7 @@ function Replay({ story }: { story: NightExplanation }) {
           </h3>
           {line.ghosts !== null && (
             <div className={styles.scroll}>
-              <table className={styles.table}>
+              <table className={`${styles.table} ${styles.stack}`}>
                 <thead>
                   <tr>
                     <th scope="col">Ghost</th>
@@ -400,13 +433,25 @@ function Replay({ story }: { story: NightExplanation }) {
                 <tbody>
                   {line.ghosts.map((ghost) => (
                     <tr key={ghost.ghost}>
-                      <th scope="row">{ghost.ghost}</th>
-                      <td className={styles.num}>{shown(ghost.number)}</td>
-                      <td className={styles.num}>{ghost.coin}</td>
-                      <td className={styles.num}>{shown(ghost.seen)}</td>
-                      <td className={styles.num}>{ghost.nerve}</td>
-                      <td>{ghost.bolted ? "bolted" : "held"}</td>
-                      <td>{ghost.reason}</td>
+                      <th scope="row" data-label="Ghost">
+                        {ghost.ghost}
+                      </th>
+                      <td className={styles.num} data-label="Number">
+                        {shown(ghost.number)}
+                      </td>
+                      <td className={styles.num} data-label="Coin">
+                        {ghost.coin}
+                      </td>
+                      <td className={styles.num} data-label="Saw">
+                        {shown(ghost.seen)}
+                      </td>
+                      <td className={styles.num} data-label="Nerve">
+                        {ghost.nerve}
+                      </td>
+                      <td data-label="Bolted">{ghost.bolted ? "bolted" : "held"}</td>
+                      <td className={styles.wide} data-label="Why">
+                        {ghost.reason}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

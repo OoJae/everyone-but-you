@@ -151,6 +151,20 @@ export function houseBound(
   return stayed ? { lap, atMost: threshold } : { lap, above: threshold };
 }
 
+/**
+ * The house's public rule for a lap, in words and on the shown scale (1 to 64), for a practice seat to
+ * read before it chooses: the house stays exactly when the highest number it sees is at most the lap's
+ * threshold. At a two-seat Duel the only number it sees is the player's.
+ */
+export function houseRule(lap: number, seats: number, thresholds: readonly number[] = DUEL_BOT.stayAtOrBelow): string | null {
+  const threshold = thresholds[lap];
+  if (threshold === undefined) return null;
+  const line = threshold + 1;
+  return seats > 2
+    ? `House rule this lap: each house seat stays if the highest number it sees is ${line} or lower, and passes otherwise.`
+    : `House rule this lap: the house stays if the number it sees, yours, is ${line} or lower, and passes otherwise.`;
+}
+
 /** The seat's own possible numbers: the engine's mask from its glance and any Show, narrowed by bounds. */
 export function ownMask(glance: boolean | null, shown: number | null, bounds: readonly Bound[], rules: DuelRules = DUEL): boolean[] {
   const base = ownCandidates(glance, shown, rules);

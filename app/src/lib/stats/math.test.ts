@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { chiSquareUniform, chiSquareUpperTail, gammaQ, lnGamma, rateOf, summarizeMean, tCritical95 } from "./math.ts";
+import {
+  chiSquareUniform,
+  chiSquareUpperTail,
+  gammaQ,
+  groupCounts,
+  lnGamma,
+  MIN_EXPECTED,
+  rateOf,
+  summarizeMean,
+  tCritical95,
+  uniformTest,
+} from "./math.ts";
 
 const close = (actual: number | null, expected: number, tolerance: number, what = "value") => {
   assert.ok(actual !== null, `${what} is null`);
@@ -106,6 +117,86 @@ describe("chiSquareUniform", () => {
     assert.throws(() => chiSquareUniform([1]), RangeError);
     assert.throws(() => chiSquareUniform([1, -1]), RangeError);
     assert.throws(() => chiSquareUniform([1, 0.5]), RangeError);
+  });
+});
+
+describe("groupCounts", () => {
+  it("adds up consecutive runs", () => {
+    assert.deepEqual(groupCounts([1, 2, 3, 4], 2), [3, 7]);
+    assert.deepEqual(groupCounts([1, 2, 3], 1), [1, 2, 3]);
+    const sixtyFour = Array.from({ length: 64 }, (_, i) => i);
+    const eight = groupCounts(sixtyFour, 8);
+    assert.equal(eight.length, 8);
+    assert.equal(eight[0], 0 + 1 + 2 + 3 + 4 + 5 + 6 + 7);
+    assert.equal(eight[7], 56 + 57 + 58 + 59 + 60 + 61 + 62 + 63);
+  });
+
+  it("refuses runs that do not divide the values", () => {
+    assert.throws(() => groupCounts([1, 2, 3], 2), RangeError);
+    assert.throws(() => groupCounts([1, 2], 0), RangeError);
+  });
+});
+
+describe("uniformTest", () => {
+  /** 64 counts holding `draws` draws, spread as evenly as possible from value 0 up. */
+  const spread = (draws: number) => Array.from({ length: 64 }, (_, i) => Math.floor(draws / 64) + (i < draws % 64 ? 1 : 0));
+
+  it("gives no p-value for a small sample, only the draws still needed", () => {
+    // 21 draws (three nights of seven numbers): 2.6 expected in each group of 8, under the 5 the test needs.
+    const small = uniformTest(spread(21), 8);
+    assert.equal(small.draws, 21);
+    assert.equal(small.chiSquare, null);
+    assert.equal(small.drawsNeeded, MIN_EXPECTED * 8 - 21);
+    assert.equal(small.groupSize, 8);
+    assert.equal(small.cells, 8);
+    assert.equal(small.expectedPerValue, 21 / 64);
+
+    const none = uniformTest(new Array<number>(64).fill(0), 8);
+    assert.equal(none.chiSquare, null);
+    assert.equal(none.drawsNeeded, 40);
+
+    // Without groups the bar is every value: 20 coins for 4 values.
+    const coins = uniformTest([4, 4, 5, 5]);
+    assert.equal(coins.chiSquare, null);
+    assert.equal(coins.drawsNeeded, 2);
+  });
+
+  it("tests a medium sample as 8 groups of 8", () => {
+    // 40 draws: exactly 5 expected in each group, 0.6 per value.
+    const counts = spread(40);
+    const medium = uniformTest(counts, 8);
+    assert.equal(medium.groupSize, 8);
+    assert.equal(medium.cells, 8);
+    assert.equal(medium.drawsNeeded, 0);
+    assert.ok(medium.chiSquare !== null);
+    assert.equal(medium.chiSquare.expected, 5);
+    assert.equal(medium.chiSquare.df, 7);
+    assert.deepEqual(medium.chiSquare, chiSquareUniform(groupCounts(counts, 8)));
+
+    // 40 draws all in values 0 to 7 is as uneven as 8 groups can be.
+    const lopsided = uniformTest([...new Array<number>(8).fill(5), ...new Array<number>(56).fill(0)], 8);
+    assert.equal(lopsided.chiSquare?.statistic, 280);
+    assert.ok((lopsided.chiSquare?.pValue ?? 1) < 1e-9);
+  });
+
+  it("tests a large sample value by value", () => {
+    // 320 draws: 5 expected for every one of the 64 values.
+    const counts = spread(320);
+    const large = uniformTest(counts, 8);
+    assert.equal(large.groupSize, 1);
+    assert.equal(large.cells, 64);
+    assert.equal(large.drawsNeeded, 0);
+    assert.equal(large.chiSquare?.df, 63);
+    assert.equal(large.chiSquare?.expected, 5);
+    assert.equal(large.chiSquare?.pValue, 1);
+    assert.deepEqual(large.chiSquare, chiSquareUniform(counts));
+    assert.equal(uniformTest(spread(319), 8).groupSize, 8);
+  });
+
+  it("refuses groups that do not split the values evenly", () => {
+    assert.throws(() => uniformTest(spread(100), 7), RangeError);
+    assert.throws(() => uniformTest(spread(100), 1), RangeError);
+    assert.throws(() => uniformTest(spread(100), 64), RangeError);
   });
 });
 

@@ -12,10 +12,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { isLocal } from "../../lib/chain.ts";
 import { missingContracts } from "../../lib/contracts.ts";
 import { verifyPath } from "../../lib/night/ids.ts";
-import { computeStats, type NightRow, type NightStats, type RowStatus } from "../../lib/stats/compute.ts";
+import { computeStats, NUMBER_GROUPS, type NightRow, type NightStats, type RowStatus } from "../../lib/stats/compute.ts";
 import { decimal, intervalText, NO_VALUE, percent, plural, pValueText, signed } from "../../lib/stats/format.ts";
 import { loadNights, type LoadPhase } from "../../lib/stats/load.ts";
-import { MIN_EXPECTED, type ChiSquare, type Rate } from "../../lib/stats/math.ts";
+import { MIN_EXPECTED, type Rate, type UniformTest } from "../../lib/stats/math.ts";
 import { pendingRecords, shortReason, withRecord, type NightRecord } from "../../lib/stats/records.ts";
 import { BLIND_CALL, SOLVER_CALL, SOLVER_CALL_CHIPS, SOLVER_ROOMS, SOLVER_STRATEGIES } from "../../lib/stats/solver.ts";
 import { chainSources } from "../../lib/stats/sources.ts";
@@ -303,7 +303,9 @@ function Numbers({ stats }: { stats: NightStats }) {
   const { draws } = stats;
   const { tests } = draws;
   const neededNumbers = MIN_EXPECTED * NUMBER_COUNT;
+  const neededGroups = MIN_EXPECTED * NUMBER_GROUPS;
   const neededCoins = MIN_EXPECTED * COIN_COUNT;
+  const groupSize = NUMBER_COUNT / NUMBER_GROUPS;
   return (
     <section className={verify.section} aria-labelledby="numbers-title">
       <h2 className={verify.sectionTitle} id="numbers-title">
@@ -313,16 +315,17 @@ function Numbers({ stats }: { stats: NightStats }) {
         Every number the contract drew in the nights opened so far: each player&rsquo;s and every dealt ghost&rsquo;s,{" "}
         {tests.all.draws} in all. The contract draws each with <code>FHE.randEuint8(64)</code>, so every value from 1 to
         64 should come up about equally often
-        {tests.all.draws > 0 ? `: ${decimal(tests.all.expected, 1)} times each here.` : "."}
+        {tests.all.draws > 0 ? `: ${decimal(tests.all.expectedPerValue, 1)} times each here.` : "."}
       </p>
-      <Histogram all={draws.all} players={draws.players} ghosts={draws.ghosts} expected={tests.all.expected} />
+      <Histogram all={draws.all} players={draws.players} ghosts={draws.ghosts} expected={tests.all.expectedPerValue} />
       <div className={verify.scroll}>
         <table className={verify.table}>
           <thead>
             <tr>
               <th scope="col">Drawn</th>
               <th scope="col" className={verify.num}>Draws</th>
-              <th scope="col" className={verify.num}>Expected each</th>
+              <th scope="col">Tested as</th>
+              <th scope="col" className={verify.num}>Expected in each</th>
               <th scope="col" className={verify.num}>Chi-square</th>
               <th scope="col" className={verify.num}>Degrees of freedom</th>
               <th scope="col" className={verify.num}>p-value</th>
@@ -340,12 +343,15 @@ function Numbers({ stats }: { stats: NightStats }) {
         <strong>What this can and cannot show.</strong> The chi-square statistic measures how far the counts are from
         perfectly even. The p-value is the chance that fair draws would land at least that far from even. A p-value
         below 0.01 would be a reason to look closer. A larger one means only that these draws show no sign of bias; it
-        does not prove the draws are fair. A p-value is marked rough until every value is expected at least{" "}
-        {MIN_EXPECTED} times ({neededNumbers} numbers, about {Math.ceil(neededNumbers / NUMBERS_PER_NIGHT)} nights;{" "}
-        {neededCoins} coins, about {Math.ceil(neededCoins / COINS_PER_NIGHT)} nights), because the test&rsquo;s
-        approximation is poor below that. Even with plenty of draws it only catches large biases: one number drawn 10%
-        more often than the others would take about 200,000 draws, some 30,000 nights, before this test would be likely
-        to notice. Nights still in progress are not counted: their numbers are not open.
+        does not prove the draws are fair. The test can only be trusted once every group it counts is expected at
+        least {MIN_EXPECTED} times. Below that this page shows no p-value, only how many more draws it needs. Until
+        each number from 1 to 64 is expected {MIN_EXPECTED} times ({neededNumbers} numbers, about{" "}
+        {Math.ceil(neededNumbers / NUMBERS_PER_NIGHT)} nights), the numbers are counted in {NUMBER_GROUPS} groups of{" "}
+        {groupSize} (1 to {groupSize}, {groupSize + 1} to {2 * groupSize}, and so on), which needs only {neededGroups}{" "}
+        numbers, about {Math.ceil(neededGroups / NUMBERS_PER_NIGHT)} nights. The coins need {neededCoins}, about{" "}
+        {Math.ceil(neededCoins / COINS_PER_NIGHT)} nights. Even with plenty of draws the test only catches large biases:
+        one number drawn 10% more often than the others would take about 200,000 draws, some 30,000 nights, before this
+        test would be likely to notice. Nights still in progress are not counted: their numbers are not open.
       </p>
       <details className={verify.details}>
         <summary>Show the count of every number</summary>
@@ -376,19 +382,28 @@ function Numbers({ stats }: { stats: NightStats }) {
   );
 }
 
-function TestRow({ label, test }: { label: string; test: ChiSquare }) {
-  const empty = test.draws === 0;
+function TestRow({ label, test }: { label: string; test: UniformTest }) {
+  const chi = test.chiSquare;
+  if (chi === null) {
+    return (
+      <tr>
+        <th scope="row">{label}</th>
+        <td className={verify.num}>{test.draws}</td>
+        <td colSpan={5}>
+          Too few draws to test yet: {plural(test.drawsNeeded, "more draw")} needed.
+        </td>
+      </tr>
+    );
+  }
   return (
     <tr>
       <th scope="row">{label}</th>
       <td className={verify.num}>{test.draws}</td>
-      <td className={verify.num}>{empty ? NO_VALUE : decimal(test.expected, 1)}</td>
-      <td className={verify.num}>{empty ? NO_VALUE : decimal(test.statistic, 1)}</td>
-      <td className={verify.num}>{test.df}</td>
-      <td className={verify.num}>
-        {pValueText(test.pValue)}
-        {!empty && !test.reliable ? " (rough)" : ""}
-      </td>
+      <td>{test.groupSize === 1 ? `each value` : `${test.cells} groups of ${test.groupSize}`}</td>
+      <td className={verify.num}>{decimal(chi.expected, 1)}</td>
+      <td className={verify.num}>{decimal(chi.statistic, 1)}</td>
+      <td className={verify.num}>{chi.df}</td>
+      <td className={verify.num}>{pValueText(chi.pValue)}</td>
     </tr>
   );
 }

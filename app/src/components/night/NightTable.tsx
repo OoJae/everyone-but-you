@@ -22,6 +22,7 @@ import {
   type Choice,
 } from "@rules";
 import type { NightDriver } from "../../lib/night/types.ts";
+import { escrowNote } from "../../lib/payback.ts";
 import {
   beliefOf,
   callValues,
@@ -31,6 +32,9 @@ import {
   type BeliefView,
   type NightController,
 } from "../../lib/night/useNight.ts";
+import { nightCheer } from "../../lib/cheer.ts";
+import { CallStamp } from "./CallStamp.tsx";
+import { ShareBar } from "../share/ShareBar.tsx";
 import { CoachMarks, COACH_STEPS, guideWanted } from "./CoachMarks.tsx";
 import { roomProfile, ROOMS, shown, signed, percent } from "./cast.ts";
 import { Gauge } from "./Gauge.tsx";
@@ -97,7 +101,10 @@ export function NightTable({ driver, onAgain }: NightTableProps) {
   const priorBest = useMemo(() => callValues(prior.probabilities).best, [prior]);
   const read: BeliefView = waitingForReaction ? prior : night.belief;
   const bestCall = waitingForReaction ? priorBest : night.calls.best;
-  const call = picked !== null && picked.room === roomIndex ? picked.call : bestCall;
+  // Every move seals a call, because the contract takes one each room. Only the last room's counts, and
+  // only there may the player move it; elsewhere it is the read's best guess, kept for the record.
+  const chosen = picked !== null && picked.room === roomIndex;
+  const call = chosen ? picked.call : bestCall;
 
   // The guide opens once, on the first room of a first night, after the ghosts have reacted.
   const guideChecked = useRef(false);
@@ -323,6 +330,7 @@ export function NightTable({ driver, onAgain }: NightTableProps) {
             reacted={reacted}
             lens={lens}
             call={call}
+            chosen={chosen}
             setCall={setCall}
             choose={choose}
             onAgain={onAgain}
@@ -352,12 +360,14 @@ interface SideProps {
   readonly reacted: boolean;
   readonly lens: Lens;
   readonly call: number;
+  /** True once the player has moved the call in this room; until then it is the suggestion. */
+  readonly chosen: boolean;
   readonly setCall: (call: number) => void;
   readonly choose: (choice: Choice) => void;
   readonly onAgain: () => void;
 }
 
-function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: SideProps) {
+function Side({ night, read, reacted, lens, call, chosen, setCall, choose, onAgain }: SideProps) {
   const { phase, current, outcome, mode } = night;
   const driverMode = mode ?? "practice";
 
@@ -391,14 +401,20 @@ function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: Si
           <p className="sealed">
             {lens === "player" ? (
               <>
-                Sealed: <strong>{night.pending.choice}</strong> · {night.isLastRoom ? "call" : "guess"}{" "}
-                <strong>{shown(night.pending.call)}</strong>
+                Sealed: <strong>{night.pending.choice}</strong>
+                {night.isLastRoom && (
+                  <>
+                    {" "}
+                    · call <strong>{shown(night.pending.call)}</strong>
+                  </>
+                )}
               </>
             ) : (
               <>Sealed: one ebool and one euint8, encrypted in this browser with a proof</>
             )}
           </p>
         )}
+        {phase === "flipping" && <LastResult night={night} />}
         {phase !== "entering" && <Gauge probabilities={night.belief.probabilities} summary={night.belief.summary} compact />}
       </div>
     );
@@ -428,16 +444,18 @@ function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: Si
     const flip = night.flip;
     const replay = night.replay;
     const record = driverMode === "practice" ? readPractice() : null;
+    const cheer = replay !== null && flip !== null ? nightCheer(replay.call, flip.revealed.number) : null;
     return (
       <div className="panel panel--done">
         <p className="eyebrow">The flip</p>
         <h2 className="panel__title">
           You wore {flip === null ? "?" : shown(flip.revealed.number)}.
         </h2>
+        {cheer !== null && <CallStamp cheer={cheer} compact />}
         {replay !== null && flip !== null && (
           <p>
-            {callLine(replay.call, flip.revealed.number)} The night paid back <strong>{flip.owed}</strong> of {ESCROW}:{" "}
-            <strong>{signed(flip.owed - ESCROW)}</strong>.
+            {callLine(replay.call, flip.revealed.number)} {flip.funded ? "Paid back" : "Would have paid back"}{" "}
+            <strong>{flip.owed}</strong> ({escrowNote(flip.owed, ESCROW)}){flip.funded ? "." : ", but the escrow never moved, so nothing was paid."}
           </p>
         )}
         {record !== null && record.nights > 0 && (
@@ -460,6 +478,11 @@ function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: Si
             </Link>
           )}
         </div>
+        {replay !== null && flip !== null && (
+          <ShareBar
+            game={{ kind: "night", nightId: flip.chain?.nightId ?? null, wore: flip.revealed.number, called: replay.call.call }}
+          />
+        )}
       </div>
     );
   }
@@ -518,30 +541,50 @@ function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: Si
       </div>
 
       <div className="call" data-coach-target="call" data-last={last}>
+        {last && (
+          <p className="call__step">
+            <span className="call__step-mark" aria-hidden="true">
+              ✦
+            </span>{" "}
+            Last room: name your number. This call counts.
+          </p>
+        )}
         <Gauge
           probabilities={read.probabilities}
           summary={read.summary}
-          call={call}
-          onCall={setCall}
-          label={last ? "Name your number" : "Your number"}
+          call={last ? call : null}
+          onCall={last ? setCall : undefined}
+          label={last ? "Your call" : "Your number"}
         />
         {last ? (
-          <div className="call__row">
-            <div className="stepper" role="group" aria-label="Your call">
-              <button type="button" className="btn btn--icon" aria-label="Call one lower" onClick={() => setCall(Math.max(0, call - 1))}>
-                −
-              </button>
-              <output className="stepper__value" aria-live="polite">
-                {shown(call)}
-              </output>
-              <button
-                type="button"
-                className="btn btn--icon"
-                aria-label="Call one higher"
-                onClick={() => setCall(Math.min(NUMBER_COUNT - 1, call + 1))}
-              >
-                +
-              </button>
+          <>
+            <div className="call__row">
+              <div className="stepper" role="group" aria-label="Your call">
+                <button type="button" className="btn btn--icon" aria-label="Call one lower" onClick={() => setCall(Math.max(0, call - 1))}>
+                  −
+                </button>
+                <output className="stepper__value" aria-live="polite">
+                  {shown(call)}
+                </output>
+                <button
+                  type="button"
+                  className="btn btn--icon"
+                  aria-label="Call one higher"
+                  onClick={() => setCall(Math.min(NUMBER_COUNT - 1, call + 1))}
+                >
+                  +
+                </button>
+              </div>
+              <p className="call__pick" data-chosen={chosen}>
+                {chosen ? (
+                  <>Your call. The suggestion was {shown(night.calls.best)}.</>
+                ) : (
+                  <>
+                    <span className="call__tag">Suggested</span> the best call on your read. Tap the strip or use{" "}
+                    {"−\u00a0and\u00a0+"} to change it.
+                  </>
+                )}
+              </p>
             </div>
             <p className="call__terms">
               Exact {signed(CALL_EXACT - CALL_FEE)} · within {CALL_NEAR_RANGE} {signed(CALL_NEAR - CALL_FEE)} · else {signed(-CALL_FEE)}
@@ -553,11 +596,11 @@ function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: Si
                 </>
               )}
             </p>
-          </div>
+          </>
         ) : (
-          <p className="call__terms">
-            Your guess, {shown(call)}, is sealed with your choice for the record. Only the last room&apos;s call scores.
-          </p>
+          view.room === night.rooms[0]?.view.room && (
+            <p className="call__terms">You name your number in the last room. Only that call counts.</p>
+          )
         )}
       </div>
 
@@ -566,6 +609,11 @@ function Side({ night, read, reacted, lens, call, setCall, choose, onAgain }: Si
           <p className="act__odds">
             If you stay: <strong>win {percent(odds.won)}</strong> · tie {percent(odds.tied)} · lose {percent(odds.lost)}
             {odds.holders === 0 && " (both fled: the pot is yours)"}
+          </p>
+        )}
+        {last && (
+          <p className="act__seal">
+            Stay or pass seals your call, <strong>{shown(call)}</strong>, with it.
           </p>
         )}
         <div className="act__buttons">
@@ -607,6 +655,22 @@ function callLine(call: CallOutcome, number: number): string {
     case "none":
       return "No call was sealed.";
   }
+}
+
+/**
+ * The last room's result, repeated in the panel while the night opens: on a phone the stamp on the table
+ * is above the screen by then.
+ */
+function LastResult({ night }: { night: NightController }) {
+  const room = night.current;
+  if (room === null || room.result === undefined) return null;
+  const delta = night.tally.deltas[room.view.room] ?? 0;
+  return (
+    <p className="last-result" data-result={room.result}>
+      {roomProfile(room.view.room).name}: <strong>{room.result === "passed" ? "you passed" : `you ${room.result}`}</strong>{" "}
+      <span data-sign={Math.sign(delta)}>{signed(delta)}</span>
+    </p>
+  );
 }
 
 /** In the chain's lens: this panel is the player's own, computed from what only their key may decrypt. */

@@ -16,11 +16,12 @@ import {
   ROOM_COUNT,
   STAY,
 } from "@rules";
+import { DUEL } from "@rules/duel";
 import { ROOMS, signed } from "../../components/night/cast.ts";
 
 export const metadata: Metadata = {
   title: "Rules",
-  description: "The rules of the Night in plain words, with every constant read from the rules engine.",
+  description: "The rules of the Night and the Duel in plain words, with every constant read from the rules engine.",
 };
 
 /** Every number on this page comes from the rules engine (packages/rules), never typed in by hand. */
@@ -33,20 +34,34 @@ export default function RulesPage() {
     nerve: NERVE[room] ?? { A: 0, B: 0 },
   }));
   const skittish = COIN_COUNT - 1;
+  const laps = Array.from({ length: DUEL.lapCount }, (_, lap) => ({ lap, ante: DUEL.ante[lap] ?? 0, stay: DUEL.stay[lap] ?? 0 }));
+  const antes = laps.reduce((total, { ante }) => total + ante, 0);
+  const stays = laps.reduce((total, { stay }) => total + stay, 0);
 
   return (
     <div className="page page--prose">
       <header className="prose-head">
         <p className="eyebrow">How to play</p>
-        <h1>The rules of the Night</h1>
+        <h1>The rules</h1>
         <p className="lede">
-          One player, the house&apos;s ghosts, {ROOM_COUNT} rooms. You wear a number nobody can decrypt until the night
-          is over, and you work it out from how the ghosts behave. Every number on this page is read from the same
-          rules engine the game, the contract tests and the verify page use.
+          Two games on one idea: you wear a number you cannot read. In the Night you play alone against the house&apos;s
+          ghosts. In the Duel, two to four people each read every number but their own. Every number on this page is read
+          from the same rules engine the game, the contract tests and the verify pages use.
+        </p>
+        <p className="rules-jump">
+          <a href="#night">The Night</a> · <a href="#duel">The Duel</a>
         </p>
       </header>
 
-      <section className="prose">
+      <section className="prose" id="night" aria-labelledby="night-title">
+        <h2 className="rules-part" id="night-title">
+          The Night
+        </h2>
+        <p>
+          One player, the house&apos;s ghosts, {ROOM_COUNT} rooms. You wear a number nobody can decrypt until the night
+          is over, and you work it out from how the ghosts behave.
+        </p>
+
         <h2>Your number</h2>
         <p>
           When you sit down, {ESCROW} chips move from your balance to the table (that is the most a night can cost) and
@@ -260,6 +275,168 @@ export default function RulesPage() {
         <p className="prose-cta">
           <Link className="btn btn--gold" href="/night">
             Play a practice night
+          </Link>
+        </p>
+      </section>
+
+      <section className="prose" id="duel" aria-labelledby="duel-title">
+        <h2 className="rules-part" id="duel-title">
+          The Duel
+        </h2>
+        <p>
+          The same idea, between people. Each seat&apos;s number is on every other seat&apos;s access list and not on its
+          own: the same ciphertext opens in your opponent&apos;s browser and is refused in yours. You read the others&apos;
+          numbers, they read yours, and you work out your own from what they do.
+        </p>
+
+        <h2>Seats and stakes</h2>
+        <p>
+          A table has {DUEL.minSeats} to {DUEL.maxSeats} seats. With {DUEL.minSeats} seats it is a <strong>Duel</strong>,
+          staked in test chips: when you sit, {DUEL.escrow} chips move into escrow. That is every ante, every stay, the
+          glance and the call ante added up ({antes} + {stays} + {DUEL.glanceCost} + {DUEL.callAnte}), so it is the most a
+          table can cost. With {DUEL.minSeats + 1} or {DUEL.maxSeats} seats it is a <strong>party table</strong>, played for
+          points: everyone starts on {DUEL.escrow} and no chips move. Any seat that can read your number could tell you
+          outside the game, so only two-seat tables carry stakes.
+        </p>
+        <p>
+          Every number, from 1 to {DUEL.numberCount}, is drawn when the last seat is taken, after every stake is locked.
+        </p>
+
+        <h2>Three laps</h2>
+        <p>
+          A table is {DUEL.lapCount} laps. At the start of each lap every seat pays the ante. Then every seat seals{" "}
+          <strong>Stay</strong> or <strong>Pass</strong>, all at once. A stay pays the lap&apos;s stay on top.
+        </p>
+
+        <div className="table-wrap">
+          <table className="data">
+            <caption>The laps, in chips</caption>
+            <thead>
+              <tr>
+                <th scope="col">Lap</th>
+                <th scope="col" className="num">
+                  Ante
+                </th>
+                <th scope="col" className="num">
+                  Stay
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {laps.map(({ lap, ante, stay }) => (
+                <tr key={lap}>
+                  <th scope="row">Lap {lap + 1}</th>
+                  <td className="num">{ante}</td>
+                  <td className="num">{stay}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>The pot</strong> is every ante and stay paid in the lap, any glance bought in it, and any carry. The
+          highest number among the seats that stayed takes it, so a seat that stays alone takes it outright.{" "}
+          <strong>Ties</strong> on the highest number split the pot, and any chip left over goes to the lowest-numbered seat. If
+          nobody stays, the whole pot <strong>carries</strong> into the next lap, and after the last lap into the call pot.
+        </p>
+        <p>
+          When a lap closes, every seat sees who stayed and who passed, and nothing more: if two or more stayed, who won
+          stays sealed until the flip. A seat that stays while looking at you is telling you something: most players stay
+          when the numbers they can see are low.
+        </p>
+
+        <h2>Glance and Show</h2>
+        <p>
+          <strong>Glance</strong> costs {DUEL.glanceCost} chips, paid into the pot of the lap that is open. It tells you,
+          and only you, one thing: is your number {DUEL.glanceLine + 1} or higher? You may glance once per table.
+          Everyone sees that you glanced, not the answer.
+        </p>
+        <p>
+          <strong>Show</strong> is free: it lets one other seat read its own number. You may show once per table. Everyone
+          sees that you did it, and whom you showed, but not the number.
+        </p>
+
+        <h2>The call</h2>
+        <p>
+          With your play in the last lap you also seal a call: the number you think you wear. Calls sealed in earlier laps
+          count for nothing. After the last lap every seat puts {DUEL.callAnte} into the <strong>call pot</strong>, on top
+          of any carry. The call closest to its caller&apos;s own number takes it; ties split it the same way as a lap. A
+          seat that did not play in the last lap has no call and cannot win it.
+        </p>
+
+        <h2>The escrow and the flip</h2>
+        <p>
+          After the last lap the table settles. It resolves the call pot, works out what each seat is paid back and, at a
+          Duel, pays it through the chip ledger: between 0 and {DUEL.minSeats * DUEL.escrow} chips. Every chip put in
+          comes back out to someone, so at a Duel the two amounts paid back always add up to{" "}
+          {DUEL.minSeats * DUEL.escrow}. If either
+          player&apos;s escrow never moved, the game is void and both get back exactly what they put in. Then every hidden
+          value opens with the key network&apos;s signatures, and the contract and your browser both replay the table.
+        </p>
+
+        <h2>The lap clock</h2>
+        <p>
+          Each lap has a clock of {Math.round(DUEL.lapSeconds / 60)} minutes. When every seat has played, the lap closes at
+          once. When the clock runs out, anyone may close it: a seat that has not played counts as a pass, and in the last
+          lap has no call. A play mined after that counts in the next lap, so play before the clock runs out. A table that
+          has not filled in {Math.round(DUEL.fillSeconds / 60)} minutes may be cancelled by anyone (its opener may cancel it
+          at any time), and every escrow that moved is refunded.
+        </p>
+
+        <div className="who">
+          <h2>Who can read what at a Duel</h2>
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th scope="col">Value</th>
+                  <th scope="col">During the table</th>
+                  <th scope="col">After the flip</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Your number</th>
+                  <td>every other seat; you only if someone shows it to you</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">The other seats&apos; numbers</th>
+                  <td>you, and every seat but the one wearing it</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Each Stay or Pass</th>
+                  <td>nobody until its lap closes, then every seat</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Calls</th>
+                  <td>nobody (sealed in each browser)</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Your glance</th>
+                  <td>you</td>
+                  <td>follows from your number</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pots and who took them</th>
+                  <td>nobody</td>
+                  <td>recomputed by the replay</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p className="prose-cta">
+          <Link className="btn btn--gold" href="/duel/practice">
+            Practice a Duel
+          </Link>{" "}
+          <Link className="btn btn--ghost" href="/duel/split">
+            Play both seats in one window
           </Link>
         </p>
       </section>

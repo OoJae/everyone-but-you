@@ -41,7 +41,12 @@ export function duelStageWords(stage: DuelStage | null, action: DuelAction, mode
         detail: practice ? "On chain, the key network decrypts only what is on your access list." : "Asking the key network for the values on your access list.",
       };
     case "opening":
-      return { title: "Opening the table", detail: "Every hidden value becomes public, with the key network's proof." };
+      return {
+        title: "Opening the table",
+        detail: practice
+          ? "The practice table turns every hidden value over. On chain each one is opened with the key network's proof."
+          : "Every hidden value becomes public, with the key network's proof.",
+      };
     case "proving":
       return { title: "Checking the signatures", detail: "The contract checks the opened values and replays the table." };
     case undefined:

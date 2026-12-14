@@ -207,7 +207,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+  padding: 0.45rem clamp(1rem, 4vw, 2.5rem);
   background: rgb(10 14 26 / 0.82);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
@@ -223,6 +223,8 @@ kbd {
   color: var(--cream);
   text-decoration: none;
   white-space: nowrap;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .brand-mark {
@@ -240,13 +242,22 @@ kbd {
 }
 
 .site-nav__links a {
-  display: inline-block;
-  padding: 0.35rem 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.2rem;
   color: var(--text-dim);
   font-size: 0.94rem;
+  white-space: nowrap;
   text-decoration: none;
   border-bottom: 2px solid transparent;
   transition: color 0.2s, border-color 0.2s;
+}
+
+.site-nav__short {
+  display: none;
 }
 
 .site-nav__links a:hover {
@@ -258,18 +269,46 @@ kbd {
   border-bottom-color: var(--gold);
 }
 
-/* On a phone the mark stands for the name (the link keeps its accessible name), so the links fit. */
+/*
+ * On a phone the mark stands for the name (the link keeps its accessible name) and the long labels get
+ * their short form, so the links fit on one line with 44 px tap targets. On the narrowest screens the
+ * links scroll sideways rather than wrap.
+ */
 @media (max-width: 560px) {
+  .site-nav {
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem 0.3rem 0.75rem;
+  }
+
+  .site-nav__brand {
+    justify-content: center;
+  }
+
   .site-nav__brand span {
     display: none;
   }
 
+  .site-nav nav {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
   .site-nav__links {
-    gap: 0.85rem;
+    gap: 0;
   }
 
   .site-nav__links a {
+    padding: 0 0.4rem;
     font-size: 0.9rem;
+  }
+
+  .site-nav__long {
+    display: none;
+  }
+
+  .site-nav__short {
+    display: inline;
   }
 }
 
@@ -391,9 +430,14 @@ kbd {
   margin-left: 0.15rem;
 }
 
-@media (hover: none) {
+/*
+ * Keyboard hints on the controls (Enter, S, P, M, C) mean nothing on a touch screen. Prose that names a
+ * key, such as the judges' page, keeps its <kbd>.
+ */
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
   .btn kbd,
-  .lens kbd {
+  .lens kbd,
+  .night kbd {
     display: none;
   }
 }
