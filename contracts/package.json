@@ -86,7 +86,9 @@
     "verify:sepolia": "hardhat verify-deployments --network sepolia",
     "export-abi": "hardhat run scripts/export-abi.ts",
     "play-night:localhost": "hardhat run scripts/play-night.ts --network localhost",
-    "play-night:sepolia": "hardhat run scripts/play-night.ts --network sepolia"
+    "play-night:sepolia": "hardhat run scripts/play-night.ts --network sepolia",
+    "play-duel:localhost": "hardhat run scripts/play-duel.ts --network localhost",
+    "play-duel:sepolia": "hardhat run scripts/play-duel.ts --network sepolia"
   },
   "overrides": {
     "ws@>=7.0.0 <7.5.10": ">=7.5.10",

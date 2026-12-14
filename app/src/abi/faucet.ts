@@ -2,7 +2,6 @@
 
 /** Address of Faucet per chain id. A chain without an entry has no deployment. */
 export const faucetAddress: Readonly<Partial<Record<number, `0x${string}`>>> = {
-  31337: "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
   11155111: "0x86dA7F2cfFcd90B06140D65836E1a79f3cEcBDeC",
 };
 

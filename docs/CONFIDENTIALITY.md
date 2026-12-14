@@ -4,7 +4,7 @@ What a public chain would leak in this game, what Everyone But You keeps encrypt
 
 ## The one-sentence version
 
-Your number's access list is everyone but you. In the solo Night, the game deployed today, no account at all can read it until the night is over. In the two-seat Duel designed in RULES.md (not built yet) the same ciphertext would decrypt in your opponent's browser and be refused in yours.
+Your number's access list is everyone but you. In the Duel the same ciphertext decrypts in your opponent's browser and is refused in yours; in the solo Night no account at all can read it until the night is over.
 
 ## Why the game cannot exist on a transparent chain
 
@@ -26,7 +26,7 @@ Your number's access list is everyone but you. In the solo Night, the game deplo
 
 | Value | Type | Who may decrypt it during play | Opened at the flip |
 |---|---|---|---|
-| Your number | `euint8` | **Nobody.** Not you, not the deployer, not the operator. In the planned Duel, the other seat only. | Yes |
+| Your number | `euint8` | **Nobody.** Not you, not the deployer, not the operator. In the Duel, every other seat and never you (see [DUEL.md](DUEL.md)). | Yes |
 | Ghost numbers | `euint8` | You | Yes |
 | Bolt flags (did each ghost run?) | `ebool` | You | Recomputed from the opened values |
 | Ghost coins (is the ghost skittish?) | `euint8` | Nobody | Yes |
@@ -59,7 +59,7 @@ Some things cannot be hidden on Ethereum, and the design makes them carry no inf
 
 ## The access list as a rule, honestly stated
 
-The protocol lets any account that may decrypt a value add another account to its access list. So in the planned Duel the other seat could show you your own number at any time. The design turns this into a rule instead of hiding it:
+The protocol lets any account that may decrypt a value add another account to its access list. So in the Duel the other seat could show you your own number at any time. The game turns this into a rule instead of hiding it:
 
 - **Show** is a legal move in the Duel: it proves to the other seat what they are wearing.
 - Stakes are allowed only at two-seat tables, because there the only account that could help you is the one you are playing against.

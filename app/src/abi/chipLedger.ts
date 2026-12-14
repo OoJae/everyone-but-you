@@ -2,7 +2,6 @@
 
 /** Address of ChipLedger per chain id. A chain without an entry has no deployment. */
 export const chipLedgerAddress: Readonly<Partial<Record<number, `0x${string}`>>> = {
-  31337: "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
   11155111: "0x2b9100Bb25b15802Fe904Bf539B4f69Bd8378a95",
 };
 

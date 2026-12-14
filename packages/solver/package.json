@@ -2,7 +2,7 @@
   "name": "@everyone-but-you/solver",
   "version": "1.0.0",
   "private": true,
-  "description": "Solves the Night exactly, searches its constants and weighs PRESS. Results: RESULTS.md.",
+  "description": "Solves the Night exactly, searches its constants and weighs PRESS (RESULTS.md); solves the Duel and fits its bot (DUEL-RESULTS.md).",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -12,7 +12,9 @@
     "search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search.ts",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "press": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/press-main.ts"
+    "press": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/press-main.ts",
+    "duel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/duel/main.ts",
+    "duel-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/duel/search.ts"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

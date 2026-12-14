@@ -326,6 +326,15 @@ function ProofStatus({ facts, opened, txs, onProven }: { facts: NightFacts; open
       </p>
     );
   }
+  if (prove.kind === "done") {
+    // The proof is mined but the RPC may still serve the night's state from before it: say so from the receipt.
+    return (
+      <p className={styles.note} role="status">
+        <Fact ok>Proven on chain.</Fact> The contract checked the key network&rsquo;s signatures over these{" "}
+        {OPENED_COUNT} values and replayed the night in plain Solidity in <TxLink hash={prove.txHash} />.
+      </p>
+    );
+  }
   return (
     <div className={styles.attempt}>
       <p className={styles.note}>
@@ -338,11 +347,6 @@ function ProofStatus({ facts, opened, txs, onProven }: { facts: NightFacts; open
           Prove this night on chain
         </button>
         {prove.kind === "working" && <span role="status">{prove.step}…</span>}
-        {prove.kind === "done" && (
-          <span role="status">
-            Proven in <TxLink hash={prove.txHash} />.
-          </span>
-        )}
         {prove.kind === "failed" && <span role="alert">{prove.message}</span>}
       </div>
     </div>

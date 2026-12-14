@@ -2,7 +2,6 @@
 
 /** Address of Night per chain id. A chain without an entry has no deployment. */
 export const nightAddress: Readonly<Partial<Record<number, `0x${string}`>>> = {
-  31337: "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
   11155111: "0x63Dcd03dc6Ac54889F0A8E64d81220F8EaAac50A",
 };
 

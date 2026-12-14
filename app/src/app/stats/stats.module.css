@@ -1,0 +1,174 @@
+/*
+ * Styling for /stats beyond what it borrows from verify.module.css: the count tiles, the histogram
+ * and the progress bar. Colours and fonts come from the site's custom properties (globals.css), with
+ * plain fallbacks so the page reads without them.
+ */
+
+.progress {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.bar {
+  width: 100%;
+  height: 0.55rem;
+  accent-color: var(--gold, #e3b456);
+}
+
+/* Count tiles */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.tile {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.tile dt {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim, inherit);
+}
+
+.tile dd {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+}
+
+.tileValue {
+  font-family: var(--font-display, serif);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: var(--cream, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.tileNote {
+  font-size: 0.82rem;
+  color: var(--text-dim, inherit);
+}
+
+/* Histogram: one series, bars up to 24px with a 2px gap, 4px rounded tops, a dashed reference line. */
+
+.figure {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.readout {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 0.9rem;
+  color: var(--text-dim, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  box-sizing: border-box;
+  height: 12rem;
+  padding-top: 1.4rem;
+  border-bottom: 1px solid var(--line-strong, rgba(255, 255, 255, 0.3));
+}
+
+.bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+
+.column {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: crosshair;
+}
+
+.mark {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--gold, #e3b456);
+}
+
+.column:hover .mark,
+.columnActive .mark {
+  background: var(--gold-hi, #f6d58a);
+}
+
+.expected {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--text-dim, #8a8f9c);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.expected span {
+  position: absolute;
+  right: 0;
+  bottom: 0.15rem;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-dim, inherit);
+  background: var(--ink-1, transparent);
+  border-radius: 4px;
+}
+
+.axis {
+  position: relative;
+  height: 1.2rem;
+  font-size: 0.75rem;
+  color: var(--text-dim, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+/* Chips */
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+}
+
+.big {
+  font-family: var(--font-display, serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--cream, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.here th,
+.here td {
+  background: rgb(227 180 86 / 0.08);
+}
+
+.small {
+  font-size: 0.82rem;
+  color: var(--text-dim, inherit);
+}

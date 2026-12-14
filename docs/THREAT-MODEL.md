@@ -9,7 +9,7 @@ How a player, an observer or the operator could try to cheat Everyone But You, a
 | Decrypt the number through the relayer | The number's handle has no account on its access list during a night. The key network refuses. Shown live on the break-it page. |
 | Simulate a transaction with `eth_call` to read a draw | A simulation returns an encrypted handle, never a value. |
 | Read the ghosts' coins to know who is bluffing | Coins are granted to no account. |
-| Ask a friend's account to decrypt it | In the Night no account is on the list, so there is nobody to ask. In the planned Duel (not built) the other seat could show you; the design makes that a legal move (Show) and limits stakes to two seats for that reason. |
+| Ask a friend's account to decrypt it | In the Night no account is on the list, so there is nobody to ask. In the Duel the other seat could show you; that is a legal move (Show), stakes are limited to two seats for that reason, and the verify page checks the ACL for every grant of a seat's own number. A delegation of user decryption (`delegateForUserDecryption`) is not searched yet; see DUEL.md. |
 | Grant themselves access through the protocol's ACL contract | Only an account already on the list may extend it, and none is. Covered by the access-control tests. |
 
 ## A player trying to win without risk
@@ -49,3 +49,5 @@ How a player, an observer or the operator could try to cheat Everyone But You, a
 - **Sybil accounts on testnet.** Test chips are free, so one person can play many nights from many keys. That cannot buy information about any single night, and with a negative-expectation optimum it cannot drain the house on average.
 - **Chain reorganisations.** Access grants reach the key network once a block includes them. A decryption followed by a deep reorganisation is a theoretical concern on Sepolia and is not mitigated.
 - **Trust in the protocol.** Correct encrypted computation assumes an honest majority of coprocessors, and decryption assumes the key network's threshold (7 of 13 on Sepolia). See [CONFIDENTIALITY.md](CONFIDENTIALITY.md).
+- **An empty input proof in `Night.act`.** `FHE.fromExternal` with an empty proof skips input verification and only checks that the sender may use the handle. The Duel refuses such a play (`MissingInputProof`); the Night, deployed before this was found, does not. A player who sends one can only hurt their own night: a wrong-typed STAY reverts in the same `act`, and a wrong-typed call in room 0 or 1 could leave their own night unprovable on chain. It cannot touch another player's night or the payout the contract computed.
+- **A late Duel play.** `play` and `glance` apply to the lap that is open when they are mined. A play mined just after someone else closed the lap on its clock counts in the next lap. The app warns when a lap's clock has run out.

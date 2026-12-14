@@ -6,6 +6,7 @@ export interface AddressBook {
   readonly chipLedger?: `0x${string}`;
   readonly faucet?: `0x${string}`;
   readonly smoke?: `0x${string}`;
+  readonly duel?: `0x${string}`;
   readonly usdt?: `0x${string}`;
   readonly confidentialUsdt?: `0x${string}`;
 }
@@ -25,6 +26,7 @@ export const addresses: Readonly<Partial<Record<number, AddressBook>>> = {
     chipLedger: "0x2b9100Bb25b15802Fe904Bf539B4f69Bd8378a95",
     faucet: "0x86dA7F2cfFcd90B06140D65836E1a79f3cEcBDeC",
     smoke: "0x052e161c6a48660e07c5A2a508c116D789660419",
+    duel: "0x45F6E85d69184de355Ab870A9d8D9AD9ea1F3fcB",
     usdt: "0xa7dA08FafDC9097Cc0E7D4f113A61e31d7e8e9b0",
     confidentialUsdt: "0x4E7B06D78965594eB5EF5414c357ca21E1554491",
   },

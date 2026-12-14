@@ -1,7 +1,8 @@
 # Everyone But You: contracts
 
 The onchain half of Everyone But You, on FHEVM (Hardhat 2, `@fhevm/solidity` 0.11). The rules are in
-[../docs/RULES.md](../docs/RULES.md) and the design in [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+[../docs/RULES.md](../docs/RULES.md), the design in [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), and the Duel's
+spec in [../docs/DUEL.md](../docs/DUEL.md).
 
 > This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
@@ -15,7 +16,10 @@ The onchain half of Everyone But You, on FHEVM (Hardhat 2, `@fhevm/solidity` 0.1
 | `contracts/Faucet.sol`            | Test chips in one transaction, and the house bankroll of each table.                                                                                             |
 | `contracts/Smoke.sol`             | The core claim in thirty lines: a number everyone can decrypt but its wearer.                                                                                    |
 | `contracts/interfaces/INight.sol` | The Night's interface: functions, events, errors, views.                                                                                                         |
-| `contracts/test/`                 | Test-only harnesses: `NightRulesHarness` exposes `NightRules`; `PlantedNight` is the real Night with draws a test may plant.                                     |
+| `contracts/Duel.sol`              | The table game for 2 to 4 seats. Each seat may decrypt every number but its own. Escrow and payouts at two-seat tables only.                                     |
+| `contracts/DuelRules.sol`         | The Duel's rules as pure Solidity on plain values, its constants, and `replay`, which `proveDuel` runs on the opened values.                                     |
+| `contracts/interfaces/IDuel.sol`  | The Duel's interface: functions, events, errors, views.                                                                                                          |
+| `contracts/test/`                 | Test-only harnesses: `NightRulesHarness` and `DuelRulesHarness` expose the plain rules; `PlantedNight` and `PlantedDuel` are the real games with planted draws.  |
 | `contracts/mocks/`                | Local stand-ins for the two Sepolia tokens.                                                                                                                      |
 
 ## How the Night keeps its promises
@@ -34,6 +38,20 @@ The onchain half of Everyone But You, on FHEVM (Hardhat 2, `@fhevm/solidity` 0.1
 - **Three implementations, one set of rules.** Encrypted in `Night`, plain in `NightRules`, TypeScript in
   `packages/rules`. The tests hold all three to each other.
 
+## How the Duel keeps its promises
+
+- **Everyone but you.** When the table fills, each number is granted to every other seat and to the contract, never to
+  its own seat. The tests read the access list at 2, 3 and 4 seats: a seat may decrypt the others' numbers, its own
+  glance bit and, once a lap closes, every STAY flag of that lap; it is refused its own number, the others' calls, the
+  running `owed` and the funded bits.
+- **Same shape whatever the values.** A lap is resolved with `FHE.select` only. The tests compare the coprocessor
+  operations and log shapes of a STAY and a PASS, of a closing and a non-closing play, of a funded and an unfunded seat.
+- **Anyone can check a finished table.** `settle` makes every value in `handlesToOpen` publicly decryptable in one call.
+  `proveDuel` checks the key network's signatures, replays the table with `DuelRules`, and refuses the values unless the
+  replay gives the opened `owed` for every seat.
+- **Three implementations, one set of rules.** Encrypted in `Duel`, plain in `DuelRules`, TypeScript in
+  `packages/rules/src/duel.ts`. `test/DuelDifferential.ts` holds all three to each other on random tables.
+
 ## Commands
 
 ```bash
@@ -47,22 +65,28 @@ npm run coverage
 
 ### Tests
 
-| Suite                       | What it holds                                                                                                                                                                                                                                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `test/Night.ts`             | Every function, event and revert of the Night; the access list room by room; uniform shape; settlement funded, unfunded and under-funded; a house that cannot pay in full; expiry in each room by a stranger; every row of the room table with planted draws.                                                 |
-| `test/NightDifferential.ts` | 64 random nights on the real Night and 24 on planted edge cases, some expired in each room: the engine's replay of the opened values gives the opened `owed`, every room the player decrypted is the engine's, the ledger moved exactly that, `proveNight` accepts the real proof and refuses altered values. |
-| `test/NightRules.ts`        | `NightRules` against the engine: constants, every boundary combination (numbers at the nerves, ties, both bolted with a carry), 20,000 random rooms, all 4,096 calls, 4,200 random nights, every malformed reveal.                                                                                            |
-| `test/Costs.ts`             | Gas and HCU of every state-changing function, a 6,000,000 gas ceiling per transaction, and the 24 KB code size limit.                                                                                                                                                                                         |
-| `test/PlayNight.ts`         | `scripts/play-night.ts` end to end in the mock, from an account without chips to a proven night, and resuming a night in progress.                                                                                                                                                                            |
-| `test/Deployment.ts`        | The deploy scripts, as `npx hardhat deploy` runs them.                                                                                                                                                                                                                                                        |
-| Others                      | `ChipLedger`, `Faucet`, `Smoke`, the token mocks.                                                                                                                                                                                                                                                             |
+| Suite                       | What it holds                                                                                                                                                                                                                                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test/Night.ts`             | Every function, event and revert of the Night; the access list room by room; uniform shape; settlement funded, unfunded and under-funded; a house that cannot pay in full; expiry in each room by a stranger; every row of the room table with planted draws.                                                     |
+| `test/NightDifferential.ts` | 64 random nights on the real Night and 24 on planted edge cases, some expired in each room: the engine's replay of the opened values gives the opened `owed`, every room the player decrypted is the engine's, the ledger moved exactly that, `proveNight` accepts the real proof and refuses altered values.     |
+| `test/NightRules.ts`        | `NightRules` against the engine: constants, every boundary combination (numbers at the nerves, ties, both bolted with a carry), 20,000 random rooms, all 4,096 calls, 4,200 random nights, every malformed reveal.                                                                                                |
+| `test/Costs.ts`             | Gas and HCU of every state-changing function, a 6,000,000 gas ceiling per transaction, and the 24 KB code size limit.                                                                                                                                                                                             |
+| `test/PlayNight.ts`         | `scripts/play-night.ts` end to end in the mock, from an account without chips to a proven night, and resuming a night in progress.                                                                                                                                                                                |
+| `test/Duel.ts`              | Every function, event and revert of the Duel; every state change; who may decrypt what at 2, 3 and 4 seats; same shape; refunds and payouts adding up; party tables; `proveDuel` against altered values; five planted tables with hand-computed results.                                                          |
+| `test/DuelDifferential.ts`  | 30 random tables on the real Duel and 30 on planted numbers, at 2 to 4 seats, with missing plays, glances, short and never-funded seats: the opened `owed`, `DuelRules.replay` and the engine's `settleDuel` agree, lap by lap; the ledger moved exactly the engine's `payouts`; `proveDuel` accepts and refuses. |
+| `test/DuelRules.ts`         | `DuelRules` alone: constants, every split, payouts, hand-computed tables, 3,000 random tables that keep the chips and the bounds, every malformed table.                                                                                                                                                          |
+| `test/DuelCosts.ts`         | Gas and HCU of every Duel call at 2, 3 and 4 seats, a 5,000,000 gas budget per call, and the 24 KB code size limit.                                                                                                                                                                                               |
+| `test/PlayDuel.ts`          | `scripts/play-duel.ts` end to end in the mock: two seats to a proven table, the derived second seat with its gas top-up, and resuming a table in progress.                                                                                                                                                        |
+| `test/Deployment.ts`        | The deploy scripts, as `npx hardhat deploy` runs them.                                                                                                                                                                                                                                                            |
+| Others                      | `ChipLedger`, `Faucet`, `Smoke`, the token mocks.                                                                                                                                                                                                                                                                 |
 
 ### Local node
 
 ```bash
 npm run chain                          # a Hardhat node with the FHEVM mock on port 8545
-npm run deploy:localhost               # tokens, Smoke, ChipLedger, Faucet, Night (registered and seeded)
+npm run deploy:localhost               # tokens, Smoke, ChipLedger, Faucet, Night (registered and seeded), Duel (registered)
 npm run play-night:localhost           # one whole night, logged step by step, then proven
+npm run play-duel:localhost            # one whole two-seat Duel, logged step by step, then proven
 npm run export-abi                     # ABIs and addresses into app/src/abi/
 ```
 
@@ -86,6 +110,19 @@ npx hardhat night:seed --network sepolia --chips 250000   # top up the house ban
 `scripts/play-night.ts` plays with `PLAYER_PRIVATE_KEY` instead of the deployer when it is set, takes fixed choices from
 `NIGHT_CHOICES=stay,pass,stay`, drips from the faucet when the player holds less than the escrow, and resumes a night
 already in progress.
+
+The Duel is deployed at `0x45F6E85d69184de355Ab870A9d8D9AD9ea1F3fcB` and registered with the ledger (deploy
+[`0x0c0a3f55…8a8`](https://eth-sepolia.blockscout.com/tx/0x0c0a3f5523d384ef2fd9749171fb27b0e6ffb7091a4ff2e131248e96cf8c39a8)).
+On a fresh network `npm run deploy:sepolia` deploys it (`deploy/05_duel.ts`) and registers it; contracts already
+deployed are left as they are. Then:
+
+```bash
+npm run play-duel:sepolia              # one whole two-seat Duel on Sepolia, then proveDuel
+npm run export-abi                     # write the Duel's Sepolia address into app/src/abi/
+```
+
+`scripts/play-duel.ts` plays seat 0 with the deployer (or `PLAYER_PRIVATE_KEY`). Seat 1 is a key derived from a
+signature by seat 0, so a rerun finds the same account; seat 0 sends it gas when it runs low. Nothing secret is printed.
 
 ## Changing the constants
 
@@ -127,6 +164,44 @@ At December 2026 fees (about 0.001 gwei base) a whole night costs a guest about 
 
 Limits per transaction: 20,000,000 HCU and 5,000,000 HCU depth on Sepolia; this project keeps every transaction under
 6,000,000 gas (16,777,216 is the cap). `Night` is 16,004 bytes of code against the 24,576 byte limit.
+
+## Duel costs
+
+Measured by `test/DuelCosts.ts` in the local mock. Each cell is gas / HCU / HCU depth. Two-seat tables escrow and pay;
+tables of 3 and 4 seats move no chips. A play that closes a lap resolves it; `closeLap` does the same for a lap whose
+deadline passed. A closing play is the worst of the three laps (the HCU is the same in each).
+
+| Call                                  | 2 seats                           | 3 seats                           | 4 seats                           |
+| ------------------------------------- | --------------------------------- | --------------------------------- | --------------------------------- |
+| `open`                                | 449,607 / 495,064 / 333,000       | 189,547 / 0 / 0                   | 189,547 / 0 / 0                   |
+| `sit`, not the last seat              | -                                 | 98,563 / 0 / 0                    | 98,563 / 0 / 0                    |
+| `sit`, fills the table and deals      | 690,460 / 541,128 / 333,000       | 570,811 / 69,064 / 23,000         | 791,972 / 92,064 / 23,000         |
+| `glance`                              | 138,981 / 52,000 / 52,000         | 138,981 / 52,000 / 52,000         | 138,981 / 52,000 / 52,000         |
+| `show`                                | 77,036 / 0 / 0                    | 77,036 / 0 / 0                    | 77,036 / 0 / 0                    |
+| `play`, not closing                   | 250,176 / 31,000 / 31,000         | 252,437 / 31,000 / 31,000         | 254,722 / 31,000 / 31,000         |
+| `play`, closes a lap                  | 929,666 / 2,110,162 / 685,064     | 1,358,472 / 3,922,196 / 1,184,032 | 1,840,301 / 5,147,230 / 1,327,032 |
+| `closeLap`                            | 574,651 / 2,079,162 / 685,064     | 857,255 / 3,891,196 / 1,184,032   | 1,140,070 / 5,116,230 / 1,327,032 |
+| `settle` (pays at 2 seats, opens all) | 1,300,506 / 4,062,226 / 1,997,064 | 1,217,246 / 3,828,132 / 1,077,032 | 1,639,397 / 5,068,166 / 1,339,032 |
+| `proveDuel`                           | 284,404 / 0 / 0                   | 291,988 / 0 / 0                   | 330,582 / 0 / 0                   |
+| `cancel` (refunds the funded seat)    | 257,287 / 598,064 / 436,032       | -                                 | -                                 |
+
+Every call stays below 2,000,000 mock gas, 5,200,000 HCU and 2,000,000 HCU depth, against the 20,000,000 HCU and
+5,000,000 HCU depth limits per transaction.
+
+Measured on Sepolia (December 14, 2026; table 1 of the Duel, two seats, played by `npm run play-duel:sepolia`):
+
+| Call                                  |   Sepolia gas |
+| ------------------------------------- | ------------: |
+| `open` (escrows seat 0)               |     1,786,040 |
+| `sit`, fills the table and deals      |     2,534,132 |
+| `glance`                              |       441,459 |
+| `play`, not closing                   | 663,905 to 783,326 |
+| `play`, closes a lap                  | 2,135,797 to 2,250,073 |
+| `settle` (pays both seats, opens 14 values) | 3,703,936 |
+| `proveDuel` (13-signer key network)   |       807,511 |
+
+At two seats Sepolia charged 2.4 to 4.0 times the mock's gas. By the same ratios a 4-seat closing play or `settle` should
+cost about 4.5 to 5.5 million gas, under the 6,000,000 budget; 3- and 4-seat tables have not been measured on Sepolia. `Duel` is 22,642 bytes of code against the 24,576 byte limit.
 
 ## License
 

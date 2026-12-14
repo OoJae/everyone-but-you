@@ -63,6 +63,10 @@ export const env = {
     "NEXT_PUBLIC_FAUCET_ADDRESS",
     process.env.NEXT_PUBLIC_FAUCET_ADDRESS,
   ),
+  duelAddress: parseOptionalAddress(
+    "NEXT_PUBLIC_DUEL_ADDRESS",
+    process.env.NEXT_PUBLIC_DUEL_ADDRESS,
+  ),
   cusdtAddress: parseOptionalAddress(
     "NEXT_PUBLIC_CUSDT_ADDRESS",
     process.env.NEXT_PUBLIC_CUSDT_ADDRESS || (chainMode === "sepolia" ? SEPOLIA_CUSDT : ""),

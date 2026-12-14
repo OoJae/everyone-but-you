@@ -8,6 +8,7 @@
  */
 import type { Abi, Address } from "viem";
 import { chipLedgerAbi, chipLedgerAddress } from "../abi/chipLedger.ts";
+import { duelAbi, duelAddress } from "../abi/duel.ts";
 import { faucetAbi, faucetAddress } from "../abi/faucet.ts";
 import { nightAbi, nightAddress } from "../abi/night.ts";
 import { smokeAbi, smokeAddress } from "../abi/smoke.ts";
@@ -54,6 +55,12 @@ export const contracts = {
     envVar: "NEXT_PUBLIC_FAUCET_ADDRESS",
     abi: faucetAbi,
     address: addressFor(env.faucetAddress, faucetAddress),
+  },
+  duel: {
+    label: "Duel",
+    envVar: "NEXT_PUBLIC_DUEL_ADDRESS",
+    abi: duelAbi,
+    address: addressFor(env.duelAddress, duelAddress),
   },
 } as const satisfies Record<string, ContractEntry<Abi>>;
 
@@ -131,4 +138,37 @@ export const NIGHT_GAS = {
   prove: 1_200_000n,
   /** Mints, wraps and deposits through the confidential token into the ledger. */
   drip: 5_000_000n,
+} as const;
+
+/**
+ * Gas limits for the Duel and the party table. Generous placeholders until the Duel is measured on
+ * Sepolia; unused gas is not charged, and a guest only needs `limit * maxFeePerGas` in hand, which at
+ * Sepolia's fees is far below what the sponsor sends.
+ *
+ * Which `play` closes a lap, and which `sit` fills a table, depends on what the other seats send
+ * first, so the driver sends every play with `closingPlay` and every sit with `fillingSit`: a lower
+ * limit that turned out to be the closing one would run out of gas. `play` and `sit` are kept for
+ * scripts that know the order.
+ */
+export const DUEL_GAS = {
+  /** Opens a table; two-seat tables also escrow through the ledger. */
+  open: 6_000_000n,
+  /** Takes a seat that does not fill the table. */
+  sit: 6_000_000n,
+  /** Takes the last seat: escrows, draws every number and grants each to every other seat. */
+  fillingSit: 10_000_000n,
+  /** Seals a STAY or PASS and a call, when the lap stays open. */
+  play: 5_000_000n,
+  /** The play that completes the lap and resolves its pot under encryption. */
+  closingPlay: 12_000_000n,
+  /** Closes a lap whose clock ran out. */
+  closeLap: 12_000_000n,
+  glance: 2_000_000n,
+  show: 1_000_000n,
+  /** Resolves the call pot, pays through the ledger and opens every hidden value. */
+  settle: 14_000_000n,
+  /** Recovers the key network's signatures and replays the table in plain Solidity. */
+  prove: 3_000_000n,
+  /** Cancels a table that never filled; two-seat tables refund each escrow. */
+  cancel: 6_000_000n,
 } as const;

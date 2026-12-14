@@ -44,6 +44,8 @@ const EXPORTS: Export[] = [
   { contract: "ChipLedger", module: "chipLedger" },
   { contract: "Faucet", module: "faucet" },
   { contract: "Smoke", module: "smoke" },
+  // Duel's ABI is IDuel's plus its public constants, its ledger and two extra errors.
+  { contract: "Duel", module: "duel" },
 ];
 
 // The tokens are named after what they are, not after the local mocks: on Sepolia the official contracts

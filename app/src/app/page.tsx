@@ -132,6 +132,28 @@ export default function Home() {
           </Link>
         </p>
       </section>
+
+      <section className="beats" aria-labelledby="duel-title">
+        <h2 id="duel-title" className="beats__title">
+          The Duel: a table for two to four
+        </h2>
+        <p className="lede">
+          Here the other players are the ghosts. Your number is on every other seat&apos;s access list and not on yours:
+          the same ciphertext decrypts in your opponent&apos;s browser and is refused in yours. Three laps of STAY or PASS,
+          then every seat names its own number. Two seats play for test chips, three or four for points.
+        </p>
+        <div className="hero__actions">
+          <Link className="btn btn--gold" href="/duel">
+            Open the Duel
+          </Link>
+          <Link className="btn btn--ghost" href="/duel/practice">
+            Practice against the house
+          </Link>
+          <Link className="btn btn--ghost" href="/duel/split">
+            Both seats, one screen
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

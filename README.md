@@ -8,6 +8,13 @@ the ghosts at the table react to it, and no account (yours included) can decrypt
 hidden value opens with the key network's signatures, the contract replays the night in plain Solidity, and your
 browser replays it again.
 
+Two ways to play:
+
+- **The Night** (solo, about 3 minutes): you against the house's ghosts. Nobody at all can read your number until the
+  night is over; you work it out from which ghosts lose their nerve when they look at you.
+- **The Duel** (two people, or one judge playing both seats in one window): each of you reads the other's number and
+  never your own. The same ciphertext decrypts in your opponent's browser and is refused in yours.
+
 > This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
 | | |
@@ -17,6 +24,10 @@ browser replays it again.
 | **For judges** | https://web-production-c6efb122.up.railway.app/judges |
 | **Try to break it** | https://web-production-c6efb122.up.railway.app/break-it |
 | **Practice** (offline rules engine, instant) | https://web-production-c6efb122.up.railway.app/night |
+| **Duel, both seats in one window** (no wallet, about 4.5 minutes) | https://web-production-c6efb122.up.railway.app/duel/split |
+| **Duel against the house bot** (offline, instant) | https://web-production-c6efb122.up.railway.app/duel/practice |
+| **Verify a finished duel** (no wallet) | https://web-production-c6efb122.up.railway.app/verify/duel/2 |
+| **Stats from every night** (replayed in your browser) | https://web-production-c6efb122.up.railway.app/stats |
 
 ## Deployed on Sepolia
 
@@ -24,9 +35,10 @@ Source verified on Blockscout.
 
 | Contract | Address |
 |---|---|
-| `Night` (the game) | [`0x63Dcd03dc6Ac54889F0A8E64d81220F8EaAac50A`](https://eth-sepolia.blockscout.com/address/0x63Dcd03dc6Ac54889F0A8E64d81220F8EaAac50A#code) |
+| `Night` (the solo game) | [`0x63Dcd03dc6Ac54889F0A8E64d81220F8EaAac50A`](https://eth-sepolia.blockscout.com/address/0x63Dcd03dc6Ac54889F0A8E64d81220F8EaAac50A#code) |
 | `ChipLedger` (encrypted chip balances, ERC-7984 backed) | [`0x2b9100Bb25b15802Fe904Bf539B4f69Bd8378a95`](https://eth-sepolia.blockscout.com/address/0x2b9100Bb25b15802Fe904Bf539B4f69Bd8378a95#code) |
 | `Faucet` (test chips in one transaction) | [`0x86dA7F2cfFcd90B06140D65836E1a79f3cEcBDeC`](https://eth-sepolia.blockscout.com/address/0x86dA7F2cfFcd90B06140D65836E1a79f3cEcBDeC#code) |
+| `Duel` (2 to 4 seats; each reads every number but its own) | [`0x45F6E85d69184de355Ab870A9d8D9AD9ea1F3fcB`](https://eth-sepolia.blockscout.com/address/0x45F6E85d69184de355Ab870A9d8D9AD9ea1F3fcB#code) |
 | `Smoke` (the core rule on its own) | [`0x052e161c6a48660e07c5A2a508c116D789660419`](https://eth-sepolia.blockscout.com/address/0x052e161c6a48660e07c5A2a508c116D789660419#code) |
 | cUSDT mock (official ERC-7984 wrapper) | [`0x4E7B06D78965594eB5EF5414c357ca21E1554491`](https://eth-sepolia.blockscout.com/address/0x4E7B06D78965594eB5EF5414c357ca21E1554491) |
 | USDT mock (official, underlying) | [`0xa7dA08FafDC9097Cc0E7D4f113A61e31d7e8e9b0`](https://eth-sepolia.blockscout.com/address/0xa7dA08FafDC9097Cc0E7D4f113A61e31d7e8e9b0) |
@@ -38,6 +50,13 @@ Nights already played and proven on Sepolia, each with every transaction linked 
 | [#1](https://web-production-c6efb122.up.railway.app/verify/1) | `contracts/scripts/play-night.ts` | wore 20, paid back 13 of 20 | matches, proven |
 | [#2](https://web-production-c6efb122.up.railway.app/verify/2) | a guest in a browser | wore 46, paid back 42 of 20 | matches, proven |
 | [#3](https://web-production-c6efb122.up.railway.app/verify/3) | a fresh guest on the hosted site | wore 46, paid back 38 of 20 | matches, proven |
+
+Duels played and proven on Sepolia:
+
+| Table | Played by | Result | Replay |
+|---|---|---|---|
+| [#1](https://web-production-c6efb122.up.railway.app/verify/duel/1) | `contracts/scripts/play-duel.ts` | wore 53 and 51, paid back 32 and 16 of 24 each | matches, proven [`0xd3125977…a42f`](https://eth-sepolia.blockscout.com/tx/0xd31259771cea45716bcab2cde7634952e1d641268c7980167ff024eab5fda42f) |
+| [#2](https://web-production-c6efb122.up.railway.app/verify/duel/2) | both seats in one browser (`/duel/split`) | wore 34 and 2, paid back 28 and 20 of 24 each | matches, proven [`0xaeb4f888…21f5`](https://eth-sepolia.blockscout.com/tx/0xaeb4f888458a1b91c3ce559fbb2e4adcca67d989f849d6b8816f8ddb708b21f5) |
 
 ## Play and verify one night
 
@@ -56,6 +75,24 @@ Nights already played and proven on Sepolia, each with every transaction linked 
    access list (nobody), every transaction, every room.
 
 Rules in full: [docs/RULES.md](docs/RULES.md), or `/rules` on the site.
+
+## Play and verify one duel, alone
+
+1. Open **Duel, both seats in one window** and press **Deal a duel**. Two guest keys live in this browser: guest a opens a
+   two-seat table and escrows 24 chips, guest b sits and escrows 24, and that transaction draws both numbers.
+2. The strip between the two panes shows seat 1's number as one handle on chain: **refused** on seat 1's side, decrypted
+   on seat 2's. Each pane asks the key network only for what its own key may read.
+3. Three laps. Every seat pays the ante (1, 1, 5) and seals **Stay** (pay 2, 2, 8 more) or **Pass**. Choices are
+   readable by the contract alone until the lap closes, then every seat sees them. A lone stayer takes the pot; when
+   two stay, the higher number takes it, sealed until the flip. Reading the other seat's stays while they look at your
+   number is the whole game.
+4. **Glance** (4 chips, once): one encrypted bit, only for you, says whether your number is 33 or higher. **Show** (once):
+   hand the other seat its own number; everyone sees that you did, not the number.
+5. With the last lap each seat names its number; the closest call takes the call pot. Then `settle` pays both seats and
+   opens every hidden value, the browser replays the table, and **Verify on chain** proves it with `proveDuel`.
+
+The full rules, the settlement formulas and the encrypted flow: [docs/DUEL.md](docs/DUEL.md). Three- and four-seat
+party tables play for points: open one from `/duel` and send the invite link.
 
 ## Why it only works with encrypted state
 
@@ -121,40 +158,41 @@ every deliberately broken variant.
 
 | Requirement | Evidence |
 |---|---|
-| Game on the Zama Protocol, deployed on Sepolia | Contracts above; nights #1 to #3 proven on chain |
+| Game on the Zama Protocol, deployed on Sepolia | Contracts above; nights #1 to #3 and duels #1 and #2 proven on chain |
 | Only works because state is encrypted | The table above; `/break-it` makes five live attempts against the deployed contracts and shows each refusal |
 | Onchain randomness | `FHE.randEuint8` for every hidden value, drawn after the stake (`contracts/contracts/Night.sol`) |
-| Verifiable outcomes | `proveNight` on chain, `/verify/<id>` in any browser, both replaying the opened values |
+| Verifiable outcomes | `proveNight` and `proveDuel` on chain, `/verify/<id>` and `/verify/duel/<id>` in any browser, all replaying the opened values; `/stats` replays every night and tests the draws for uniformity |
 | ERC-7984 confidential tokens | Chips are the official cUSDT mock, held in `ChipLedger` as encrypted balances; deposits use `confidentialTransferAndCall` |
-| End to end on Sepolia | A guest plays from a fresh browser with no wallet: sponsor, faucet, enter, three sealed acts, flip, proof |
-| Tested | 530 tests across contracts, rules engine, solver, independent checker and app (below) |
-| Documented | `docs/` and a README in every package |
+| End to end on Sepolia | A guest plays from a fresh browser with no wallet: sponsor, faucet, enter, three sealed acts, flip, proof. A duel runs the same way with two guest keys in one window |
+| Tested | 901 tests across contracts, rules engine, solver, independent checker and app (below) |
+| Documented | `docs/` and a README in every package; [docs/RUBRIC.md](docs/RUBRIC.md) maps every criterion to code, tests and Sepolia transactions |
 
 ## Repository
 
 | Path | What it is |
 |---|---|
-| [`contracts/`](contracts/) | Solidity (Hardhat, `@fhevm/solidity` 0.11, OpenZeppelin confidential contracts 0.5): `Night`, `NightRules`, `ChipLedger`, `Faucet`, `Smoke`, tests, deploy and play scripts |
-| [`app/`](app/) | Next.js site: the table, practice mode, verify pages, break-it, lab, guest keys and the gas sponsor |
-| [`packages/rules/`](packages/rules/) | The rules engine, one dependency-free TypeScript file shared by the contract tests, the app and the solver |
-| [`packages/solver/`](packages/solver/) | The exact solver that froze the constants, and an independent checker |
-| [`docs/`](docs/) | Rules, architecture, confidentiality design, threat model, SDK notes |
+| [`contracts/`](contracts/) | Solidity (Hardhat, `@fhevm/solidity` 0.11, OpenZeppelin confidential contracts 0.5): `Night`, `NightRules`, `Duel`, `DuelRules`, `ChipLedger`, `Faucet`, `Smoke`, tests, deploy and play scripts |
+| [`app/`](app/) | Next.js site: the Night, the Duel (one seat, split screen, practice against the bot), verify pages, stats, break-it, lab, guest keys and the gas sponsor |
+| [`packages/rules/`](packages/rules/) | The rules engines, dependency-free TypeScript shared by the contract tests, the app and the solver: `src/index.ts` (the Night) and `src/duel.ts` (the Duel) |
+| [`packages/solver/`](packages/solver/) | The exact solver that froze the Night's constants, the Duel's equilibrium solver (`src/duel/`, `DUEL-RESULTS.md`), and an independent checker |
+| [`docs/`](docs/) | Rules, the Duel's spec, architecture, confidentiality design, threat model, costs, the rubric map, SDK notes |
 
-The rules exist three times on purpose (encrypted in `Night`, plain Solidity in `NightRules`, TypeScript in
-`packages/rules`) and the tests hold all three to each other.
+Each game's rules exist three times on purpose (encrypted in `Night` and `Duel`, plain Solidity in `NightRules` and
+`DuelRules`, TypeScript in `packages/rules`) and the tests hold all three to each other.
 
 ## Tests
 
 | Suite | Tests | Command |
 |---|---:|---|
-| Contracts (FHEVM mock): unit, access list per room, differential against the engine, costs, deploy, play script | 276 | `cd contracts && npm test` |
-| Rules engine | 128 | `cd packages/rules && npm test` |
-| App: chain driver plumbing, sponsor limits, fee math, verify replay, practice driver | 81 | `cd app && npm test` |
-| Solver (brute-force cross-checks) | 37 | `cd packages/solver && npm test` |
+| Contracts (FHEVM mock): unit, access list per room and per seat, differential against the engines, costs, deploy, play scripts | 433 | `cd contracts && npm test` |
+| Rules engines (the Night and the Duel) | 185 | `cd packages/rules && npm test` |
+| App: chain drivers, sponsor limits, fee math, verify replays, practice drivers, stats | 204 | `cd app && npm test` |
+| Solvers (brute-force cross-checks, the Duel's equilibrium) | 71 | `cd packages/solver && npm test` |
 | Independent checker | 8 | `node --test "packages/solver/check/*.test.ts"` |
 
 Plus `node packages/solver/check/diff.ts`: 300,000 nights and 75.5 million exhaustive rooms, engine against an
-independent simulator, 0 mismatches, and all five deliberately broken variants caught.
+independent simulator, 0 mismatches, and all five deliberately broken variants caught. And `npm run duel` in
+`packages/solver`: the Duel's 7 targets, met under the shipped constants.
 
 ## Costs on Sepolia
 
@@ -165,9 +203,13 @@ independent simulator, 0 mismatches, and all five deliberately broken variants c
 | `Night.act` (rooms 1 and 2) | 3,982,929 to 3,987,456 |
 | `Night.act` (room 3: score, pay, open 21 values) | 5,264,681 |
 | `Night.proveNight` | 457,643 |
+| `Duel.open` / `sit` (the sit deals) | 1,786,040 / 2,534,132 |
+| `Duel.play` (closing a lap) / `glance` | 2,135,797 to 2,250,073 / 441,459 |
+| `Duel.settle` (two seats: pay both, open every value) | 3,703,936 |
+| `Duel.proveDuel` | 807,511 |
 
 A whole night cost a guest about 0.00004 ETH at December 2026 fees. Every call stays under 6,000,000 gas, 20M HCU and
-5M HCU depth. HCU per call: [contracts/README.md](contracts/README.md#costs).
+5M HCU depth. HCU per call: [docs/COSTS.md](docs/COSTS.md).
 
 ## Run it yourself
 

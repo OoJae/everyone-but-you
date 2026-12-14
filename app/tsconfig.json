@@ -32,6 +32,9 @@
       ],
       "@rules": [
         "../packages/rules/src/index.ts"
+      ],
+      "@rules/duel": [
+        "../packages/rules/src/duel.ts"
       ]
     },
     "allowJs": true

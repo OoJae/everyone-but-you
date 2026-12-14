@@ -2,7 +2,7 @@
 
 This file is the single source of truth for the game rules. The TypeScript rules engine (`packages/rules`), the solver (`packages/solver`), the contracts and the app all implement exactly what is written here. If code and this file disagree, one of them is a bug.
 
-Status: **the Night is frozen (v1).** The constants below were chosen by the solver in `packages/solver`; see "Frozen constants" at the end. The Duel below is a design for a later release; it is not built or deployed.
+Status: **the Night is frozen (v1).** The constants below were chosen by the solver in `packages/solver`; see "Frozen constants" at the end. The Duel and the party table are specified in DUEL.md.
 
 ## Conventions
 
@@ -101,16 +101,10 @@ The solver evaluated one optional third choice, PRESS, under the frozen constant
 - The room then resolves as a STAY against the ghosts still holding. Ghosts that bolted from the press leave their ante and their stay in the pot.
 - With PRESS, `ESCROW` would be 10 + 8 + 6 = 24.
 
-## The Duel (designed, not built)
+## The Duel and the party table
 
-Two seats. Each seat's number is on the other seat's access list and not on its own.
-
-- Each seat escrows 15. Three laps with antes 1, 2, 4.
-- Each lap both seats seal STAY (pay 1, 2, 4) or PASS at the same time, then each sees what the other did.
-- One stays: that seat takes the lap pot. Both pass: the antes roll into the next lap. Both stay: the lap pot is sealed until the flip and goes to the higher number.
-- Public moves, once each per match: **Glance** (pay 1 into the next pot; learn privately whether your number is 33 or higher) and **Show** (prove to the other seat what they are wearing).
-- With lap 3 each seat seals a call and puts 1 in a call pot; the closer call takes it.
-- Then the flip and full reveal. A missing action after the lap clock is a PASS and anyone may close the lap.
+Two to four people, each wearing a number every other seat can read. The full rules, the settlement formulas and the
+contract interface are in [DUEL.md](DUEL.md).
 
 ## Frozen constants
 

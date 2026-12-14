@@ -27,11 +27,13 @@ const CRITERIA: readonly Criterion[] = [
       { label: "Practice night", href: "/night", note: "instant, same engine as the chain" },
       { label: "First-night guide", href: "/night", note: "four coach marks, skippable, ? reopens them" },
       { label: "Rules in plain words", href: "/rules" },
+      { label: "The Duel", href: "/duel", note: "2 to 4 seats; practice against the house bot needs nothing" },
     ],
     repo: [
       { path: "app/src/components/night/", note: "table, gauge, reads, flip, receipt" },
       { path: "app/src/lib/night/useNight.ts", note: "the night as a state machine; belief, odds, call values" },
       { path: "app/src/lib/night/practice.ts", note: "practice driver on the rules engine" },
+      { path: "app/src/components/duel/", note: "the Duel's seat view, lap log and receipt" },
     ],
   },
   {
@@ -42,11 +44,15 @@ const CRITERIA: readonly Criterion[] = [
       { label: "“Chain sees” toggle", href: "/night", note: "press C at the table: every value becomes its ciphertext handle" },
       { label: "Look in the mirror", href: "/night", note: "the refusal, in one gesture" },
       { label: "Who can read what", href: "/rules" },
+      { label: "Duel split screen", href: "/duel/split", note: "one ciphertext: decrypted for seat b, refused to seat a" },
+      { label: "Ask for it", href: "/duel", note: "your own card at a live Duel table: the key network really refuses it" },
     ],
     repo: [
       { path: "contracts/contracts/Night.sol", note: "every FHE.allow, and what never gets one" },
       { path: "docs/CONFIDENTIALITY.md" },
       { path: "docs/THREAT-MODEL.md" },
+      { path: "contracts/contracts/Duel.sol", note: "each number granted to every seat but its own" },
+      { path: "docs/DUEL.md" },
     ],
   },
   {
@@ -57,11 +63,15 @@ const CRITERIA: readonly Criterion[] = [
       { label: "The receipt after the flip", href: "/night", note: "recomputed in your browser, compared with what was settled" },
       { label: "Verify a night", href: "/verify", note: "any night, from the chain alone; the receipt links to /verify/<id>" },
       { label: "Try to break it", href: "/break-it" },
+      { label: "Verify a Duel table", href: "/verify/duel", note: "lap-by-lap replay and an access-list check per seat" },
+      { label: "Stats from every night", href: "/stats", note: "every finished night replayed in the browser: drawn numbers with a chi-square test, bolt rate and calls against the solver" },
     ],
     repo: [
       { path: "docs/ARCHITECTURE.md", note: "order of draws, canonical opened values" },
       { path: "contracts/contracts/NightRules.sol", note: "the same rules on plain values, used by proveNight" },
       { path: "packages/rules/src/index.ts", note: "the rules engine, with its tests" },
+      { path: "contracts/contracts/DuelRules.sol", note: "the Duel's rules on plain values, used by proveDuel" },
+      { path: "packages/rules/src/duel.ts", note: "the Duel's rules engine" },
     ],
   },
   {
@@ -70,9 +80,11 @@ const CRITERIA: readonly Criterion[] = [
       "A guest key in the browser plays a real night: four transactions, private decryption of what the player may see, public decryption with the key network's proof at the end. Chips are ERC-7984 cUSDT in an encrypted ledger.",
     app: [
       { label: "Play on Sepolia", href: "/night?mode=chain", note: "no wallet, gas sponsored, chips from the faucet" },
+      { label: "Open a duel", href: "/duel", note: "an invite link for a second browser, or both seats in the split screen" },
     ],
     repo: [
       { path: "app/src/lib/night/chain.ts", note: "the chain driver" },
+      { path: "app/src/lib/duel/chain.ts", note: "the Duel's chain driver, one guest key per seat" },
       { path: "contracts/contracts/ChipLedger.sol", note: "encrypted balances backed by cUSDT" },
       { path: "contracts/deploy/" },
     ],
@@ -83,6 +95,7 @@ const CRITERIA: readonly Criterion[] = [
     app: [
       { label: "Home", href: "/" },
       { label: "Practice night", href: "/night" },
+      { label: "Duel split screen", href: "/duel/split", note: "both seats of a duel, alone" },
     ],
     repo: [{ path: "README.md" }],
   },
@@ -95,6 +108,7 @@ const CRITERIA: readonly Criterion[] = [
       { path: "contracts/test/", note: "npx hardhat test" },
       { path: "packages/rules/test/" },
       { path: "app/src/components/night/night.test.ts", note: "the table agrees with the engine over hundreds of nights; npm test in app/" },
+      { path: "app/src/lib/duel/", note: "the Duel's lap facts, opened values and replay, each with tests" },
       { path: "docs/" },
     ],
   },
@@ -105,6 +119,7 @@ export default function JudgesPage() {
   const explorer = isLocal ? undefined : chain.blockExplorers?.default.url;
   const deployments = [
     { name: "Night", entry: contracts.night, role: "the game: encrypted number, rooms, settlement, proof" },
+    { name: "Duel", entry: contracts.duel, role: "the second table: 2 to 4 seats, each number readable by every other seat" },
     { name: "ChipLedger", entry: contracts.chipLedger, role: "encrypted chip balances backed by cUSDT" },
     { name: "Faucet", entry: contracts.faucet, role: "test chips in one transaction" },
   ];
@@ -153,6 +168,19 @@ export default function JudgesPage() {
         <p className="steps__alt">
           No Sepolia at hand? <Link className="link" href="/night">Practice</Link> is the same game on the same rules
           engine, instantly.
+        </p>
+      </section>
+
+      <section aria-labelledby="duel-title">
+        <h2 id="duel-title">Play and verify a duel alone</h2>
+        <p>
+          Open <Link className="link" href="/duel/split">the split screen</Link>: two guest keys in one window take both
+          seats of a two-seat duel. The strip between them follows one ciphertext, seat a&apos;s number: the key network
+          decrypts it for seat b and refuses it to seat a. Play three laps of STAY or PASS on each side, and name each
+          number in the last lap. The table settles by itself, and the receipt links to{" "}
+          <code>/verify/duel/&lt;id&gt;</code>, which replays it lap by lap and checks every number&apos;s access list.
+          Without Sepolia, <Link className="link" href="/duel/practice">practice</Link> plays the same table against the
+          house bot.
         </p>
       </section>
 

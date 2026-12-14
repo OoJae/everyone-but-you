@@ -2,7 +2,6 @@
 
 /** Address of Smoke per chain id. A chain without an entry has no deployment. */
 export const smokeAddress: Readonly<Partial<Record<number, `0x${string}`>>> = {
-  31337: "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
   11155111: "0x052e161c6a48660e07c5A2a508c116D789660419",
 };
 

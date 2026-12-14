@@ -1,9 +1,10 @@
 import { expect } from "chai";
-import { deployments, ethers, fhevm, getNamedAccounts } from "hardhat";
+import hre, { deployments, ethers, fhevm, getNamedAccounts } from "hardhat";
 
 import { nightHouseChips } from "../config/night";
 import { FAUCET_DRIP_CHIPS, LOCAL_TOKENS } from "../config/tokens";
-import type { ChipLedger, Faucet, Night, Smoke } from "../types";
+import deployDuel from "../deploy/05_duel";
+import type { ChipLedger, Duel, Faucet, Night, Smoke } from "../types";
 import { chips, decryptAs, ledgerBalance } from "./helpers/bank";
 
 /** Runs the hardhat-deploy scripts once, as `npx hardhat deploy` would, and checks what they built. */
@@ -13,6 +14,7 @@ describe("Deployment scripts", function () {
   let ledger: ChipLedger;
   let faucet: Faucet;
   let night: Night;
+  let duel: Duel;
 
   before(async function () {
     if (!fhevm.isMock) this.skip();
@@ -25,6 +27,7 @@ describe("Deployment scripts", function () {
     ledger = await ethers.getContractAt("ChipLedger", (await deployments.get("ChipLedger")).address);
     faucet = await ethers.getContractAt("Faucet", (await deployments.get("Faucet")).address);
     night = await ethers.getContractAt("Night", (await deployments.get("Night")).address);
+    duel = await ethers.getContractAt("Duel", (await deployments.get("Duel")).address);
   });
 
   it("deploys the token mocks on a local network", async function () {
@@ -55,10 +58,27 @@ describe("Deployment scripts", function () {
     expect(await night.nightCount()).to.equal(0n);
   });
 
+  it("deploys the Duel on the ledger and registers it as a table, with no bankroll", async function () {
+    expect(await duel.ledger()).to.equal(await ledger.getAddress());
+    expect(await ledger.isTable(duel)).to.equal(true);
+    expect(await ledgerBalance(ledger, duel)).to.equal(0n);
+    expect(await duel.tableCount()).to.equal(0n);
+  });
+
+  it("leaves the Duel as it is when its deploy script runs again", async function () {
+    const before = (await deployments.get("Duel")).address;
+
+    await deployDuel(hre);
+
+    expect((await deployments.get("Duel")).address).to.equal(before);
+    expect(await ledger.isTable(before)).to.equal(true);
+  });
+
   it("produces contracts initialized for encrypted computation", async function () {
     await fhevm.assertCoprocessorInitialized(smoke, "Smoke");
     await fhevm.assertCoprocessorInitialized(ledger, "ChipLedger");
     await fhevm.assertCoprocessorInitialized(night, "Night");
+    await fhevm.assertCoprocessorInitialized(duel, "Duel");
   });
 
   it("produces a faucet that drips into the ledger", async function () {
