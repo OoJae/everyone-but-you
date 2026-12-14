@@ -32,7 +32,7 @@ export const DEFAULT_SEPOLIA_RPC_URLS = [
 export const DEFAULT_LOCAL_RPC_URL = "http://127.0.0.1:8545";
 
 /** Where the site is hosted: link previews and shared links point here. */
-export const DEFAULT_SITE_URL = "https://web-production-c6efb122.up.railway.app";
+export const DEFAULT_SITE_URL = "https://everyone-but-you.up.railway.app";
 
 /** Sepolia test tokens: the confidential USDT mock (ERC-7984 wrapper) and the mintable USDT under it. */
 const SEPOLIA_CUSDT = "0x4E7B06D78965594eB5EF5414c357ca21E1554491";

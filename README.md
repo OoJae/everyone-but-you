@@ -19,16 +19,16 @@ Two ways to play:
 
 | | |
 |---|---|
-| **Play** (no wallet, about 3 minutes) | https://web-production-c6efb122.up.railway.app/night?mode=chain |
-| **Verify a finished night** (no wallet) | https://web-production-c6efb122.up.railway.app/verify/2 |
-| **For judges** | https://web-production-c6efb122.up.railway.app/judges |
-| **Try to break it** | https://web-production-c6efb122.up.railway.app/break-it |
-| **Practice** (offline rules engine, instant) | https://web-production-c6efb122.up.railway.app/night |
-| **Duel the house** (no wallet, about 4 minutes, staked on chain) | https://web-production-c6efb122.up.railway.app/duel |
-| **Duel, both seats in one window** (no wallet, about 4.5 minutes) | https://web-production-c6efb122.up.railway.app/duel/split |
-| **Duel against the house bot** (offline, instant) | https://web-production-c6efb122.up.railway.app/duel/practice |
-| **Verify a finished duel** (no wallet) | https://web-production-c6efb122.up.railway.app/verify/duel/2 |
-| **Stats from every night** (replayed in your browser) | https://web-production-c6efb122.up.railway.app/stats |
+| **Play** (no wallet, about 3 minutes) | https://everyone-but-you.up.railway.app/night?mode=chain |
+| **Verify a finished night** (no wallet) | https://everyone-but-you.up.railway.app/verify/2 |
+| **For judges** | https://everyone-but-you.up.railway.app/judges |
+| **Try to break it** | https://everyone-but-you.up.railway.app/break-it |
+| **Practice** (offline rules engine, instant) | https://everyone-but-you.up.railway.app/night |
+| **Duel the house** (no wallet, about 4 minutes, staked on chain) | https://everyone-but-you.up.railway.app/duel |
+| **Duel, both seats in one window** (no wallet, about 4.5 minutes) | https://everyone-but-you.up.railway.app/duel/split |
+| **Duel against the house bot** (offline, instant) | https://everyone-but-you.up.railway.app/duel/practice |
+| **Verify a finished duel** (no wallet) | https://everyone-but-you.up.railway.app/verify/duel/2 |
+| **Stats from every night** (replayed in your browser) | https://everyone-but-you.up.railway.app/stats |
 
 ## Deployed on Sepolia
 
@@ -48,19 +48,19 @@ Nights already played and proven on Sepolia, each with every transaction linked 
 
 | Night | Played by | Result | Replay |
 |---|---|---|---|
-| [#1](https://web-production-c6efb122.up.railway.app/verify/1) | `contracts/scripts/play-night.ts` | wore 20, paid back 13 (escrow 20) | matches, proven |
-| [#2](https://web-production-c6efb122.up.railway.app/verify/2) | a guest in a browser | wore 46, paid back 42 (escrow 20) | matches, proven |
-| [#3](https://web-production-c6efb122.up.railway.app/verify/3) | a fresh guest on the hosted site | wore 46, paid back 38 (escrow 20) | matches, proven |
+| [#1](https://everyone-but-you.up.railway.app/verify/1) | `contracts/scripts/play-night.ts` | wore 20, paid back 13 (escrow 20) | matches, proven |
+| [#2](https://everyone-but-you.up.railway.app/verify/2) | a guest in a browser | wore 46, paid back 42 (escrow 20) | matches, proven |
+| [#3](https://everyone-but-you.up.railway.app/verify/3) | a fresh guest on the hosted site | wore 46, paid back 38 (escrow 20) | matches, proven |
 
 Duels played and proven on Sepolia:
 
 | Table | Played by | Result | Replay |
 |---|---|---|---|
-| [#1](https://web-production-c6efb122.up.railway.app/verify/duel/1) | `contracts/scripts/play-duel.ts` | wore 53 and 51, paid back 32 and 16 (escrow 24 each) | matches, proven [`0xd3125977…a42f`](https://eth-sepolia.blockscout.com/tx/0xd31259771cea45716bcab2cde7634952e1d641268c7980167ff024eab5fda42f) |
-| [#2](https://web-production-c6efb122.up.railway.app/verify/duel/2) | both seats in one browser (`/duel/split`) | wore 34 and 2, paid back 28 and 20 (escrow 24 each) | matches, proven [`0xaeb4f888…21f5`](https://eth-sepolia.blockscout.com/tx/0xaeb4f888458a1b91c3ce559fbb2e4adcca67d989f849d6b8816f8ddb708b21f5) |
-| [#3](https://web-production-c6efb122.up.railway.app/verify/duel/3) | a guest against the house seat (`app/scripts/house-check.ts`) | wore 60 and 1, paid back 34 and 14 (escrow 24 each) | matches, proven [`0x95f1eb58…e5ac`](https://eth-sepolia.blockscout.com/tx/0x95f1eb58a84ee7f3afdda59e2fa09c623b457876cc4bc75e03b98849f163e5ac) |
-| [#4](https://web-production-c6efb122.up.railway.app/verify/duel/4) | a guest in a browser, **Duel the house** on `/duel` | wore 42 and 7, paid back 36 and 12 (escrow 24 each) | matches, proven [`0x3f04dbb8…b1d7`](https://eth-sepolia.blockscout.com/tx/0x3f04dbb899ebcb8e04c598c21cfd52f2833aa716b117f43a92d2f5467dfeb1d7) |
-| [#5](https://web-production-c6efb122.up.railway.app/verify/duel/5) | a fresh guest on the hosted site against the house seat | wore 7 and 36, paid back 4 and 44 (escrow 24 each) | matches, proven [`0x03d139f6…9c62`](https://eth-sepolia.blockscout.com/tx/0x03d139f6ba78ebd0281195a36ac204a341afdd22a04451755e52998bbe8a9c62) |
+| [#1](https://everyone-but-you.up.railway.app/verify/duel/1) | `contracts/scripts/play-duel.ts` | wore 53 and 51, paid back 32 and 16 (escrow 24 each) | matches, proven [`0xd3125977…a42f`](https://eth-sepolia.blockscout.com/tx/0xd31259771cea45716bcab2cde7634952e1d641268c7980167ff024eab5fda42f) |
+| [#2](https://everyone-but-you.up.railway.app/verify/duel/2) | both seats in one browser (`/duel/split`) | wore 34 and 2, paid back 28 and 20 (escrow 24 each) | matches, proven [`0xaeb4f888…21f5`](https://eth-sepolia.blockscout.com/tx/0xaeb4f888458a1b91c3ce559fbb2e4adcca67d989f849d6b8816f8ddb708b21f5) |
+| [#3](https://everyone-but-you.up.railway.app/verify/duel/3) | a guest against the house seat (`app/scripts/house-check.ts`) | wore 60 and 1, paid back 34 and 14 (escrow 24 each) | matches, proven [`0x95f1eb58…e5ac`](https://eth-sepolia.blockscout.com/tx/0x95f1eb58a84ee7f3afdda59e2fa09c623b457876cc4bc75e03b98849f163e5ac) |
+| [#4](https://everyone-but-you.up.railway.app/verify/duel/4) | a guest in a browser, **Duel the house** on `/duel` | wore 42 and 7, paid back 36 and 12 (escrow 24 each) | matches, proven [`0x3f04dbb8…b1d7`](https://eth-sepolia.blockscout.com/tx/0x3f04dbb899ebcb8e04c598c21cfd52f2833aa716b117f43a92d2f5467dfeb1d7) |
+| [#5](https://everyone-but-you.up.railway.app/verify/duel/5) | a fresh guest on the hosted site against the house seat | wore 7 and 36, paid back 4 and 44 (escrow 24 each) | matches, proven [`0x03d139f6…9c62`](https://eth-sepolia.blockscout.com/tx/0x03d139f6ba78ebd0281195a36ac204a341afdd22a04451755e52998bbe8a9c62) |
 
 ## Play and verify one night
 
@@ -229,7 +229,7 @@ cd contracts && npm install && npm test
 cd app && npm install && npm run dev
 
 # replay a night from public data only
-open https://web-production-c6efb122.up.railway.app/verify/1
+open https://everyone-but-you.up.railway.app/verify/1
 ```
 
 Deploying your own copy: [contracts/README.md](contracts/README.md#sepolia). Notes on the confidential layer, including

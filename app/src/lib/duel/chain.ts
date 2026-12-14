@@ -205,7 +205,9 @@ export class ChainDuelDriver implements DuelDriver {
 
       this.watch(id);
       this.#addTx("open", tx.hash);
-      await this.#refreshNow();
+      // The receipt is final, but a load-balanced RPC can answer from a node a block behind it, where this table
+      // does not exist yet ("unknown table"). The table is open either way, and the next poll reads it.
+      await this.#refreshNow().catch(() => undefined);
       return id;
     });
   }
