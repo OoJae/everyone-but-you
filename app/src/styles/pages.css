@@ -1,0 +1,453 @@
+/* Home, rules and judges. */
+
+/* ------------------------------------------------------------------ */
+/* Home                                                                 */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1rem, 4vw, 3rem) 0 2rem;
+}
+
+.hero__title {
+  margin: 0 0 1rem;
+  font-size: clamp(2.3rem, 5.4vw, 4.1rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.hero__title em {
+  display: block;
+  font-style: italic;
+  color: var(--gold-hi);
+  font-variation-settings: "SOFT" 100;
+}
+
+.hero__lede {
+  max-width: 34rem;
+  font-size: 1.12rem;
+  color: var(--text);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.6rem 0 1rem;
+}
+
+.btn--big {
+  min-height: 54px;
+  padding: 0.8rem 1.7rem;
+  font-size: 1.06rem;
+}
+
+.hero__fine {
+  max-width: 32rem;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.rule {
+  position: relative;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 1.8rem) clamp(0.8rem, 2.5vw, 1.6rem) 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(70% 60% at 50% 30%, rgb(255 170 80 / 0.16), transparent 70%),
+    linear-gradient(180deg, #1d1518, #0b0a12);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.rule__candle {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 46px;
+  transform: translateX(-50%);
+  opacity: 0.9;
+}
+
+.rule__views {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: clamp(0.4rem, 1.5vw, 1rem);
+  padding-top: 4.5rem;
+}
+
+.rule__view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.rule__figure {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 160 / 214;
+  filter: drop-shadow(0 0 16px rgb(255 190 120 / 0.25));
+  animation: float 4s ease-in-out infinite alternate;
+}
+
+.rule__view:last-child .rule__figure {
+  animation-delay: -2s;
+}
+
+.rule__ghost {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rule__note {
+  position: absolute;
+  top: 11%;
+  width: min(44%, 66px);
+  container-type: inline-size;
+}
+
+.rule__you {
+  width: 100%;
+  max-width: 190px;
+  margin-bottom: 0.4rem;
+}
+
+.rule__who {
+  margin: 0.6rem 0 0.1rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.rule__acl {
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rule__acl[data-can="true"] {
+  background: rgb(143 207 159 / 0.12);
+  color: var(--moss);
+}
+
+.rule__acl[data-can="false"] {
+  background: rgb(224 113 74 / 0.14);
+  color: var(--ember);
+}
+
+.rule__caption {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.fact {
+  padding: 1.3rem 1.3rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+
+.fact h2 {
+  font-size: 1.2rem;
+  color: var(--gold-hi);
+}
+
+.fact p {
+  color: var(--text);
+  font-size: 0.96rem;
+}
+
+.beats__title {
+  font-size: 1.6rem;
+}
+
+.beats__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beats__list li {
+  padding: 1rem 1.1rem;
+  border-left: 2px solid var(--gold-lo);
+  color: var(--text-dim);
+  font-size: 0.94rem;
+}
+
+.beats__list strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--cream);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.08rem;
+}
+
+.beats__n {
+  display: block;
+  font-family: var(--font-marker), sans-serif;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.beats__more {
+  margin-top: 1.5rem;
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------------------ */
+/* Prose pages: rules and judges                                        */
+/* ------------------------------------------------------------------ */
+
+.page--prose {
+  max-width: 900px;
+}
+
+.prose-head {
+  padding: clamp(0.5rem, 3vw, 2rem) 0 1rem;
+}
+
+.prose-head h1 {
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+}
+
+.lede {
+  font-size: 1.12rem;
+  color: var(--text);
+}
+
+.prose h2,
+.page--judges h2 {
+  margin-top: 2.2rem;
+  font-size: 1.55rem;
+}
+
+.prose p,
+.prose li {
+  color: var(--text);
+}
+
+.prose-cta {
+  margin-top: 2.5rem;
+}
+
+.dim {
+  color: var(--text-faint);
+}
+
+.tiny {
+  font-size: 0.72rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.data caption {
+  padding: 0.8rem 1rem 0.2rem;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.data th,
+.data td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.data tr:last-child th,
+.data tr:last-child td {
+  border-bottom: 0;
+}
+
+.data thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.data tbody th {
+  font-weight: 600;
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.data .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data td strong {
+  color: var(--gold-hi);
+}
+
+.data--contracts code,
+.addr {
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.steps__list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps__list li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 0.8rem;
+  align-items: start;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+
+.steps__list strong {
+  color: var(--cream);
+}
+
+.steps__n {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: #241703;
+  font-family: var(--font-marker), sans-serif;
+  font-size: 1.2rem;
+}
+
+.steps__alt {
+  color: var(--text-dim);
+}
+
+.criteria {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.criterion {
+  padding: 1.2rem 1.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+
+.criterion h3 {
+  font-size: 1.25rem;
+  color: var(--gold-hi);
+}
+
+.criterion__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.criterion__label {
+  margin: 0 0 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.criterion ul {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+}
+
+.criterion li {
+  margin-bottom: 0.3rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                           */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beats__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .beats__list,
+  .criterion__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rule__views {
+    padding-top: 3.6rem;
+  }
+
+  .rule__who {
+    font-size: 0.86rem;
+  }
+
+  .rule__acl {
+    font-size: 0.62rem;
+    padding: 0.1rem 0.4rem;
+  }
+}

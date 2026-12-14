@@ -1,0 +1,14 @@
+{
+  "name": "everyone-but-you",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Everyone But You: an onchain game on FHEVM where your number's access list is everyone but you. This root manifest only builds and serves the web app for hosting; contracts/, app/ and packages/ each keep their own.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "npm --prefix app ci && npm --prefix app run build",
+    "start": "cd app && npx next start -p ${PORT:-3000}",
+    "test": "npm --prefix packages/rules test && npm --prefix app test"
+  }
+}

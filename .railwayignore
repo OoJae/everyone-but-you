@@ -1,0 +1,11 @@
+# Only the web app and the shared rules engine are hosted. Never upload secrets or the contracts.
+.env
+.env.*
+!.env.example
+contracts/
+pitch/
+buildplan.md
+.playwright-mcp/
+packages/solver/
+**/node_modules/
+**/.next/

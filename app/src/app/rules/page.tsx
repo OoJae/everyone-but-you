@@ -1,0 +1,268 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  ANTE,
+  CALL_EXACT,
+  CALL_FEE,
+  CALL_NEAR,
+  CALL_NEAR_RANGE,
+  COIN_COUNT,
+  ESCROW,
+  EXPIRY_SECONDS,
+  GHOST_COUNT,
+  MAX_OWED,
+  NERVE,
+  NUMBER_COUNT,
+  ROOM_COUNT,
+  STAY,
+} from "@rules";
+import { ROOMS, signed } from "../../components/night/cast.ts";
+
+export const metadata: Metadata = {
+  title: "Rules",
+  description: "The rules of the Night in plain words, with every constant read from the rules engine.",
+};
+
+/** Every number on this page comes from the rules engine (packages/rules), never typed in by hand. */
+export default function RulesPage() {
+  const rooms = Array.from({ length: ROOM_COUNT }, (_, room) => ({
+    room,
+    profile: ROOMS[room],
+    ante: ANTE[room] ?? 0,
+    stay: STAY[room] ?? 0,
+    nerve: NERVE[room] ?? { A: 0, B: 0 },
+  }));
+  const skittish = COIN_COUNT - 1;
+
+  return (
+    <div className="page page--prose">
+      <header className="prose-head">
+        <p className="eyebrow">How to play</p>
+        <h1>The rules of the Night</h1>
+        <p className="lede">
+          One player, the house&apos;s ghosts, {ROOM_COUNT} rooms. You wear a number nobody can decrypt until the night
+          is over, and you work it out from how the ghosts behave. Every number on this page is read from the same
+          rules engine the game, the contract tests and the verify page use.
+        </p>
+      </header>
+
+      <section className="prose">
+        <h2>Your number</h2>
+        <p>
+          When you sit down, {ESCROW} chips move from your balance to the table (that is the most a night can cost) and
+          the contract draws your number, from 1 to {NUMBER_COUNT}, uniformly at random. You wear it for the whole
+          night. Its ciphertext is on nobody&apos;s access list, yours included, until the night is over.
+        </p>
+
+        <h2>The ghosts</h2>
+        <p>
+          Each room deals two fresh ghosts, each with its own number from 1 to {NUMBER_COUNT} that you can read, and its
+          own nerve, printed on its place card. A ghost looks at the highest number it can see: yours or the other
+          ghost&apos;s, never its own. If that number is above its nerve, it bolts {skittish} times in {COIN_COUNT} (a
+          hidden coin decides) and leaves its ante on the table. Otherwise it holds.
+        </p>
+
+        <div className="table-wrap">
+          <table className="data">
+            <caption>The rooms</caption>
+            <thead>
+              <tr>
+                <th scope="col">Room</th>
+                <th scope="col" className="num">
+                  Ante
+                </th>
+                <th scope="col" className="num">
+                  Stay
+                </th>
+                <th scope="col">Ghost A bolts above</th>
+                <th scope="col">Ghost B bolts above</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rooms.map(({ room, profile, ante, stay, nerve }) => (
+                <tr key={room}>
+                  <th scope="row">
+                    {room + 1}. {profile?.name}
+                  </th>
+                  <td className="num">{ante}</td>
+                  <td className="num">{stay}</td>
+                  <td>
+                    <strong>{nerve.A}</strong> <span className="dim">{profile?.ghosts.A.name}</span>
+                  </td>
+                  <td>
+                    <strong>{nerve.B}</strong> <span className="dim">{profile?.ghosts.B.name}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          You see who bolted before you choose. A ghost that bolts when the other ghost&apos;s number is low tells you
+          your number is high. A ghost that holds tells you a little less: either your number is low, or the coin made it
+          steady.
+        </p>
+
+        <h2>Stay or pass</h2>
+        <p>
+          In every room you seal one choice. <strong>Pass</strong> and you lose the room&apos;s ante.{" "}
+          <strong>Stay</strong> and your number is put against the ghosts still seated: the highest number takes the pot.
+          You learn only whether you won, tied or lost, which bounds your number without telling it.
+        </p>
+
+        <div className="table-wrap">
+          <table className="data">
+            <caption>What a room pays, in chips</caption>
+            <thead>
+              <tr>
+                <th scope="col">You</th>
+                <th scope="col">When</th>
+                {rooms.map(({ room, profile }) => (
+                  <th key={room} scope="col" className="num">
+                    {profile?.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Pass</th>
+                <td>any table</td>
+                {rooms.map(({ room, ante }) => (
+                  <td key={room} className="num">
+                    {signed(-ante)}
+                  </td>
+                ))}
+              </tr>
+              {[0, 1, 2].slice(0, GHOST_COUNT + 1).map((holders) => (
+                <tr key={holders}>
+                  <th scope="row">Stay, won</th>
+                  <td>
+                    {holders === 0 ? "both ghosts bolted" : holders === 1 ? "one ghost held" : "both held"}, plus any carry
+                  </td>
+                  {rooms.map(({ room, ante, stay }) => (
+                    <td key={room} className="num">
+                      {signed(GHOST_COUNT * ante + holders * stay)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Stay, tied</th>
+                <td>your number equals the best one held; the carry waits</td>
+                {rooms.map(({ room }) => (
+                  <td key={room} className="num">
+                    {signed(0)}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">Stay, lost</th>
+                <td>a ghost that held wears more</td>
+                {rooms.map(({ room, ante, stay }) => (
+                  <td key={room} className="num">
+                    {signed(-(ante + stay))}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          If you pass when both ghosts have bolted, nobody takes the antes: yours and both ghosts&apos; ({GHOST_COUNT + 1}{" "}
+          antes) roll into the next room as a carry, and the next room you win takes it. A carry left after the last room
+          is lost.
+        </p>
+
+        <h2>The call</h2>
+        <p>
+          With your last choice you also seal a call: the number you think you wear. It costs {CALL_FEE} chips. Call it
+          exactly and you are paid {CALL_EXACT} ({signed(CALL_EXACT - CALL_FEE)} net). Within {CALL_NEAR_RANGE} either
+          side pays {CALL_NEAR} ({signed(CALL_NEAR - CALL_FEE)} net). Anything else costs the fee (
+          {signed(-CALL_FEE)}). The guesses you seal in earlier rooms score nothing; they are shown at the flip as your
+          trail.
+        </p>
+
+        <h2>The flip</h2>
+        <p>
+          After the last room your note turns over. The table pays back the escrow plus everything the rooms and the call
+          added or took: between 0 and {MAX_OWED} chips. Then every hidden value opens, your number, the ghosts&apos;
+          numbers and coins, your choices and calls, with the key network&apos;s signatures. The contract recomputes the
+          night from them in plain Solidity, and your browser does the same with the rules engine; both must reach the
+          same amount.
+        </p>
+
+        <h2>The same shape, every night</h2>
+        <p>
+          Every night played to the end is exactly one <code>enter</code> and {ROOM_COUNT} <code>act</code>{" "}
+          transactions, whatever you choose. A pass still sends a transaction, and every transaction runs the same encrypted operations, so nothing
+          about your choices shows on chain. A night left idle for {Math.round(EXPIRY_SECONDS / 60)} minutes can be
+          finished by anyone: every missing choice counts as a pass and a missing call scores as a miss (−{CALL_FEE}), so walking away
+          never costs less than playing on.
+        </p>
+
+        <h2>Reading your own number</h2>
+        <p>
+          The gauge on the table is exact. For each of the {NUMBER_COUNT} numbers you might wear, the rules engine counts
+          the hidden coin draws that would have made the ghosts behave exactly as you saw, and keeps only the numbers
+          your results allow. Numbers are drawn uniformly, so those counts are your odds. It uses only what you were
+          allowed to decrypt.
+        </p>
+
+        <div className="who">
+          <h2>Who can read what</h2>
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th scope="col">Value</th>
+                  <th scope="col">During the night</th>
+                  <th scope="col">After the flip</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Your number</th>
+                  <td>nobody, not even you</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Ghost numbers and who bolted</th>
+                  <td>you</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Ghost coins</th>
+                  <td>nobody</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Your choices and calls</th>
+                  <td>nobody (sealed in your browser)</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Room results</th>
+                  <td>you</td>
+                  <td>everyone</td>
+                </tr>
+                <tr>
+                  <th scope="row">Your chip balance</th>
+                  <td>you</td>
+                  <td>you</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p className="prose-cta">
+          <Link className="btn btn--gold" href="/night">
+            Play a practice night
+          </Link>
+        </p>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,412 @@
+/*
+ * Everyone But You: the parlour at night.
+ * Ink-blue and charcoal, candle-gold accents, cream paper. Every colour pair used for text clears WCAG AA.
+ * Tokens and base elements live here; the table is in styles/night.css, the other pages in styles/pages.css.
+ */
+
+:root {
+  --ink-0: #06080f;
+  --ink-1: #0a0e1a;
+  --ink-2: #10162a;
+  --ink-3: #182039;
+  --ink-4: #232d4d;
+  --charcoal: #1a1b21;
+
+  --cream: #f2e8d0;
+  --paper: #efe3c4;
+  --paper-2: #e3d3ad;
+  --paper-ink: #1d1a22;
+
+  --gold: #e3b456;
+  --gold-hi: #f6d58a;
+  --gold-lo: #a97a26;
+  --ember: #e0714a;
+  --wax: #9e2b25;
+  --moss: #8fcf9f;
+  --moon: #a9c3ec;
+
+  --text: #ece4d0;
+  --text-dim: #b4ad99;
+  --text-faint: #8a8576;
+  --line: rgb(227 180 86 / 0.16);
+  --line-strong: rgb(227 180 86 / 0.34);
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 18px 50px -20px rgb(0 0 0 / 0.75);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --page-width: 1180px;
+  color-scheme: dark;
+}
+
+/*
+ * Font fallbacks with zero specificity: next/font sets the real families on <html> through a class, and
+ * that class must win over these. (On :root they would tie with it and, loading later, override it.)
+ */
+:where(html) {
+  --font-display: ui-serif, Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-marker: "Comic Sans MS", ui-rounded, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgb(227 180 86 / 0.08), transparent 70%),
+    radial-gradient(900px 700px at 100% 120%, rgb(80 100 170 / 0.08), transparent 70%),
+    var(--ink-1);
+  color: var(--text);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  margin: 0 0 0.5em;
+  font-variation-settings: "SOFT" 60;
+}
+
+p {
+  margin: 0 0 0.9em;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-size: 0.68em;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.6;
+  vertical-align: 0.15em;
+}
+
+::selection {
+  background: rgb(227 180 86 / 0.35);
+  color: var(--cream);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--ink-0);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.link {
+  color: var(--gold-hi);
+  text-decoration: underline;
+  text-decoration-color: rgb(246 213 138 / 0.4);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+  vertical-align: 0.1em;
+}
+
+.badge--chain {
+  border-color: rgb(143 207 159 / 0.5);
+  color: var(--moss);
+}
+
+/* ------------------------------------------------------------------ */
+/* Site shell                                                           */
+/* ------------------------------------------------------------------ */
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+  background: rgb(10 14 26 / 0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--cream);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.site-nav__links {
+  display: flex;
+  gap: clamp(0.4rem, 2vw, 1.4rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__links a {
+  display: inline-block;
+  padding: 0.35rem 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.94rem;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.site-nav__links a:hover {
+  color: var(--cream);
+}
+
+.site-nav__links a[aria-current="page"] {
+  color: var(--cream);
+  border-bottom-color: var(--gold);
+}
+
+/* On a phone the mark stands for the name (the link keeps its accessible name), so the links fit. */
+@media (max-width: 560px) {
+  .site-nav__brand span {
+    display: none;
+  }
+
+  .site-nav__links {
+    gap: 0.85rem;
+  }
+
+  .site-nav__links a {
+    font-size: 0.9rem;
+  }
+}
+
+.site-main {
+  flex: 1;
+  width: 100%;
+}
+
+.site-footer {
+  margin-top: 4rem;
+  padding: 1.6rem clamp(1rem, 4vw, 2.5rem) 2.2rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-faint);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.site-footer__disclaimer {
+  margin: 0 0 0.35rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.site-footer__meta {
+  margin: 0;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 3vw, 1.5rem) 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                              */
+/* ------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.96rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--ease-out),
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--gold {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: #241703;
+  box-shadow:
+    0 8px 24px -10px rgb(227 180 86 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.btn--gold:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow:
+    0 10px 30px -8px rgb(227 180 86 / 0.85),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.btn--ghost {
+  background: rgb(255 255 255 / 0.03);
+}
+
+.btn--quiet {
+  border-color: transparent;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.btn--quiet:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--cream);
+}
+
+.btn--icon {
+  width: 44px;
+  padding: 0;
+  font-size: 1.15rem;
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+.btn kbd {
+  margin-left: 0.15rem;
+}
+
+@media (hover: none) {
+  .btn kbd,
+  .lens kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

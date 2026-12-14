@@ -1,0 +1,26 @@
+{
+  "extends": "solhint:recommended",
+  "rules": {
+    "code-complexity": ["error", 8],
+    "compiler-version": ["error", ">=0.8.4"],
+    "func-visibility": ["error", { "ignoreConstructors": true }],
+    "gas-indexed-events": "off",
+    "gas-small-strings": "off",
+    "gas-strict-inequalities": "off",
+    "immutable-vars-naming": ["error", { "immutablesAsConstants": false }],
+    "max-line-length": ["error", 120],
+    "named-parameters-mapping": "warn",
+    "no-console": "off",
+    "not-rely-on-time": "off",
+    "use-natspec": [
+      "warn",
+      {
+        "title": { "enabled": true },
+        "author": { "enabled": false },
+        "notice": { "enabled": true },
+        "param": { "enabled": true },
+        "return": { "enabled": true }
+      }
+    ]
+  }
+}

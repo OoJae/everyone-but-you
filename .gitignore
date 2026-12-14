@@ -1,0 +1,35 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+artifacts/
+cache/
+types/
+typechain-types/
+coverage/
+coverage.json
+fhevmTemp/
+deployments/localhost/
+deployments/hardhat/
+
+# tooling
+.DS_Store
+*.log
+.vercel/
+playwright-report/
+test-results/
+
+# private planning notes
+buildplan.md
+
+# pitch drafts for the video and X thread (not part of the submission repo)
+pitch/
+
+# browser automation output
+.playwright-mcp/

@@ -1,0 +1,21 @@
+{
+  "name": "@everyone-but-you/solver",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solves the Night exactly, searches its constants and weighs PRESS. Results: RESULTS.md.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "solve": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/main.ts",
+    "search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search.ts",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "press": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/press-main.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}
