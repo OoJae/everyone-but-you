@@ -8,8 +8,9 @@ Measured, not estimated. Two sources:
 - **Sepolia:** receipts of real transactions. The real host contracts charge more gas per encrypted operation
   than the mock, and Sepolia charges for every storage slot and account created.
 
-Limits per transaction on Sepolia: 20,000,000 HCU, 5,000,000 HCU depth, and the 16,777,216 gas block cap.
-This project keeps every call at or under 6,000,000 gas on Sepolia.
+Limits per transaction on Sepolia: 20,000,000 HCU and 5,000,000 HCU depth. Gas has no lower cap of its own: a
+transaction is bounded by the block, which holds about 200,000,000 gas, and the `Duel` deploy used 35,613,239 in one
+transaction. This project holds every gameplay call to its own budget of 6,000,000 gas, so a turn stays cheap.
 
 ## The Night
 

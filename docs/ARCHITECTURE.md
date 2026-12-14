@@ -111,7 +111,7 @@ Measured in the local FHEVM mock by `contracts/test/Costs.ts` (gas / HCU / HCU d
 | `expire`, room 0 to 2 | 1.0M to 1.33M | 1.13M to 1.55M | 885,032 |
 | `proveNight` | about 184,000 | 0 | 0 |
 
-Limits per transaction on Sepolia: 20M HCU, 5M HCU depth, 16.78M gas. Every call is far below them. The app sends every action with a fixed gas limit (`NIGHT_GAS` in `app/src/lib/contracts.ts`). Code sizes: `Night` 16,004 bytes of the 24,576-byte limit.
+Limits per transaction on Sepolia: 20M HCU and 5M HCU depth; gas is bounded only by the block, about 200M. Every call is far below them and under this project's own budget of 6M gas. The app sends every action with a fixed gas limit (`NIGHT_GAS` in `app/src/lib/contracts.ts`). Code sizes: `Night` 16,004 bytes of the 24,576-byte limit.
 
 ## The Duel contract
 

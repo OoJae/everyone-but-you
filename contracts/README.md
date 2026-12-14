@@ -70,7 +70,7 @@ npm run coverage
 | `test/Night.ts`             | Every function, event and revert of the Night; the access list room by room; uniform shape; settlement funded, unfunded and under-funded; a house that cannot pay in full; expiry in each room by a stranger; every row of the room table with planted draws.                                                     |
 | `test/NightDifferential.ts` | 64 random nights on the real Night and 24 on planted edge cases, some expired in each room: the engine's replay of the opened values gives the opened `owed`, every room the player decrypted is the engine's, the ledger moved exactly that, `proveNight` accepts the real proof and refuses altered values.     |
 | `test/NightRules.ts`        | `NightRules` against the engine: constants, every boundary combination (numbers at the nerves, ties, both bolted with a carry), 20,000 random rooms, all 4,096 calls, 4,200 random nights, every malformed reveal.                                                                                                |
-| `test/Costs.ts`             | Gas and HCU of every state-changing function, a 6,000,000 gas ceiling per transaction, and the 24 KB code size limit.                                                                                                                                                                                             |
+| `test/Costs.ts`             | Gas and HCU of every state-changing function, the project's own 6,000,000-gas budget per call, and the 24 KB code size limit.                                                                                                                                                                                             |
 | `test/PlayNight.ts`         | `scripts/play-night.ts` end to end in the mock, from an account without chips to a proven night, and resuming a night in progress.                                                                                                                                                                                |
 | `test/Duel.ts`              | Every function, event and revert of the Duel; every state change; who may decrypt what at 2, 3 and 4 seats; same shape; refunds and payouts adding up; party tables; `proveDuel` against altered values; five planted tables with hand-computed results.                                                          |
 | `test/DuelDifferential.ts`  | 30 random tables on the real Duel and 30 on planted numbers, at 2 to 4 seats, with missing plays, glances, short and never-funded seats: the opened `owed`, `DuelRules.replay` and the engine's `settleDuel` agree, lap by lap; the ledger moved exactly the engine's `payouts`; `proveDuel` accepts and refuses. |
@@ -162,8 +162,9 @@ Sepolia charges for every storage slot and account created:
 
 At December 2026 fees (about 0.001 gwei base) a whole night costs a guest about 0.00004 ETH.
 
-Limits per transaction: 20,000,000 HCU and 5,000,000 HCU depth on Sepolia; this project keeps every transaction under
-6,000,000 gas (16,777,216 is the cap). `Night` is 16,004 bytes of code against the 24,576 byte limit.
+Limits per transaction: 20,000,000 HCU and 5,000,000 HCU depth on Sepolia. Gas is bounded only by the block, about
+200,000,000 (the `Duel` deploy used 35,613,239 in one transaction); this project holds every gameplay transaction to
+its own budget of 6,000,000 gas. `Night` is 16,004 bytes of code against the 24,576 byte limit.
 
 ## Duel costs
 

@@ -208,8 +208,8 @@ independent simulator, 0 mismatches, and all five deliberately broken variants c
 | `Duel.settle` (two seats: pay both, open every value) | 3,703,936 |
 | `Duel.proveDuel` | 807,511 |
 
-A whole night cost a guest about 0.00004 ETH at December 2026 fees. Every call stays under 6,000,000 gas, 20M HCU and
-5M HCU depth. HCU per call: [docs/COSTS.md](docs/COSTS.md).
+A whole night cost a guest about 0.00004 ETH at December 2026 fees. Every gameplay call stays under this project's own
+budget of 6,000,000 gas and the protocol's limits of 20M HCU and 5M HCU depth per transaction. HCU per call: [docs/COSTS.md](docs/COSTS.md).
 
 ## Run it yourself
 
